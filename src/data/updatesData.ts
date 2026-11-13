@@ -15,10 +15,43 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.8',
+    date: 'Noviembre 2026',
+    title: 'Entorno 100% Modular Redimensionable, Refactorización ARG/Países & Pulido UI',
+    isLatest: true,
+    highlight:
+      'Tableros 100% modulares y redimensionables desde las esquinas con react-grid-layout y persistencia por vista en localStorage, refactorización estructural de Argentina y Países, indicador dinámico de mercados en el Sidebar y parser de noticias endurecido.',
+    items: [
+      {
+        type: 'nuevo',
+        title: 'Grilla Universal Modular y Redimensionable (<ModularGrid />)',
+        description:
+          'Todas las vistas principales (Dashboard, Cripto, Bolsa y Argentina) ahora permiten arrastrar tarjetas desde su cabecera y redimensionarlas libremente desde la esquina inferior derecha con guardado automático en localStorage y botón "Restablecer diseño".',
+      },
+      {
+        type: 'mejora',
+        title: 'Refactorización Estructural de ARG/CEDEARs y Sección Países',
+        description:
+          'Consolidación de cálculos de conversión, ratios y nulabilidad segura en src/lib/argentina.ts junto al nuevo componente dedicado CountryNewsCard para noticias por país.',
+      },
+      {
+        type: 'mejora',
+        title: 'Heatmaps y Tablas Adaptables sin Desbordes',
+        description:
+          'Los mapas de calor de TradingView y las tablas de cotizaciones se ajustan dinámicamente al tamaño de cada widget con scroll interno limpio y bloqueo de captura de mouse sobre iframes al redimensionar.',
+      },
+      {
+        type: 'fix',
+        title: 'Estado Dinámico de Mercados en Sidebar y Noticias Confiables',
+        description:
+          'Restauración del widget rotativo único en la parte inferior del Sidebar para seguir NYSE, BYMA, LSE y TSE en vivo, y endurecimiento del parser RSS en /api/news.',
+      },
+    ],
+  },
+  {
     version: 'v1.7',
     date: 'Noviembre 2026',
     title: 'Bolsa & Materias Primas 2.0: Precisión en Vivo, Calendario Quartr y Layout en 4 Bloques',
-    isLatest: true,
     highlight: 'Rediseño integral en 4 bloques sin pestañas ocultas: Mapa S&P 500 (640px) con modo Tamaño Igual (Mono), filtros de Top Ganadoras/Perdedoras/Favoritas, Panel Triple con Header Macro Argentino, Calendario de Balances estilo Quartr y Tira Fija de 4 Mercados en el Sidebar.',
     items: [
       {
