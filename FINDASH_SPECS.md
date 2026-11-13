@@ -116,5 +116,5 @@
   - Mejorar estructura, datos y visualización de índices globales.
 
 ### Epic 10: Módulos Futuros
-- [ ] **Dashboard Modular Drag & Drop (estilo Robinhood / Koyfin):** Paneles redimensionables y reordenables por el usuario con persistencia de layout en `localStorage`.
+- [x] **Entorno 100% Modular y Redimensionable (`react-grid-layout` + `react-resizable`):** Componente universal `<ModularGrid />` (`src/components/common/ModularGrid.tsx`) con arrastre desde cabecera (`.draggable-handle`), redimensionado desde esquina inferior derecha (`.react-resizable-handle`) y persistencia en `localStorage` (`findash:layout:${layoutId}`) aplicado globalmente en `DashboardView`, `CryptoView`, `BolsaView` y `ArgentinaView`.
 - [ ] **Heatmap Nativo D3 por Sectores (estilo Finviz):** Motor jerárquico interactivo propio con agrupación sectorial/industrial, zoom semántico y tooltips enriquecidos sin depender de iframes externos.
