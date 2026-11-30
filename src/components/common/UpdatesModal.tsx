@@ -3,15 +3,10 @@ import React from 'react';
 import {
   Sparkles,
   X,
-  CheckCircle2,
   Rocket,
-  Wrench,
   Clock,
-  Layers,
-  ArrowRight,
-  ChevronRight,
 } from 'lucide-react';
-import { PLATFORM_UPDATES, ReleaseUpdate, UpdateItem } from '@/data/updatesData';
+import { PLATFORM_UPDATES } from '@/data/updatesData';
 
 interface UpdatesModalProps {
   isOpen: boolean;

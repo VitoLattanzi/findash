@@ -105,7 +105,7 @@ npx skills add supabase/agent-skills
   * Comprobar acceso al MCP de Supabase (`yjovyolqnuwviwlwepil`) y confirmar `.env.local` en `.gitignore`.
   * *Commit:* `chore(setup): crear rama v1.9, protocolo orchestrator y setup supabase mcp` + descripción detallada.
 
-* [ ] **T0.1 — Limpieza de ESLint y corrección de fallos de `v1.8`:**
+* [x] **T0.1 — Limpieza de ESLint y corrección de fallos de `v1.8`:**
   * Corregir `@next/next/no-html-link-for-pages` y el import sin usar (`Briefcase`) en `src/components/layout/Sidebar.tsx`.
   * Limpiar imports sin usar en `src/components/common/UpdatesModal.tsx` y resolver cualquier error de build/runtime pendiente de `v1.8`.
   * *Commit:* `fix(lint): corregir errores de eslint en Sidebar, UpdatesModal y estabilizar base v1.8` + descripción detallada.

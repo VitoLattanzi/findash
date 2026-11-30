@@ -105,7 +105,9 @@ export const ArgentinaView = () => {
   useEffect(() => {
     let cancelled = false;
     const underlyings = Array.from(new Set(CEDEARS_LIST.map((c) => c.underlying))).join(',');
-    setLoadingQuotes(true);
+    queueMicrotask(() => {
+      if (!cancelled) setLoadingQuotes(true);
+    });
 
     fetch(`/api/market?tickers=${encodeURIComponent(underlyings)}&timeframe=${encodeURIComponent(timeframe)}&spark=1`)
       .then((res) => res.json())

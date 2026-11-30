@@ -319,12 +319,19 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
   };
 
   useEffect(() => {
-    const initialNow = Date.now();
-    setLastFetchedAt(initialNow);
-    setNowTick(initialNow);
-    fetchBolsaNews();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const initialNow = Date.now();
+      setLastFetchedAt(initialNow);
+      setNowTick(initialNow);
+      void fetchBolsaNews();
+    });
     const timer = setInterval(() => setNowTick(Date.now()), 60_000);
-    return () => clearInterval(timer);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, []);
 
   const enriched = useMemo(() => news.map(classifyNewsItem), [news]);

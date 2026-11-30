@@ -40,16 +40,21 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
   const [isOnline, setIsOnline] = useState<boolean>(true);
 
   useEffect(() => {
-    const initialNow = Date.now();
-    setLastTickAt(initialNow);
-    setNowMs(initialNow);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const initialNow = Date.now();
+      setLastTickAt(initialNow);
+      setNowMs(initialNow);
+      if (typeof navigator !== 'undefined') setIsOnline(navigator.onLine);
+    });
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
-    if (typeof navigator !== 'undefined') setIsOnline(navigator.onLine);
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
     const clock = setInterval(() => setNowMs(Date.now()), 30_000);
     return () => {
+      cancelled = true;
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
       clearInterval(clock);
@@ -58,9 +63,14 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
 
   // Actualizar timestamp cada vez que entra un tick de Binance
   useEffect(() => {
-    if (Object.keys(cryptoPrices).length > 0) {
-      setLastTickAt(Date.now());
-    }
+    if (Object.keys(cryptoPrices).length === 0) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setLastTickAt(Date.now());
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [cryptoPrices]);
 
   useEffect(() => {

@@ -67,22 +67,29 @@ export const CryptoView = () => {
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
 
   useEffect(() => {
-    try {
-      const savedAlt = localStorage.getItem(STORAGE_ALT_KEY);
-      const savedMeme = localStorage.getItem(STORAGE_MEME_KEY);
-      if (savedAlt) {
-        const parsed = JSON.parse(savedAlt);
-        if (Array.isArray(parsed) && parsed.length > 0) setAltcoins(parsed);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const savedAlt = localStorage.getItem(STORAGE_ALT_KEY);
+        const savedMeme = localStorage.getItem(STORAGE_MEME_KEY);
+        if (savedAlt) {
+          const parsed = JSON.parse(savedAlt);
+          if (Array.isArray(parsed) && parsed.length > 0) setAltcoins(parsed);
+        }
+        if (savedMeme) {
+          const parsed = JSON.parse(savedMeme);
+          if (Array.isArray(parsed) && parsed.length > 0) setMemecoins(parsed);
+        }
+      } catch {
+        // ignore parse errors
+      } finally {
+        setIsLoadedFromStorage(true);
       }
-      if (savedMeme) {
-        const parsed = JSON.parse(savedMeme);
-        if (Array.isArray(parsed) && parsed.length > 0) setMemecoins(parsed);
-      }
-    } catch {
-      // ignore parse errors
-    } finally {
-      setIsLoadedFromStorage(true);
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

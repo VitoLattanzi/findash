@@ -16,6 +16,7 @@ export const CryptoNewsCard = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [filterSource, setFilterSource] = useState<'todas' | 'binance' | 'medios'>('todas');
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   const fetchNews = async () => {
     try {
@@ -25,6 +26,7 @@ export const CryptoNewsCard = () => {
       const data = await res.json();
       if (Array.isArray(data)) {
         setNews(data);
+        setNowMs(Date.now());
       }
     } catch {
       // Fallback
@@ -35,14 +37,24 @@ export const CryptoNewsCard = () => {
   };
 
   useEffect(() => {
-    fetchNews();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setNowMs(Date.now());
+      void fetchNews();
+    });
+    const timer = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, []);
 
   const formatTimeAgo = (dateStr: string) => {
-    if (!dateStr) return 'Reciente';
+    if (!dateStr || nowMs == null) return 'Reciente';
     try {
       const d = new Date(dateStr);
-      const diffMs = Date.now() - d.getTime();
+      const diffMs = nowMs - d.getTime();
       const diffMins = Math.floor(diffMs / (1000 * 60));
       if (diffMins < 1) return 'Ahora mismo';
       if (diffMins < 60) return `hace ${diffMins}m`;
