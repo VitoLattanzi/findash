@@ -237,7 +237,7 @@ npx skills add supabase/agent-skills
   * Agregar toolbar compacta en las vistas modulares: selector de plantilla, **`Guardar plantilla propia`**, **`Bloquear/Editar grilla`** y **`Restaurar plantilla general`**.
   * *Commit:* `feat(grid): plantillas generales y personalizadas sincronizadas con supabase` + descripción detallada.
 
-* [ ] **T5.3 — Personalización Avanzada (Modo Privacidad, Ticker Editable y Alertas):**
+* [x] **T5.3 — Personalización Avanzada (Modo Privacidad, Ticker Editable y Alertas):**
   * **Modo Privacidad (`👁️` en Header):** Oculta montos monetarios personales (`$ •••••`) dejando visibles solo los `%`.
   * **Ticker Superior Editable:** Configuración por usuario para elegir los símbolos fijos en la barra superior (`watchlists` / `localStorage`).
   * **Alertas de Precio y Brecha:** CRUD en `price_alerts` con evaluación en vivo y notificaciones toast dentro de la app.
