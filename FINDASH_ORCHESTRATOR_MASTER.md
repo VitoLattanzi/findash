@@ -225,7 +225,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 5: Motor de Estilos Visuales, Plantillas de Grid y Personalización por Perfil
 
-* [ ] **T5.1 — Motor de Temas por Usuario (`ThemeContext` + CSS Variables):**
+* [x] **T5.1 — Motor de Temas por Usuario (`ThemeContext` + CSS Variables):**
   * Crear `src/context/ThemeContext.tsx` inyectando CSS Variables en `:root`, sincronizado con `profiles.theme_config` en Supabase (y `findash:theme:v1` en modo invitado).
   * Implementar **5 temas base**: `FinDash Classic`, `OLED Pitch Black`, `Terminal Amber`, `Slate Midnight` y `Light Pro`.
   * Incluir selector de **color de acento** (`Oro`, `Esmeralda`, `Azul Eléctrico`, `Violeta`, `Ámbar`), **densidad** (`Compacta`, `Normal`, `Espaciosa`) y **paleta accesible** (Verde/Rojo vs. Azul/Naranja).

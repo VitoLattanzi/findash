@@ -10,8 +10,16 @@ import {
   Shield,
   Sliders,
   Sparkles,
+  Palette,
+  RotateCcw,
 } from 'lucide-react';
 import { BaseCurrency, useAuth } from '@/context/AuthContext';
+import {
+  ACCENT_COLORS,
+  DENSITY_OPTIONS,
+  THEME_PRESETS,
+  useTheme,
+} from '@/context/ThemeContext';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { CHANGE_TIMEFRAMES, ChangeTimeframe } from '@/lib/timeframe';
 
@@ -35,6 +43,7 @@ const VIEW_OPTIONS = [
 
 export const ProfileView: React.FC = () => {
   const { user, profile, isGuest, isConfigured, signOut, updateProfile, updatePreferences } = useAuth();
+  const { config: themeConfig, setThemeConfig, resetTheme } = useTheme();
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [displayName, setDisplayName] = useState(profile.display_name ?? '');
@@ -304,6 +313,157 @@ export const ProfileView: React.FC = () => {
           </button>
         </div>
       </form>
+
+      {/* Motor de Estilos Visuales: 5 Temas, Acentos, Densidad y Accesibilidad */}
+      <div className="bg-card border border-line rounded-[6px] p-5 space-y-5">
+        <div className="flex items-center justify-between gap-2 pb-3 border-b border-line flex-wrap">
+          <div className="flex items-center gap-2">
+            <Palette size={17} className="text-gold" />
+            <div>
+              <h3 className="text-[15px] font-semibold text-text">Estilos Visuales &amp; Apariencia</h3>
+              <p className="text-[11.5px] text-dim">
+                Personalizá tema base, color de acento, densidad y paleta accesible para daltonismo.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={resetTheme}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+          >
+            <RotateCcw size={12} />
+            <span>Tema por defecto</span>
+          </button>
+        </div>
+
+        {/* 5 Temas Base */}
+        <div>
+          <label className="text-[11px] font-mono uppercase tracking-wider text-dim block mb-2">
+            Tema Base (5 modos)
+          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+            {THEME_PRESETS.map((preset) => {
+              const active = themeConfig.theme === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setThemeConfig({ theme: preset.id })}
+                  className={`p-3 rounded-lg border text-left transition-all cursor-pointer ${
+                    active
+                      ? 'border-gold ring-1 ring-gold/40 bg-bg2'
+                      : 'border-line bg-bg2/60 hover:border-dim'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-2">
+                    <span
+                      className="w-4 h-4 rounded border border-white/15"
+                      style={{ backgroundColor: preset.vars.bg }}
+                    />
+                    <span
+                      className="w-4 h-4 rounded border border-white/15"
+                      style={{ backgroundColor: preset.vars.card }}
+                    />
+                    <span
+                      className="w-4 h-4 rounded border border-white/15"
+                      style={{ backgroundColor: preset.vars.text }}
+                    />
+                  </div>
+                  <div className="text-[12px] font-semibold text-text">{preset.name}</div>
+                  <div className="text-[10.5px] text-dim leading-snug mt-0.5">{preset.description}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+          {/* Color de Acento */}
+          <div>
+            <label className="text-[11px] font-mono uppercase tracking-wider text-dim block mb-2">
+              Color de Acento
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {ACCENT_COLORS.map((acc) => {
+                const active = themeConfig.accent === acc.id;
+                return (
+                  <button
+                    key={acc.id}
+                    type="button"
+                    onClick={() => setThemeConfig({ accent: acc.id })}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                      active
+                        ? 'border-gold bg-bg2 text-text font-semibold'
+                        : 'border-line bg-bg2/60 text-dim hover:text-text'
+                    }`}
+                  >
+                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: acc.hex }} />
+                    <span>{acc.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Densidad */}
+          <div>
+            <label className="text-[11px] font-mono uppercase tracking-wider text-dim block mb-2">
+              Densidad de Interfaz
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {DENSITY_OPTIONS.map((den) => {
+                const active = themeConfig.density === den.id;
+                return (
+                  <button
+                    key={den.id}
+                    type="button"
+                    title={den.desc}
+                    onClick={() => setThemeConfig({ density: den.id })}
+                    className={`px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                      active
+                        ? 'border-gold bg-gold text-bg font-semibold'
+                        : 'border-line bg-bg2/60 text-dim hover:text-text'
+                    }`}
+                  >
+                    {den.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Paleta Semántica (Accesible Daltonismo) */}
+          <div>
+            <label className="text-[11px] font-mono uppercase tracking-wider text-dim block mb-2">
+              Paleta de Variación (%)
+            </label>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setThemeConfig({ paletteMode: 'standard' })}
+                className={`flex-1 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                  themeConfig.paletteMode === 'standard'
+                    ? 'border-gold bg-bg2 text-text font-semibold'
+                    : 'border-line bg-bg2/60 text-dim hover:text-text'
+                }`}
+              >
+                Verde / Rojo
+              </button>
+              <button
+                type="button"
+                onClick={() => setThemeConfig({ paletteMode: 'accessible' })}
+                className={`flex-1 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                  themeConfig.paletteMode === 'accessible'
+                    ? 'border-gold bg-bg2 text-text font-semibold'
+                    : 'border-line bg-bg2/60 text-dim hover:text-text'
+                }`}
+              >
+                Azul / Naranja
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </section>

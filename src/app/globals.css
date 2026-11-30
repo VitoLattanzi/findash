@@ -255,3 +255,36 @@ body {
 .react-resizable-hide > .react-resizable-handle {
   display: none;
 }
+
+/* ============================================================================
+   DENSIDAD & TEMA DINÁMICO POR PERFIL (ThemeContext)
+   ============================================================================ */
+html[data-density='compact'] body {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+html[data-density='compact'] table th,
+html[data-density='compact'] table td {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+html[data-density='spacious'] body {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+html[data-density='spacious'] table th,
+html[data-density='spacious'] table td {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+html[data-theme='light'] {
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+html[data-theme='light'] * {
+  scrollbar-color: #cbd5e1 transparent;
+}
