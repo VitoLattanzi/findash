@@ -252,7 +252,7 @@ npx skills add supabase/agent-skills
   * Calcular Precio Promedio de Compra (PPC), valuación en vivo cruzando `/api/quotes`, Binance y `/api/ar-indicators`, P&L diario/acumulado (`$` y `%`), y conversión en **USD**, **ARS (MEP)** y **ARS (CCL)**.
   * *Commit:* `feat(portfolio): servicio CRUD de cartera con calculo de PPC y valuacion USD/MEP/CCL` + descripción detallada.
 
-* [ ] **T6.2 — Vista `/cartera` y Widget Modular `<PortfolioSummaryWidget />`:**
+* [x] **T6.2 — Vista `/cartera` y Widget Modular `<PortfolioSummaryWidget />`:**
   * Crear vista `PortfolioView.tsx` accesible desde el Sidebar con KPIs (respetando Modo Privacidad), modal para alta rápida de tenencias o transacciones compra/venta, tabla con `<AssetLogo />` + `<Sparkline />` + peso `%` + P&L, y gráfico de distribución por clase de activo.
   * Crear `<PortfolioSummaryWidget />` integrable dentro de `<ModularGrid />` en el Dashboard.
   * *Commit:* `feat(portfolio): vista completa /cartera con graficos y widget modular para dashboard` + descripción detallada.

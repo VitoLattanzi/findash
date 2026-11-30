@@ -9,6 +9,7 @@ import { MultiChartView } from '@/components/dashboard/MultiChartView';
 import { NewsFeed } from '@/components/dashboard/NewsFeed';
 import { ArgentinaView } from '@/components/dashboard/ArgentinaView';
 import { AcademyView } from '@/components/dashboard/AcademyView';
+import { PortfolioView } from '@/components/dashboard/PortfolioView';
 import { ProfileView } from '@/components/dashboard/ProfileView';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { GlobalSearchModal } from '@/components/common/GlobalSearchModal';
@@ -17,7 +18,7 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { useAuth } from '@/context/AuthContext';
 import { Asset } from '@/types';
 
-const VIEW_ORDER = ['dashboard', 'cripto', 'bolsa', 'cedears', 'paises', 'noticias', 'multi', 'aprender', 'perfil'];
+const VIEW_ORDER = ['dashboard', 'cripto', 'bolsa', 'cedears', 'paises', 'cartera', 'noticias', 'multi', 'aprender', 'perfil'];
 
 export interface FinDashAppProps {
   initialView?: string;
@@ -70,7 +71,7 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
   const renderView = () => {
     switch (activeView) {
       case 'dashboard':
-        return <DashboardView />;
+        return <DashboardView onNavigateView={setActiveView} />;
       case 'cripto':
         return <CryptoView />;
       case 'bolsa':
@@ -79,6 +80,8 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
         return <ArgentinaView />;
       case 'paises':
         return <CountryView />;
+      case 'cartera':
+        return <PortfolioView />;
       case 'multi':
         return <MultiChartView />;
       case 'noticias':
@@ -88,7 +91,7 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
       case 'perfil':
         return <ProfileView />;
       default:
-        return <DashboardView />;
+        return <DashboardView onNavigateView={setActiveView} />;
     }
   };
 

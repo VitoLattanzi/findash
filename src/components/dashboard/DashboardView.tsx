@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AssetList } from '@/components/dashboard/AssetList';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
+import { PortfolioSummaryWidget } from '@/components/dashboard/PortfolioSummaryWidget';
 import { MarketHeatmap, HeatmapItem } from '@/components/common/MarketHeatmap';
 import { ModularGrid, ModularLayoutItem } from '@/components/common/ModularGrid';
 import { DASHBOARD_SYSTEM_PRESETS } from '@/lib/layoutPresets';
@@ -49,9 +50,14 @@ const DASHBOARD_DEFAULT_LAYOUT: ModularLayoutItem[] = [
   { i: 'fear-greed', x: 0, y: 10, w: 4, h: 8, minW: 3, minH: 5 },
   { i: 'news', x: 4, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
   { i: 'add-catalog', x: 8, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
+  { i: 'portfolio-summary', x: 0, y: 18, w: 4, h: 7, minW: 3, minH: 5 },
 ];
 
-export const DashboardView = () => {
+export const DashboardView = ({
+  onNavigateView,
+}: {
+  onNavigateView?: (view: string) => void;
+}) => {
   const [pinned, setPinned] = useLocalStorage<PinnedAsset[]>('findash:pinned:v1', DEFAULT_PINNED);
 
   const [view, setView] = useState<'list' | 'card' | 'map'>('list');
@@ -569,6 +575,11 @@ export const DashboardView = () => {
               )}
             </div>
           </div>
+        </div>
+
+        {/* 7. Resumen Mi Cartera */}
+        <div key="portfolio-summary" className="w-full h-full">
+          <PortfolioSummaryWidget onOpenPortfolio={() => onNavigateView?.('cartera')} />
         </div>
       </ModularGrid>
 

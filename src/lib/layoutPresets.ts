@@ -23,6 +23,7 @@ export const DASHBOARD_SYSTEM_PRESETS: GridPreset[] = [
       { i: 'fear-greed', x: 0, y: 10, w: 4, h: 8, minW: 3, minH: 5 },
       { i: 'news', x: 4, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
       { i: 'add-catalog', x: 8, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
+      { i: 'portfolio-summary', x: 0, y: 18, w: 4, h: 7, minW: 3, minH: 5 },
     ],
   },
   {
