@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Radio, ArrowUpRight, ArrowDownRight, Sparkles, Activity, Zap, Gauge } from 'lucide-react';
 import { CryptoIcon } from '@/components/common/CryptoIcon';
-import { formatPrice } from '@/lib/format';
+import { fmtInteger, fmtPrice, fmtQty } from '@/lib/format';
 import type { CryptoPulseResponse } from '@/app/api/crypto-pulse/route';
 
 export interface WhaleTrade {
@@ -313,7 +313,7 @@ export const WhaleTracker = () => {
               </span>
             </h3>
             <p className="text-[11px] text-dim">
-              Posicionamiento en Futuros + Órdenes &ge; ${threshold.toLocaleString('es-AR')} USD
+              Posicionamiento en Futuros + Órdenes &ge; {fmtInteger(threshold, '$')} USD
             </p>
           </div>
         </div>
@@ -599,7 +599,7 @@ export const WhaleTracker = () => {
                       </span>
                     </div>
                     <span className="text-[10.5px] font-mono text-dim block">
-                      ${formatPrice(t.price)}
+                      {fmtPrice(t.price)}
                     </span>
                   </div>
                 </div>
@@ -607,7 +607,7 @@ export const WhaleTracker = () => {
                 {/* Cantidad de monedas */}
                 <div className="hidden sm:block text-right">
                   <span className="text-[11.5px] font-mono text-dim block">
-                    {t.quantity.toLocaleString('es-AR', { maximumFractionDigits: 4 })} {t.symbol}
+                    {fmtQty(t.quantity)} {t.symbol}
                   </span>
                 </div>
 
@@ -618,7 +618,7 @@ export const WhaleTracker = () => {
                       isBuy ? 'text-teal' : 'text-red'
                     }`}
                   >
-                    ${t.usdAmount.toLocaleString('es-AR', { maximumFractionDigits: 0 })} USD
+                    {fmtInteger(t.usdAmount, '$')} USD
                   </span>
                   <span className="text-[10px] font-mono text-dim">{t.time}</span>
                 </div>

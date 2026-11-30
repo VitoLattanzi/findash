@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { Holding } from '@/types';
+import { fmtPrice } from '@/lib/format';
 import { X } from 'lucide-react';
 
 export const PortfolioView = () => {
@@ -47,8 +48,8 @@ export const PortfolioView = () => {
               <tr key={i} className="hover:bg-[#1a2030]">
                 <td className="p-[9px_10px] border-b border-line font-bold">{h.activo}</td>
                 <td className="p-[9px_10px] border-b border-line">{h.cantidad}</td>
-                <td className="hidden sm:table-cell p-[9px_10px] border-b border-line">${h.precio.toLocaleString()}</td>
-                <td className="p-[9px_10px] border-b border-line">${(h.cantidad * h.precio).toLocaleString()}</td>
+                <td className="hidden sm:table-cell p-[9px_10px] border-b border-line font-mono tabular-nums">{fmtPrice(h.precio)}</td>
+                <td className="p-[9px_10px] border-b border-line font-mono tabular-nums">{fmtPrice(h.cantidad * h.precio)}</td>
                 <td className="p-[9px_10px] border-b border-line">
                   <button onClick={() => removeHolding(i)} className="text-dim hover:text-red"><X size={16} /></button>
                 </td>

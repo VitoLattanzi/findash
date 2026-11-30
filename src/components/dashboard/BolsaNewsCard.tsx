@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { SentimentChip, classifyFinancialSentiment } from '@/components/common/SentimentChip';
 import { AssetIcon } from '@/components/common/AssetIcon';
+import { fmtPct, fmtPrice } from '@/lib/format';
 
 interface RawNewsItem {
   title: string;
@@ -512,8 +513,6 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
               <div className="space-y-2">
                 {LATEST_EARNINGS.map((ev) => {
                   const surprisePct = ((ev.epsActual - ev.epsEst) / Math.abs(ev.epsEst)) * 100;
-                  const fmtEps = (v: number) =>
-                    `$${v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
                   return (
                     <div
@@ -539,7 +538,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
                         <div className="flex items-center gap-2 font-mono text-[10.5px]">
                           <span className="text-dim">
-                            BPA: <b className="text-text">{fmtEps(ev.epsActual)}</b> vs {fmtEps(ev.epsEst)}
+                            BPA: <b className="text-text">{fmtPrice(ev.epsActual)}</b> vs {fmtPrice(ev.epsEst)}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold border ${
@@ -549,8 +548,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                             }`}
                           >
                             {ev.beat ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                            {ev.beat ? 'BEAT' : 'MISS'} ({surprisePct >= 0 ? '+' : ''}
-                            {surprisePct.toFixed(1)}%)
+                            {ev.beat ? 'BEAT' : 'MISS'} ({fmtPct(surprisePct)})
                           </span>
                         </div>
                       </div>

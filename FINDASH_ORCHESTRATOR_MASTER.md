@@ -119,7 +119,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 1: Precisión de Datos, Formateo Unificado y Performance
 
-* [ ] **T1.1 — Formateador Numérico Único (`src/lib/format.ts`):**
+* [x] **T1.1 — Formateador Numérico Único (`src/lib/format.ts`):**
   * Crear `src/lib/format.ts` con `fmtPrice`, `fmtPct(n, withArrow)` y `fmtCompact` usando `Intl.NumberFormat('es-AR', { useGrouping: 'always' })` (corrige `ETH $2119,12` → `$2.119,12` y normaliza decimales en FX: `<1` 4 dec, `<10` 3 dec, `>=10` 2 dec).
   * Reemplazar todos los formateadores duplicados en Ticker superior, Tablas, Tarjetas y `<DetailPanel />`.
   * *Commit:* `refactor(format): unificar formateo de precios, porcentajes y divisas en lib/format.ts` + descripción detallada.
