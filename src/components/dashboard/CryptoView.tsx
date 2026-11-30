@@ -17,8 +17,9 @@ import { WhaleTracker } from '@/components/dashboard/WhaleTracker';
 import { CryptoNewsCard } from '@/components/dashboard/CryptoNewsCard';
 import { TradingViewCryptoHeatmap } from '@/components/common/TradingViewCryptoHeatmap';
 import { ModularGrid, ModularLayoutItem } from '@/components/common/ModularGrid';
+import { PriceCell, ChangeCell } from '@/components/common/PriceCell';
 import { TimeframeControl } from '@/components/common/TimeframeHeader';
-import { formatPercent, formatPrice, formatVolume } from '@/lib/format';
+import { formatVolume } from '@/lib/format';
 import {
   DEFAULT_ALTCOINS,
   DEFAULT_MEMECOINS,
@@ -401,15 +402,11 @@ export const CryptoView = () => {
                     </td>
 
                     <td className="py-2 px-2 text-right font-mono font-medium text-text">
-                      ${formatPrice(r.price)}
+                      <PriceCell price={r.price > 0 ? r.price : null} loading={r.price <= 0} />
                     </td>
 
-                    <td
-                      className={`py-2 px-2 text-right font-mono font-semibold ${
-                        r.change >= 0 ? 'text-teal' : 'text-red'
-                      }`}
-                    >
-                      {formatPercent(r.change)}
+                    <td className="py-2 px-2 text-right font-mono font-semibold">
+                      <ChangeCell change={r.price > 0 ? r.change : null} loading={r.price <= 0} withArrow={false} />
                     </td>
 
                     <td className="hidden sm:table-cell py-2 px-2 text-right font-mono text-dim text-[11px]">

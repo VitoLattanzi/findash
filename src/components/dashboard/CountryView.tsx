@@ -142,13 +142,20 @@ export const CountryView = () => {
   const names = useMemo(() => countries.map((c) => c.name), [countries]);
 
   useEffect(() => {
-    if (tickers.length === 0) {
-      setQuotes({});
-      setLoading(false);
-      return;
-    }
     let cancelled = false;
-    setLoading(true);
+    if (tickers.length === 0) {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setQuotes({});
+        setLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+    queueMicrotask(() => {
+      if (!cancelled) setLoading(true);
+    });
 
     fetch(
       `/api/market?tickers=${encodeURIComponent(tickers.join(','))}&spark=1&timeframe=${encodeURIComponent(timeframe)}`
@@ -439,10 +446,10 @@ export const CountryView = () => {
                     </td>
                     <td className="p-3 font-mono text-gold font-semibold">{c.etf}</td>
                     <td className="p-3 text-right font-mono">
-                      <PriceCell price={q?.price} currency="$" />
+                      <PriceCell price={q?.price} currency="$" loading={loading && q?.price == null} />
                     </td>
                     <td className="p-3 text-right font-mono font-medium">
-                      <ChangeCell change={q?.price == null ? null : change} />
+                      <ChangeCell change={q?.price == null ? null : change} loading={loading && q?.price == null} />
                     </td>
                     <td className="p-3 text-right font-mono text-dim hidden md:table-cell tabular-nums">
                       {fmtCompact(q?.volume)}
@@ -512,10 +519,10 @@ export const CountryView = () => {
                     <Sparkline data={q?.bars ?? []} change={change ?? 0} width={68} height={22} />
                     <div className="text-right">
                       <div className="text-[16px] font-semibold">
-                        <PriceCell price={q?.price} currency="$" />
+                        <PriceCell price={q?.price} currency="$" loading={loading && q?.price == null} />
                       </div>
                       <div className="text-[11.5px] font-semibold">
-                        <ChangeCell change={q?.price == null ? null : change} />
+                        <ChangeCell change={q?.price == null ? null : change} loading={loading && q?.price == null} />
                       </div>
                     </div>
                   </div>

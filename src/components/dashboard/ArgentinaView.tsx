@@ -242,7 +242,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-teal">Libre</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.blue ?? null} currency="$" />
+              <PriceCell price={arIndicators?.blue ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Brecha: {fmtPct(brechaBlue)}
@@ -257,7 +257,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-gold">AL30</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1 text-gold">
-              <PriceCell price={arIndicators?.mep ?? null} currency="$" />
+              <PriceCell price={arIndicators?.mep ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Brecha: {fmtPct(brechaMep)} vs Of.
@@ -272,7 +272,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-teal">GD30 / Cable</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.ccl ?? null} currency="$" />
+              <PriceCell price={arIndicators?.ccl ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Canje (CCL/MEP): {fmtPct(canjeRate)}
@@ -287,7 +287,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-dim">BNA</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.oficial ?? null} currency="$" />
+              <PriceCell price={arIndicators?.oficial ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Mayorista: {fmtPrice(mayoristaPrice)}
@@ -302,7 +302,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-dim">MEP vs BNA</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1 text-teal">
-              <ChangeCell change={brechaMep} />
+              <ChangeCell change={brechaMep} loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               CCL vs Of: {fmtPct(brechaCcl)}
@@ -505,13 +505,13 @@ export const ArgentinaView = () => {
                           </span>
                         </td>
                         <td className="p-3 text-right font-mono">
-                          <PriceCell price={loadingQuotes && usdPrice == null ? null : usdPrice} currency="$" />
+                          <PriceCell price={usdPrice} currency="$" loading={loadingQuotes && usdPrice == null} />
                         </td>
                         <td className="p-3 text-right font-mono font-semibold text-teal">
-                          <PriceCell price={loadingQuotes && arsPrice == null ? null : arsPrice} currency="$" />
+                          <PriceCell price={arsPrice} currency="$" loading={loadingQuotes && arsPrice == null} />
                         </td>
                         <td className="p-3 text-right font-mono">
-                          <ChangeCell change={loadingQuotes && change == null ? null : change} />
+                          <ChangeCell change={change} loading={loadingQuotes && change == null} />
                         </td>
                         <td className="p-3 text-right font-mono text-dim text-[11.5px] hidden lg:table-cell tabular-nums">
                           {fmtCompact(q?.volume)}

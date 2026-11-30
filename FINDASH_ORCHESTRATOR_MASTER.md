@@ -124,7 +124,7 @@ npx skills add supabase/agent-skills
   * Reemplazar todos los formateadores duplicados en Ticker superior, Tablas, Tarjetas y `<DetailPanel />`.
   * *Commit:* `refactor(format): unificar formateo de precios, porcentajes y divisas en lib/format.ts` + descripción detallada.
 
-* [ ] **T1.2 — Eliminar ceros falsos (`$0,00` / `+0,0%`) y crear `<PriceCell />` con Skeletons:**
+* [x] **T1.2 — Eliminar ceros falsos (`$0,00` / `+0,0%`) y crear `<PriceCell />` con Skeletons:**
   * Cambiar todos los estados iniciales y fallbacks `|| 0` en precios y variaciones (incluyendo `S&P Merval` y `DEFAULT_PINNED`) a `null`.
   * Crear `<PriceCell />` que renderice un skeleton (`animate-pulse`) durante la carga y `—` si falta el dato. Unificar los 5 mensajes dispersos de carga.
   * *Commit:* `fix(ui): eliminar fallbacks en cero con estado null, guiones y PriceCell skeleton` + descripción detallada.
