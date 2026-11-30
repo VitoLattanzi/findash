@@ -196,7 +196,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 4: Base de Datos Real en Supabase (MCP), Autenticación y Perfiles
 
-* [ ] **T4.1 — Esquema SQL, Políticas RLS y Despliegue Real vía Supabase MCP:**
+* [x] **T4.1 — Esquema SQL, Políticas RLS y Despliegue Real vía Supabase MCP:**
   * Crear `supabase/migrations/001_findash_v1_9.sql` con tablas:
     * `profiles` (`id uuid PK refs auth.users`, `username unique`, `display_name`, `avatar_url`, `theme_config jsonb`, `preferences jsonb`, `created_at`, `updated_at`)
     * `user_layouts` (`id uuid PK`, `user_id`, `view_name`, `preset_name`, `is_active`, `layout_json jsonb`, `updated_at`)
