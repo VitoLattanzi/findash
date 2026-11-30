@@ -185,7 +185,7 @@ npx skills add supabase/agent-skills
   * Alimentar con datos de earnings + fallback curado para que siempre aporte valor.
   * *Commit:* `feat(news): modulo de balances y calendario financiero estilo Quartr` + descripción detallada.
 
-* [ ] **T3.3 — Semáforo Global de Frescura, Disclaimer, Contraste y Open Graph:**
+* [x] **T3.3 — Semáforo Global de Frescura, Disclaimer, Contraste y Open Graph:**
   * Agregar indicador en Header (`🟢 En vivo`, `🟡 Demorado`, `🔴 Sin conexión` + `"act. hace X min"`).
   * Agregar footer disclaimer financiero discreto.
   * Mejorar contraste de textos `--dim` (`>= 4.5:1`), versionar keys de `localStorage` (`findash:*:v1`) con `try/catch` y añadir Exportar/Importar JSON.

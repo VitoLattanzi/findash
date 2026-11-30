@@ -13,29 +13,36 @@ export function useLocalStorage<T>(key: string, initialValue: T): [T, (value: T)
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    try {
-      let item = window.localStorage.getItem(key);
-      if (!item && LEGACY_KEY_MAP[key]) {
-        const legacyItem = window.localStorage.getItem(LEGACY_KEY_MAP[key]);
-        if (legacyItem) {
-          item = legacyItem;
-          window.localStorage.setItem(key, legacyItem);
-        }
-      }
-      if (item) {
-        const parsed = JSON.parse(item);
-        if (parsed != null) {
-          setStoredValue(parsed);
-        }
-      }
-    } catch {
-      // Si el JSON está corrupto, limpiamos la key y mantenemos initialValue seguro
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
       try {
-        window.localStorage.removeItem(key);
+        let item = window.localStorage.getItem(key);
+        if (!item && LEGACY_KEY_MAP[key]) {
+          const legacyItem = window.localStorage.getItem(LEGACY_KEY_MAP[key]);
+          if (legacyItem) {
+            item = legacyItem;
+            window.localStorage.setItem(key, legacyItem);
+          }
+        }
+        if (item) {
+          const parsed = JSON.parse(item);
+          if (parsed != null) {
+            setStoredValue(parsed);
+          }
+        }
       } catch {
-        // ignore
+        // Si el JSON está corrupto, limpiamos la key y mantenemos initialValue seguro
+        try {
+          window.localStorage.removeItem(key);
+        } catch {
+          // ignore
+        }
       }
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [key]);
 
   const setValue = useCallback(
