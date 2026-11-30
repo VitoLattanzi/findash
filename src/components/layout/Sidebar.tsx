@@ -10,9 +10,13 @@ import {
   Landmark,
   GraduationCap,
   Sparkles,
+  User,
+  LogIn,
 } from 'lucide-react';
 import { MarketStatusWidget } from '@/components/layout/MarketStatusWidget';
 import { UpdatesModal } from '@/components/common/UpdatesModal';
+import { AuthModal } from '@/components/auth/AuthModal';
+import { useAuth } from '@/context/AuthContext';
 
 const navItems = [
   { name: 'Dashboard', icon: LayoutDashboard, target: 'dashboard' },
@@ -23,11 +27,13 @@ const navItems = [
   { name: 'Noticias', icon: Newspaper, target: 'noticias' },
   { name: 'Multigráficos', icon: BarChart3, target: 'multi' },
   { name: 'Aprender', icon: GraduationCap, target: 'aprender' },
-  // { name: 'Mi Cartera', icon: Briefcase, target: 'cartera' }, // Pausado temporalmente
+  { name: 'Perfil', icon: User, target: 'perfil' },
 ];
 
 export const Sidebar = ({ activeView, setActiveView }: { activeView: string, setActiveView: (v: string) => void }) => {
   const [showUpdates, setShowUpdates] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const { profile, isGuest } = useAuth();
 
   return (
     <>
@@ -78,28 +84,67 @@ export const Sidebar = ({ activeView, setActiveView }: { activeView: string, set
           <span className="w-1.5 h-1.5 rounded-full bg-teal animate-pulse" />
         </button>
 
+        {/* Bloque de Usuario / Perfil / Login */}
+        <div className="mb-2 flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setActiveView('perfil')}
+            className={`flex-1 min-w-0 flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-colors cursor-pointer ${
+              activeView === 'perfil'
+                ? 'bg-card border-gold/60 text-text'
+                : 'bg-card/40 border-line text-dim hover:text-text hover:border-gold/40'
+            }`}
+            title="Configurar perfil, moneda base y temas"
+          >
+            <div className="w-6 h-6 rounded-full bg-gold/15 border border-gold/30 text-gold flex items-center justify-center text-[10px] font-mono font-bold flex-shrink-0">
+              {(profile.display_name || 'FD').slice(0, 2).toUpperCase()}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[11px] font-medium text-text truncate">
+                {profile.display_name || 'Invitado'}
+              </div>
+              <div className="text-[9.5px] font-mono text-dim truncate">
+                {isGuest ? 'Modo invitado' : `@${profile.username || 'usuario'}`}
+              </div>
+            </div>
+          </button>
+
+          {isGuest && (
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="p-2 rounded-lg bg-gold/15 hover:bg-gold text-gold hover:text-bg border border-gold/30 transition-colors cursor-pointer flex-shrink-0"
+              title="Iniciar sesión o crear cuenta"
+              aria-label="Iniciar sesión"
+            >
+              <LogIn size={13} />
+            </button>
+          )}
+        </div>
+
         <MarketStatusWidget />
       </aside>
 
       <UpdatesModal isOpen={showUpdates} onClose={() => setShowUpdates(false)} />
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
 
       <nav
         aria-label="Navegación principal"
         className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-bg2/95 backdrop-blur border-t border-line safe-bottom"
       >
-        <div className="grid grid-cols-8">
+        <div className="flex overflow-x-auto no-scrollbar">
           {navItems.map((item) => (
             <button
               key={item.target}
               onClick={() => setActiveView(item.target)}
               aria-label={item.name}
               aria-current={activeView === item.target ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[52px] px-0.5 py-1.5 transition-colors ${
+              className={`flex-1 min-w-[60px] flex flex-col items-center justify-center gap-1 min-h-[52px] px-1 py-1.5 transition-colors ${
                 activeView === item.target ? 'text-gold' : 'text-dim active:text-text'
               }`}
             >
               <item.icon size={16} />
-              <span className="text-[7.5px] leading-tight truncate w-full text-center">{item.name}</span>
+              <span className="text-[8px] leading-tight truncate w-full text-center">{item.name}</span>
             </button>
           ))}
         </div>

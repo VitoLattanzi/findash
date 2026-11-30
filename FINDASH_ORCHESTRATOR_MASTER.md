@@ -216,7 +216,7 @@ npx skills add supabase/agent-skills
   * Crear `src/context/AuthContext.tsx` con modo invitado 100% funcional (`localStorage`) y migración automática de preferencias/layouts locales al iniciar sesión.
   * *Commit:* `feat(auth): integrar supabase ssr y AuthContext con modo invitado y migracion local` + descripción detallada.
 
-* [ ] **T4.3 — Pantallas de Login, Registro y Perfil (`/perfil`):**
+* [x] **T4.3 — Pantallas de Login, Registro y Perfil (`/perfil`):**
   * Crear UI de autenticación (Login, Registro con toggle de ver contraseña, recuperación de contraseña vía `resetPasswordForEmail`) y vista `/perfil` para editar `display_name`, `@username` único, avatar, moneda base (`USD`, `ARS MEP`, `ARS CCL`, `ARS Blue`), vista de inicio y temporalidad por defecto.
   * Integrar estado de usuario y acceso al perfil en `Sidebar.tsx`.
   * *Commit:* `feat(profile): pantallas de login, registro, recuperacion y edicion de perfil` + descripción detallada.
