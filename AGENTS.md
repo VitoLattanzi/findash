@@ -27,3 +27,30 @@ Eres el Ingeniero de Software Principal a cargo del desarrollo de **FinDash**.
 - **Responsive & Mobile:** Sidebar oculto en mobile (`< 768px`) con navegación inferior fija (`fixed bottom-0`). Inputs con font-size >= 16px para evitar auto-zoom en iOS.
 
 **Comando de inicio:** Si el usuario te pide "Continuar con el proyecto", lee el `FINDASH_SPECS.md`, identifica el primer `[ ]` del Epic activo, e inicia el desarrollo.
+
+---
+
+## 3. PROTOCOLO DE TRABAJO AUTÓNOMO (Volcar en `AGENTS.md`)
+
+### 3.1 Política de Rama y Ejecución Continua (`Zero-Stop Policy`)
+
+* **Rama obligatoria:** Todo el desarrollo se ejecuta en la rama `v1.9`. Nunca hacer `force push`, `reset --hard` destructivo ni modificar `main` directamente.
+* **Bucle obligatorio por cada tarea `TX.Y`:**
+  1. Leer el alcance exacto de la tarea `TX.Y` en `FINDASH_ORCHESTRATOR_MASTER.md`.
+  2. Implementar respetando la estética FinDash (`--bg: #0c0f14`, `--card: #161b25`, `--gold: #d8ad3f`, `--teal: #4fc7bd`, `--red: #d9685f`, tipografías `Fraunces` e `IBM Plex Mono`).
+  3. Ejecutar `npx tsc --noEmit` (debe salir con código `0`) y revisar ESLint en los archivos tocados.
+  4. Marcar `[x]` en `FINDASH_ORCHESTRATOR_MASTER.md` y actualizar `FINDASH_SPECS.md`.
+  5. Crear **un commit individual y exclusivo para esa tarea** con título + descripción detallada:
+     ```bash
+     git add -A
+     git commit -m "<tipo>(<scope>): <nombre claro de la tarea>" -m "Tarea TX.Y: <qué se implementó, archivos principales modificados, cambios en DB/MCP si aplica y resultado de verificaciones>"
+     ```
+  6. Continuar inmediatamente con la siguiente tarea `[ ]` sin esperar respuesta del usuario.
+* **Checkpoint obligatorio por Epic:** Al terminar la última tarea de cada Epic, correr `npm run build`. Si falla, corregir el error, verificar código `0` y commitear el fix antes de iniciar el siguiente Epic.
+
+### 3.2 Reglas de Supervivencia ante Bloqueos
+
+* **Sin `git push` automático:** Nunca ejecutar `git push` durante la corrida para evitar bloqueos por prompts interactivos de Git Credential Manager. Todo queda asegurado en commits locales en `v1.9`.
+* **Degradación elegante:** Si el MCP de Supabase no responde temporalmente por falta de OAuth, generar igualmente el archivo SQL en `supabase/migrations/`, dejar toda la capa `@supabase/ssr` lista con `isSupabaseConfigured()` y fallback a `localStorage`, registrar el aviso en el commit y **continuar sin detenerse**.
+* **Autocorrección:** Ante cualquier error de TypeScript, ESLint o Next.js build, diagnosticar y reintentar de forma autónoma (hasta 3 ciclos) hasta dejar el commit 100% limpio.
+* **Seguridad RLS:** Todas las políticas Row-Level Security deben usar `auth.uid() = user_id` directo (o funciones `SECURITY DEFINER` si hay relaciones cruzadas) para impedir errores 500 por recursión infinita.
