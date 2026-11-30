@@ -228,6 +228,10 @@ function resolveMarketState(
   };
 }
 
+const SIDEBAR_CORE_MARKETS = MARKETS.filter((m) =>
+  ['us', 'ar', 'uk', 'jp'].includes(m.id)
+);
+
 export const MarketStatusWidget = () => {
   const [now, setNow] = useState<Date | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -238,9 +242,15 @@ export const MarketStatusWidget = () => {
 
   // Inicialización de reloj segura para SSR
   useEffect(() => {
-    setNow(new Date());
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setNow(new Date());
+    });
     const clockTimer = setInterval(() => setNow(new Date()), 15_000);
-    return () => clearInterval(clockTimer);
+    return () => {
+      cancelled = true;
+      clearInterval(clockTimer);
+    };
   }, []);
 
   // Rotador dinámico: cambia de mercado cada 4 segundos si no está pausado (hover)
@@ -321,10 +331,14 @@ export const MarketStatusWidget = () => {
         });
     };
 
-    loadQuotes(true);
+    let innerCancelled = false;
+    queueMicrotask(() => {
+      if (!innerCancelled) loadQuotes(true);
+    });
     const interval = setInterval(() => loadQuotes(false), 60_000);
 
     return () => {
+      innerCancelled = true;
       cancelled = true;
       clearInterval(interval);
     };
@@ -389,6 +403,42 @@ export const MarketStatusWidget = () => {
             <Activity size={11} />
             <span>Pulso</span>
           </button>
+        </div>
+
+        {/* Tira fija de 4 mercados clave (NYSE, BYMA, LSE, TSE) con marketState en vivo */}
+        <div
+          onClick={() => setIsOpenModal(true)}
+          className="grid grid-cols-2 gap-1 mb-2 px-0.5 cursor-pointer"
+          title="Estado en vivo de los 4 mercados principales (click para ver detalle)"
+        >
+          {SIDEBAR_CORE_MARKETS.map((m) => {
+            const q = benchmarks[m.indexSymbol];
+            const st = resolveMarketState(now, m, q?.marketState);
+            const chg = q?.change ?? null;
+            return (
+              <div
+                key={m.id}
+                className="flex items-center justify-between gap-1 px-1.5 py-1 rounded bg-bg/70 border border-line/80 hover:border-gold/40 transition-colors text-[10px] font-mono"
+              >
+                <span className="flex items-center gap-1 truncate text-text">
+                  <span className="text-[11px] leading-none">{m.flag}</span>
+                  <span className="font-semibold">
+                    {m.id === 'us' ? 'NYSE' : m.id === 'ar' ? 'BYMA' : m.id === 'uk' ? 'LSE' : 'TSE'}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1 flex-shrink-0">
+                  <span className={`w-1.5 h-1.5 rounded-full ${st.dotColor}`} />
+                  <span
+                    className={`tabular-nums ${
+                      chg == null ? 'text-dim' : chg > 0 ? 'text-teal' : chg < 0 ? 'text-red' : 'text-dim'
+                    }`}
+                  >
+                    {chg != null ? fmtPct(chg) : st.label.slice(0, 3)}
+                  </span>
+                </span>
+              </div>
+            );
+          })}
         </div>
 
         {/* Tarjeta única dinámica con rotación automática y controles prev/next */}

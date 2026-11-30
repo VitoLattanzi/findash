@@ -162,7 +162,7 @@ npx skills add supabase/agent-skills
   * Integrar `^VIX` y mostrar tarjeta/chip de **Volatilidad Wall St (VIX)** (`<16` Calma, `16–24` Normal, `>=25` Miedo).
   * *Commit:* `feat(bolsa): sparklines sin scroll anidado en tarjetas y termometro VIX` + descripción detallada.
 
-* [ ] **T2.4 — API Real Argentina (`dolarapi` + `argentinadatos`) y Tira Fija de 4 Mercados:**
+* [x] **T2.4 — API Real Argentina (`dolarapi` + `argentinadatos`) y Tira Fija de 4 Mercados:**
   * Crear/consolidar `src/app/api/ar-indicators/route.ts` con `dolarapi.com/v1/dolares` y `api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo` (+ inflación, `revalidate: 300`), exponiendo Oficial, Blue, MEP, CCL, Brecha MEP % y Riesgo País.
   * Renderizar tira de 4 chips macro (`Riesgo País`, `MEP`, `CCL`, `Brecha %`) en **Argentina (ADRs)** y `ArgentinaView.tsx`.
   * Reemplazar el carrusel del Sidebar inferior izquierdo por una **tira fija de 4 mercados** (`NYSE`, `BYMA`, `LSE`, `TSE`) con estado real desde `marketState`.
