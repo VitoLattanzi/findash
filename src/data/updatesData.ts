@@ -15,10 +15,49 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.9',
+    date: 'Noviembre 2026',
+    title: 'Perfiles Supabase SSR, Motor de Temas, Cartera Multi-Moneda, Koyfin & Heatmaps D3',
+    isLatest: true,
+    highlight:
+      'FinDash v1.9 incorpora autenticación y sincronización Supabase con Modo Invitado, 5 temas visuales personalizables, plantillas y catálogo de widgets en el Dashboard, Cartera con PPC en USD/MEP/CCL, Alertas en vivo, Ticker editable, Modo Privacidad y sección dedicada /heatmaps nativa con d3-hierarchy.',
+    items: [
+      {
+        type: 'nuevo',
+        title: 'Heatmaps Nativos D3 por Sector (/heatmaps)',
+        description:
+          'Motor squarified con d3-hierarchy y vistas Map + Matrix para S&P 500, Nasdaq 100, Argentina ADRs, Cripto, ETFs y Commodities con tooltip enriquecido y colores por tema.',
+      },
+      {
+        type: 'nuevo',
+        title: 'Módulo Completo Mi Cartera (/cartera) + Widget Dashboard',
+        description:
+          'Seguimiento de tenencias y operaciones Compra/Venta con cálculo automático de PPC, P&L acumulado/diario en USD, ARS MEP o ARS CCL y gráfico de distribución.',
+      },
+      {
+        type: 'nuevo',
+        title: 'Cuentas Supabase SSR, Perfiles (/perfil) y Modo Invitado',
+        description:
+          'Migración SQL 001 con 7 tablas y RLS seguro, proxy Next.js 16 y migración automática de preferencias y layouts locales al iniciar sesión.',
+      },
+      {
+        type: 'nuevo',
+        title: 'Motor de Temas, Plantillas de Grid y Catálogo Estilo Koyfin',
+        description:
+          '5 temas (Classic, OLED, Amber, Slate, Light Pro), 5 acentos, 3 densidades, paleta accesible azul/naranja, 5 plantillas del sistema, plantillas propias y drawer + Agregar Widgets.',
+      },
+      {
+        type: 'mejora',
+        title: 'Modo Privacidad, Ticker Configurable y Alertas en Vivo',
+        description:
+          'Botón de ocultamiento de montos ($ •••••), personalización de símbolos del Ticker superior y alertas en tiempo real de precios y brecha MEP con toasts.',
+      },
+    ],
+  },
+  {
     version: 'v1.8',
     date: 'Noviembre 2026',
     title: 'Entorno 100% Modular Redimensionable, Refactorización ARG/Países & Pulido UI',
-    isLatest: true,
     highlight:
       'Tableros 100% modulares y redimensionables desde las esquinas con react-grid-layout y persistencia por vista en localStorage, refactorización estructural de Argentina y Países, indicador dinámico de mercados en el Sidebar y parser de noticias endurecido.',
     items: [

@@ -276,7 +276,7 @@ npx skills add supabase/agent-skills
   * Usar la paleta activa del tema del usuario, sectores en español correcto, tooltip enriquecido y click directo a `<DetailPanel />`.
   * *Commit:* `feat(heatmaps): seccion dedicada de mapas de calor nativos con d3-hierarchy` + descripción detallada.
 
-* [ ] **T7.3 — Cierre de Release `v1.9` y Verificación Integral:**
+* [x] **T7.3 — Cierre de Release `v1.9` y Verificación Integral:**
   * Actualizar `Sidebar.tsx` (badge `v1.9`), `UpdatesModal.tsx` (`v1.9 Live`), `updatesData.ts` (changelog `v1.9` con `isLatest: true`) y `FINDASH_SPECS.md`.
   * Ejecutar `npx tsc --noEmit`, ESLint global y `npm run build` confirmando salida con código `0`.
   * Verificar estado final de tablas y políticas RLS en Supabase vía MCP y entregar resumen final con el listado completo de commits en `v1.9`.
