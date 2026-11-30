@@ -110,7 +110,7 @@ npx skills add supabase/agent-skills
   * Limpiar imports sin usar en `src/components/common/UpdatesModal.tsx` y resolver cualquier error de build/runtime pendiente de `v1.8`.
   * *Commit:* `fix(lint): corregir errores de eslint en Sidebar, UpdatesModal y estabilizar base v1.8` + descripción detallada.
 
-* [ ] **T0.2 — Fix de Drag & Resize sobre iframes en `<ModularGrid />`:**
+* [x] **T0.2 — Fix de Drag & Resize sobre iframes en `<ModularGrid />`:**
   * En `src/components/common/ModularGrid.tsx`, detectar estados `onDragStart`/`onDragStop` y `onResizeStart`/`onResizeStop` para aplicar `pointer-events-none` a iframes hijos (widgets de TradingView) durante la interacción.
   * Verificar colapso responsive limpio en mobile (`sm`/`xs`) sin superposición de tarjetas.
   * *Commit:* `fix(grid): evitar bloqueo de puntero en iframes durante drag y resize` + descripción detallada.

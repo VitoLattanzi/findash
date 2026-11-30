@@ -164,6 +164,7 @@ body {
 }
 
 /* Evita que los iframes (TradingView Heatmaps) capturen eventos del mouse al mover/redimensionar */
+.modular-grid-interacting iframe,
 .react-grid-item.resizing iframe,
 .react-grid-item.react-draggable-dragging iframe {
   pointer-events: none !important;

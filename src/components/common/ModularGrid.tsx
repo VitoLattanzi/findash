@@ -44,38 +44,58 @@ export interface ModularGridProps {
 
 const STORAGE_PREFIX = 'findash:layout:';
 
+function collides(a: LayoutItem, b: LayoutItem): boolean {
+  if (a.x + a.w <= b.x || b.x + b.w <= a.x) return false;
+  if (a.y + a.h <= b.y || b.y + b.h <= a.y) return false;
+  return true;
+}
+
 /**
  * Adapta un layout base de 12 columnas a cualquier breakpoint respetando minW/minH
- * sin desbordar las columnas disponibles del viewport.
+ * sin desbordar las columnas disponibles del viewport ni provocar solapamientos.
  */
 function buildBreakpointLayout(
   items: readonly ModularLayoutItem[],
   cols: number,
   stackVertical: boolean
 ): LayoutItem[] {
+  const placed: LayoutItem[] = [];
   let cursorY = 0;
 
-  return items.map((item) => {
+  const sorted = [...items].sort((a, b) => (a.y !== b.y ? a.y - b.y : a.x - b.x));
+
+  for (const item of sorted) {
     const safeMinW = item.minW != null ? Math.min(item.minW, cols) : undefined;
     const safeW = stackVertical
       ? cols
       : Math.max(safeMinW ?? 1, Math.min(Math.round((item.w / 12) * cols) || 1, cols));
-    const safeX = stackVertical ? 0 : Math.min(Math.round((item.x / 12) * cols), Math.max(0, cols - safeW));
-    const safeY = stackVertical ? cursorY : item.y;
+    let safeX = stackVertical ? 0 : Math.min(Math.round((item.x / 12) * cols), Math.max(0, cols - safeW));
+    let safeY = stackVertical ? cursorY : item.y;
+
+    if (!stackVertical) {
+      let candidate: LayoutItem = { ...item, x: safeX, y: safeY, w: safeW };
+      while (placed.some((p) => collides(p, candidate))) {
+        safeX = 0;
+        safeY += 1;
+        candidate = { ...candidate, x: safeX, y: safeY };
+      }
+    }
 
     if (stackVertical) {
       cursorY += item.h;
     }
 
-    return {
+    placed.push({
       ...item,
       x: safeX,
       y: safeY,
       w: safeW,
       minW: safeMinW,
       maxW: item.maxW != null ? Math.min(item.maxW, cols) : undefined,
-    };
-  });
+    });
+  }
+
+  return placed;
 }
 
 function buildDefaultResponsiveLayouts(
@@ -179,6 +199,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
 
   const [layouts, setLayouts] = useState<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
   const [hasCustomLayout, setHasCustomLayout] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const canPersistRef = useRef(false);
 
   // Hidrata el layout guardado de localStorage sin afectar el prerender SSR
@@ -247,7 +268,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   }, [baseLayouts, storageKey]);
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={`w-full ${isInteracting ? 'modular-grid-interacting' : ''} ${className}`}>
       {showResetButton && hasCustomLayout && (
         <div className="flex justify-end mb-2">
           <button
@@ -277,6 +298,10 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
         isResizable
         allowMobileScroll
         useCSSTransforms
+        onDragStart={() => setIsInteracting(true)}
+        onDragStop={() => setIsInteracting(false)}
+        onResizeStart={() => setIsInteracting(true)}
+        onResizeStop={() => setIsInteracting(false)}
         onLayoutChange={handleLayoutChange}
       >
         {children}
