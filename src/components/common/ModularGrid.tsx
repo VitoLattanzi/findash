@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from 'react-grid-layout/legacy';
-import type { Layout, LayoutItem, ResponsiveLayouts } from 'react-grid-layout';
+import type { EventCallback, Layout, LayoutItem, ResponsiveLayouts } from 'react-grid-layout';
 import { Lock, Unlock, RotateCcw, Save, Check, LayoutTemplate } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -61,6 +61,168 @@ function collides(a: LayoutItem, b: LayoutItem): boolean {
   if (a.x + a.w <= b.x || b.x + b.w <= a.x) return false;
   if (a.y + a.h <= b.y || b.y + b.h <= a.y) return false;
   return true;
+}
+
+const BREAKPOINT_ORDER: ModularBreakpoint[] = ['lg', 'md', 'sm', 'xs', 'xxs'];
+
+export function getBreakpointFromWidth(width: number): ModularBreakpoint {
+  for (const bp of BREAKPOINT_ORDER) {
+    if (width >= MODULAR_BREAKPOINTS[bp]) return bp;
+  }
+  return 'xxs';
+}
+
+export interface AdaptiveResizeSession {
+  itemId: string;
+  cols: number;
+  startItem: LayoutItem;
+  startLayout: LayoutItem[];
+  adaptedIds: Set<string>;
+  hasAdaptedHorizontally: boolean;
+}
+
+/**
+ * Redimensionamiento adaptativo tipo splitter horizontal:
+ * - Al agrandar (`deltaW > 0`), desplaza y achica vecinas a la derecha en la misma banda vertical
+ *   conservando su `y` original y limitando `newItem.w` si alguna alcanza su `minW`.
+ * - Al achicar (`deltaW < 0`), devuelve columnas a la vecina contigua de la derecha solo si
+ *   comparte exactamente la misma banda vertical (`y` y `h` iguales al inicio del resize).
+ */
+export function applyAdaptiveHorizontalResize(
+  layout: Layout,
+  newItem: LayoutItem | null,
+  placeholder: LayoutItem | null,
+  session: AdaptiveResizeSession
+): boolean {
+  if (!newItem) return false;
+
+  const { startItem, startLayout, cols } = session;
+  const startRight = startItem.x + startItem.w;
+  const maxItemW = Math.min(startItem.maxW ?? cols, cols - newItem.x);
+  const minItemW = Math.min(startItem.minW ?? 1, cols);
+  const requestedW = Math.max(minItemW, Math.min(newItem.w, maxItemW));
+  const deltaW = requestedW - startItem.w;
+
+  const origById = new Map(startLayout.map((item) => [item.i, item]));
+  const overrides = new Map<string, Pick<LayoutItem, 'x' | 'y' | 'w'>>();
+  const nextAdapted = new Set<string>();
+  let finalW = requestedW;
+
+  if (deltaW > 0) {
+    const requestedRight = newItem.x + requestedW;
+    const bandTop = newItem.y;
+    const bandBottom = newItem.y + newItem.h;
+
+    const candidates = startLayout.filter(
+      (orig) =>
+        orig.i !== newItem.i &&
+        orig.y < bandBottom &&
+        orig.y + orig.h > bandTop &&
+        orig.x >= startRight &&
+        orig.x < requestedRight
+    );
+
+    let clampedRight = requestedRight;
+    for (const orig of candidates) {
+      const canShrink = !orig.static && orig.isResizable !== false;
+      const minNeighborW = Math.min(orig.minW ?? 2, cols);
+      const shrinkRoom = canShrink ? Math.max(0, orig.w - minNeighborW) : 0;
+      clampedRight = Math.min(clampedRight, orig.x + shrinkRoom);
+    }
+    clampedRight = Math.max(startRight, clampedRight);
+    finalW = clampedRight - newItem.x;
+
+    for (const orig of candidates) {
+      if (orig.x < clampedRight) {
+        const overlap = clampedRight - orig.x;
+        overrides.set(orig.i, {
+          x: clampedRight,
+          y: orig.y,
+          w: orig.w - overlap,
+        });
+        nextAdapted.add(orig.i);
+      }
+    }
+
+    for (const prevId of session.adaptedIds) {
+      if (!nextAdapted.has(prevId)) {
+        const orig = origById.get(prevId);
+        if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+      }
+    }
+
+    if (nextAdapted.size > 0 || finalW !== requestedW) {
+      session.hasAdaptedHorizontally = true;
+    }
+  } else if (deltaW < 0) {
+    for (const prevId of session.adaptedIds) {
+      const orig = origById.get(prevId);
+      if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+    }
+
+    const newRight = newItem.x + requestedW;
+    const contiguous = startLayout.find(
+      (orig) =>
+        orig.i !== newItem.i &&
+        orig.x === startRight &&
+        orig.y === startItem.y &&
+        orig.h === startItem.h &&
+        !orig.static &&
+        orig.isResizable !== false
+    );
+
+    if (contiguous) {
+      const freedCols = startRight - newRight;
+      const maxNeighborW = contiguous.maxW != null ? Math.min(contiguous.maxW, cols) : cols;
+      const nextW = Math.min(contiguous.w + freedCols, maxNeighborW);
+      const gained = nextW - contiguous.w;
+      const nextX = contiguous.x - gained;
+
+      if (gained > 0) {
+        const expandedBox: LayoutItem = { ...contiguous, x: nextX, y: contiguous.y, w: nextW };
+        const hasOtherCollision = startLayout.some(
+          (other) => other.i !== newItem.i && other.i !== contiguous.i && collides(other, expandedBox)
+        );
+        if (!hasOtherCollision) {
+          overrides.set(contiguous.i, { x: nextX, y: contiguous.y, w: nextW });
+          nextAdapted.add(contiguous.i);
+          session.hasAdaptedHorizontally = true;
+        }
+      }
+    }
+  } else {
+    if (!session.hasAdaptedHorizontally && session.adaptedIds.size === 0) {
+      return false;
+    }
+    for (const prevId of session.adaptedIds) {
+      const orig = origById.get(prevId);
+      if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+    }
+  }
+
+  newItem.w = finalW;
+  if (placeholder) {
+    placeholder.w = finalW;
+  }
+
+  const mutableLayout = layout as LayoutItem[];
+  for (let idx = 0; idx < mutableLayout.length; idx++) {
+    const cur = mutableLayout[idx];
+    if (!cur) continue;
+    if (cur.i === newItem.i) {
+      if (cur !== newItem && cur.w !== finalW) {
+        mutableLayout[idx] = { ...cur, w: finalW };
+      }
+      continue;
+    }
+    const patch = overrides.get(cur.i);
+    if (patch && (cur.x !== patch.x || cur.y !== patch.y || cur.w !== patch.w)) {
+      mutableLayout[idx] = { ...cur, ...patch };
+    }
+  }
+
+  session.adaptedIds = nextAdapted;
+  return overrides.size > 0 || finalW !== requestedW;
 }
 
 /**
@@ -222,6 +384,22 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   const [savedNotice, setSavedNotice] = useState(false);
   const canPersistRef = useRef(false);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const layoutsRef = useRef<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
+  const activeBreakpointRef = useRef<ModularBreakpoint>('lg');
+  const activeColsRef = useRef<number>(MODULAR_COLS.lg);
+  const resizeSessionRef = useRef<AdaptiveResizeSession | null>(null);
+
+  useEffect(() => {
+    layoutsRef.current = layouts;
+  }, [layouts]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const bp = getBreakpointFromWidth(window.innerWidth);
+      activeBreakpointRef.current = bp;
+      activeColsRef.current = MODULAR_COLS[bp];
+    }
+  }, []);
 
   // Hidrata layout, bloqueo y plantillas desde localStorage y Supabase
   useEffect(() => {
@@ -305,9 +483,69 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
     (_currentLayout: Layout, allLayouts: ResponsiveLayouts<string>) => {
       if (!canPersistRef.current) return;
       const typedLayouts = allLayouts as ResponsiveLayouts<ModularBreakpoint>;
+      layoutsRef.current = typedLayouts;
       setLayouts(typedLayouts);
       setHasCustomLayout(true);
       persistActiveLayout(typedLayouts);
+    },
+    [persistActiveLayout]
+  );
+
+  const handleBreakpointChange = useCallback((newBp: string, newCols: number) => {
+    activeBreakpointRef.current = newBp as ModularBreakpoint;
+    activeColsRef.current = newCols;
+  }, []);
+
+  const handleWidthChange = useCallback(
+    (containerWidth: number, _margin: readonly [number, number], newCols: number) => {
+      activeBreakpointRef.current = getBreakpointFromWidth(containerWidth);
+      activeColsRef.current = newCols;
+    },
+    []
+  );
+
+  const handleResizeStart = useCallback<EventCallback>((layout, oldItem, newItem) => {
+    setIsInteracting(true);
+    const target = oldItem ?? newItem;
+    if (!target) {
+      resizeSessionRef.current = null;
+      return;
+    }
+    resizeSessionRef.current = {
+      itemId: target.i,
+      cols: activeColsRef.current,
+      startItem: { ...target },
+      startLayout: layout.map((item) => ({ ...item })),
+      adaptedIds: new Set<string>(),
+      hasAdaptedHorizontally: false,
+    };
+  }, []);
+
+  const handleResize = useCallback<EventCallback>((layout, _oldItem, newItem, placeholder) => {
+    const session = resizeSessionRef.current;
+    if (!session || !newItem) return;
+    applyAdaptiveHorizontalResize(layout, newItem, placeholder, session);
+  }, []);
+
+  const handleResizeStop = useCallback<EventCallback>(
+    (layout, _oldItem, newItem) => {
+      const session = resizeSessionRef.current;
+      if (session && newItem) {
+        applyAdaptiveHorizontalResize(layout, newItem, null, session);
+        if (canPersistRef.current && session.hasAdaptedHorizontally) {
+          const confirmed = layout.map((item) => ({ ...item }));
+          const nextLayouts: ResponsiveLayouts<ModularBreakpoint> = {
+            ...layoutsRef.current,
+            [activeBreakpointRef.current]: confirmed,
+          };
+          layoutsRef.current = nextLayouts;
+          setLayouts(nextLayouts);
+          setHasCustomLayout(true);
+          persistActiveLayout(nextLayouts);
+        }
+      }
+      resizeSessionRef.current = null;
+      setIsInteracting(false);
     },
     [persistActiveLayout]
   );
@@ -505,10 +743,13 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
         isResizable={!locked}
         allowMobileScroll
         useCSSTransforms
+        onBreakpointChange={handleBreakpointChange}
+        onWidthChange={handleWidthChange}
         onDragStart={() => setIsInteracting(true)}
         onDragStop={() => setIsInteracting(false)}
-        onResizeStart={() => setIsInteracting(true)}
-        onResizeStop={() => setIsInteracting(false)}
+        onResizeStart={handleResizeStart}
+        onResize={handleResize}
+        onResizeStop={handleResizeStop}
         onLayoutChange={handleLayoutChange}
       >
         {children}
