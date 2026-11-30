@@ -234,7 +234,7 @@ export const ArgentinaView = () => {
       </div>
 
       {/* Panel Superior Modular: Dólares y Riesgo País */}
-      <ModularGrid layoutId="argentina-macro" defaultLayout={AR_MACRO_DEFAULT_LAYOUT} rowHeight={30} margin={[10, 10]}>
+      <ModularGrid layoutId="argentina-macro" defaultLayout={AR_MACRO_DEFAULT_LAYOUT} rowHeight={30} margin={[10, 10]} showToolbar={false}>
         <div key="ar-blue" className="w-full h-full">
           <div className="bg-card border border-line p-3 rounded-[6px] w-full h-full flex flex-col justify-between">
             <div className="draggable-handle text-[11px] text-dim flex items-center justify-between">

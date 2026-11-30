@@ -252,8 +252,13 @@ body {
   opacity: 1;
 }
 
-.react-resizable-hide > .react-resizable-handle {
-  display: none;
+.react-resizable-hide > .react-resizable-handle,
+.modular-grid-locked .react-resizable-handle {
+  display: none !important;
+}
+
+.modular-grid-locked .draggable-handle {
+  cursor: default;
 }
 
 /* ============================================================================

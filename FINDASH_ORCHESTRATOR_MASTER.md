@@ -231,7 +231,7 @@ npx skills add supabase/agent-skills
   * Incluir selector de **color de acento** (`Oro`, `Esmeralda`, `Azul Eléctrico`, `Violeta`, `Ámbar`), **densidad** (`Compacta`, `Normal`, `Espaciosa`) y **paleta accesible** (Verde/Rojo vs. Azul/Naranja).
   * *Commit:* `feat(theme): motor de estilos visuales por perfil con temas, acentos y densidad` + descripción detallada.
 
-* [ ] **T5.2 — Plantillas de `<ModularGrid />` (Sistema + Propias + Persistencia en DB):**
+* [x] **T5.2 — Plantillas de `<ModularGrid />` (Sistema + Propias + Persistencia en DB):**
   * Crear `src/lib/layoutPresets.ts` con plantillas prearmadas: `General FinDash`, `Inversor Argentino`, `Trader Cripto`, `Macro Koyfin` y `Minimalista`.
   * Sincronizar `<ModularGrid />` con `user_layouts` en Supabase (y `localStorage` en invitado).
   * Agregar toolbar compacta en las vistas modulares: selector de plantilla, **`Guardar plantilla propia`**, **`Bloquear/Editar grilla`** y **`Restaurar plantilla general`**.

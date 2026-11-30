@@ -4,6 +4,7 @@ import { AssetList } from '@/components/dashboard/AssetList';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { MarketHeatmap, HeatmapItem } from '@/components/common/MarketHeatmap';
 import { ModularGrid, ModularLayoutItem } from '@/components/common/ModularGrid';
+import { DASHBOARD_SYSTEM_PRESETS } from '@/lib/layoutPresets';
 import { estimateCryptoMarketCap } from '@/data/cryptoData';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useBinanceWebSocket } from '@/hooks/useBinanceWebSocket';
@@ -309,7 +310,12 @@ export const DashboardView = () => {
         </div>
       </div>
 
-      <ModularGrid layoutId="dashboard" defaultLayout={DASHBOARD_DEFAULT_LAYOUT} rowHeight={32}>
+      <ModularGrid
+        layoutId="dashboard"
+        defaultLayout={DASHBOARD_DEFAULT_LAYOUT}
+        presets={DASHBOARD_SYSTEM_PRESETS}
+        rowHeight={32}
+      >
         {/* 1. Activos Fijados */}
         <div key="pinned-assets" className="w-full h-full">
           <div className="bg-card border border-line rounded-[6px] p-4 w-full h-full flex flex-col">
