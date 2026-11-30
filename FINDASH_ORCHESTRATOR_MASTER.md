@@ -178,7 +178,7 @@ npx skills add supabase/agent-skills
   * Filtrar relleno diario (*"Dólar hoy minuto a minuto"*, *"Finanzas al día..."*), deduplicar títulos, quitar `"Finanzas · Finanzas"` duplicado y mostrar **`Actualizado hace X min`** real (sin badge falso `"Wall St Live"`).
   * *Commit:* `fix(news): sentimiento confiable, deduplicacion y frescura real en noticias` + descripción detallada.
 
-* [ ] **T3.2 — Tab `"Balances & Lanzamientos"` (Inspiración Quartr):**
+* [x] **T3.2 — Tab `"Balances & Lanzamientos"` (Inspiración Quartr):**
   * Reemplazar el contador `0` vacío por un **Calendario de Eventos Financieros estilo Quartr** dividido en:
     * **`Upcoming Events`:** `<AssetLogo />`, empresa, trimestre (`Q4 2026`), fecha, badge (`Premarket` / `After-hours`) y `EPS Est.`.
     * **`Latest Events`:** `EPS Real vs. Est.` (`Beat` / `Miss`) y resumen de 1 línea.
