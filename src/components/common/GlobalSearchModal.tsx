@@ -1,8 +1,8 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { Search, X, Loader2, ArrowRight, TrendingUp, TrendingDown, Sparkles } from 'lucide-react';
+import { Search, X, Loader2, ArrowRight } from 'lucide-react';
 import { SearchResultItem } from '@/app/api/search/route';
-import { AssetIcon } from '@/components/common/AssetIcon';
+import { AssetLogo } from '@/components/common/AssetLogo';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { Asset } from '@/types';
 
@@ -31,25 +31,41 @@ export const GlobalSearchModal = ({ isOpen, onClose, onSelectAsset }: GlobalSear
 
   // Focus automático al abrir
   useEffect(() => {
+    let cancelled = false;
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => {
+        if (!cancelled) inputRef.current?.focus();
+      }, 50);
     } else {
-      setQuery('');
-      setResults([]);
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setQuery('');
+        setResults([]);
+      });
     }
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen]);
 
   // Búsqueda con debounce en tiempo real
   useEffect(() => {
+    let cancelled = false;
     const q = query.trim();
     if (q.length < 1) {
-      setResults([]);
-      setLoading(false);
-      return;
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setResults([]);
+        setLoading(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
-    setLoading(true);
+    queueMicrotask(() => {
+      if (!cancelled) setLoading(true);
+    });
 
     const timer = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(q)}`)
@@ -154,7 +170,7 @@ export const GlobalSearchModal = ({ isOpen, onClose, onSelectAsset }: GlobalSear
                       className="w-full text-left p-2.5 rounded-xl hover:bg-bg2/80 transition-all flex items-center justify-between group"
                     >
                       <div className="flex items-center gap-2.5 truncate">
-                        <AssetIcon symbol={item.symbol} name={item.name} type={item.type} size="sm" />
+                        <AssetLogo symbol={item.symbol} name={item.name} type={item.type} size="sm" />
                         <div className="truncate">
                           <span className="font-mono font-semibold text-[13px] text-text block">
                             {item.symbol}
@@ -182,7 +198,7 @@ export const GlobalSearchModal = ({ isOpen, onClose, onSelectAsset }: GlobalSear
                     className="w-full text-left p-2.5 rounded-xl hover:bg-bg2/90 border border-transparent hover:border-line transition-all flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <AssetIcon
+                      <AssetLogo
                         symbol={r.symbol}
                         name={r.name}
                         type={r.type === 'crypto' ? 'crypto' : 'stock'}

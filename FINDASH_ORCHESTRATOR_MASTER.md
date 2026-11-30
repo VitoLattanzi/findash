@@ -135,7 +135,7 @@ npx skills add supabase/agent-skills
   * Crear `src/hooks/useQuotes.ts` con polling inteligente (`60s` si `marketState === 'REGULAR'`, `10 min` cerrado, `keepPreviousData: true`). Verificar cero API keys hardcodeadas en `.tsx`.
   * *Commit:* `feat(api): endpoint /api/quotes por lote con cache cdn y polling segun marketState` + descripción detallada.
 
-* [ ] **T1.4 — Componente Universal `<AssetLogo />` con Fallback:**
+* [x] **T1.4 — Componente Universal `<AssetLogo />` con Fallback:**
   * Crear `src/components/common/AssetLogo.tsx` envolviendo favicons/logos externos (`t2.gstatic.com`, `coincap`, `hatscripts`) con `onError` que muestre un badge circular con iniciales del ticker.
   * Aplicarlo en Cripto, Bolsa, ADRs, Países y Ticker superior.
   * *Commit:* `feat(ui): agregar AssetLogo universal con fallback por iniciales` + descripción detallada.

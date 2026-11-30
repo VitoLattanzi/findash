@@ -14,7 +14,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { SentimentChip, classifyFinancialSentiment } from '@/components/common/SentimentChip';
-import { AssetIcon } from '@/components/common/AssetIcon';
+import { AssetLogo } from '@/components/common/AssetLogo';
 import { fmtPct, fmtPrice } from '@/lib/format';
 
 interface RawNewsItem {
@@ -464,7 +464,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <AssetIcon symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
+                        <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
@@ -522,7 +522,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
-                          <AssetIcon symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
+                          <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
