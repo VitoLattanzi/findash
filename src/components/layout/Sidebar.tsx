@@ -13,6 +13,7 @@ import {
   Sparkles,
   User,
   LogIn,
+  LayoutGrid,
 } from 'lucide-react';
 import { MarketStatusWidget } from '@/components/layout/MarketStatusWidget';
 import { UpdatesModal } from '@/components/common/UpdatesModal';
@@ -23,6 +24,7 @@ const navItems = [
   { name: 'Dashboard', icon: LayoutDashboard, target: 'dashboard' },
   { name: 'Cripto', icon: Coins, target: 'cripto' },
   { name: 'Bolsa', icon: TrendingUp, target: 'bolsa' },
+  { name: 'Heatmaps', icon: LayoutGrid, target: 'heatmaps' },
   { name: 'Arg / CEDEARs', icon: Landmark, target: 'cedears' },
   { name: 'Países', icon: Globe, target: 'paises' },
   { name: 'Mi Cartera', icon: Briefcase, target: 'cartera' },

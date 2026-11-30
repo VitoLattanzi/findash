@@ -266,7 +266,7 @@ npx skills add supabase/agent-skills
   * Implementar la vista macro `Macro Koyfin` como layout de referencia de alta densidad limpia.
   * *Commit:* `feat(dashboard): catalogo modular de widgets y vista macro estilo Koyfin` + descripción detallada.
 
-* [ ] **T7.2 — Sección Dedicada `/heatmaps` con Treemap Nativo D3 (Estilo Finviz):**
+* [x] **T7.2 — Sección Dedicada `/heatmaps` con Treemap Nativo D3 (Estilo Finviz):**
   * Instalar `d3-hierarchy` y `@types/d3-hierarchy`.
   * Crear `HeatmapsView.tsx` accesible desde el Sidebar con panel lateral de filtros:
     * **Mercado:** `S&P 500`, `Nasdaq 100`, `Argentina (ADRs & Merval)`, `Cripto`, `ETFs`, `Commodities`.

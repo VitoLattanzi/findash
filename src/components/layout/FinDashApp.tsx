@@ -10,6 +10,7 @@ import { NewsFeed } from '@/components/dashboard/NewsFeed';
 import { ArgentinaView } from '@/components/dashboard/ArgentinaView';
 import { AcademyView } from '@/components/dashboard/AcademyView';
 import { PortfolioView } from '@/components/dashboard/PortfolioView';
+import { HeatmapsView } from '@/components/dashboard/HeatmapsView';
 import { ProfileView } from '@/components/dashboard/ProfileView';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { GlobalSearchModal } from '@/components/common/GlobalSearchModal';
@@ -76,6 +77,8 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
         return <CryptoView />;
       case 'bolsa':
         return <BolsaView />;
+      case 'heatmaps':
+        return <HeatmapsView />;
       case 'cedears':
         return <ArgentinaView />;
       case 'paises':
