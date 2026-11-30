@@ -85,7 +85,13 @@ export function useQuotes(
 
   // Carga inicial o cuando cambian símbolos / timeframe
   useEffect(() => {
-    fetchBatch(false);
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) void fetchBatch(false);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [fetchBatch]);
 
   // Polling inteligente según marketState: 60s si REGULAR (abierto), 10 min (600_000ms) si cerrado

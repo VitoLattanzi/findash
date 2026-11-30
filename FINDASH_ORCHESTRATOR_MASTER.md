@@ -129,7 +129,7 @@ npx skills add supabase/agent-skills
   * Crear `<PriceCell />` que renderice un skeleton (`animate-pulse`) durante la carga y `—` si falta el dato. Unificar los 5 mensajes dispersos de carga.
   * *Commit:* `fix(ui): eliminar fallbacks en cero con estado null, guiones y PriceCell skeleton` + descripción detallada.
 
-* [ ] **T1.3 — Capa de Datos Desacoplada (`/api/quotes` por lote + `useQuotes`):**
+* [x] **T1.3 — Capa de Datos Desacoplada (`/api/quotes` por lote + `useQuotes`):**
   * Crear `src/lib/quotes.ts` (`getQuotes(symbols)`) desacoplando `yahoo-finance2` de los componentes.
   * Implementar/refinar `src/app/api/quotes/route.ts` con lote (`MAX = 120`), validación regex de símbolos, `Cache-Control: public, s-maxage=60, stale-while-revalidate=300` y `regularMarketChangePercent` directo de `quote()` (resuelve el desfasaje entre índices y heatmap, y los saltos falsos en futuros `NG=F`/`CL=F`).
   * Crear `src/hooks/useQuotes.ts` con polling inteligente (`60s` si `marketState === 'REGULAR'`, `10 min` cerrado, `keepPreviousData: true`). Verificar cero API keys hardcodeadas en `.tsx`.
