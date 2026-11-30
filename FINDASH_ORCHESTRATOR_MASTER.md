@@ -149,7 +149,7 @@ npx skills add supabase/agent-skills
   * Sumar botón toggle **`Tamaño igual (Mono)`** alternando `isMonoSize: true | false`.
   * *Commit:* `feat(bolsa): ampliar altura de StockHeatmap y sumar toggle isMonoSize` + descripción detallada.
 
-* [ ] **T2.2 — Tabla "Principales Acciones" (Orden, Filtros, Favoritas y Accesibilidad):**
+* [x] **T2.2 — Tabla "Principales Acciones" (Orden, Filtros, Favoritas y Accesibilidad):**
   * Renombrar `"24h %"` en acciones/bonos a **`Var. día`** (rango 1D).
   * Ordenar por defecto por **Variación % (`changePct` desc)** en vez de Volumen nominal.
   * Agregar sub-tabs: **`Top Ganadoras`**, **`Top Perdedoras`**, **`Más Activas`** y **`Mis Favoritas`** (`findash:fav_stocks:v1`).

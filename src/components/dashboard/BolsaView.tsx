@@ -508,7 +508,7 @@ export const BolsaView = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filtrar o buscar cualquier acción mundial (ej: NVDA, TSM, YPF)..."
-            className="bg-bg2 border border-line text-text pl-9 pr-8 py-1.5 rounded-lg text-[12.5px] w-full focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
+            className="bg-bg2 border border-line text-text pl-9 pr-8 py-1.5 rounded-lg text-[16px] sm:text-[12.5px] w-full focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
           />
           {isSearchingGlobal ? (
             <Loader2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gold animate-spin" />
