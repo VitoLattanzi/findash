@@ -60,12 +60,12 @@ export const DASHBOARD_SYSTEM_PRESETS: GridPreset[] = [
     description: 'Alta densidad institucional: macro, tasas, índices y cartera',
     isSystem: true,
     layout: [
-      { i: 'pinned-assets', x: 0, y: 0, w: 4, h: 10, minW: 3, minH: 6 },
-      { i: 'arg-indicators', x: 4, y: 0, w: 4, h: 10, minW: 3, minH: 6 },
-      { i: 'news', x: 8, y: 0, w: 4, h: 10, minW: 3, minH: 6 },
-      { i: 'heatmap', x: 0, y: 10, w: 6, h: 9, minW: 4, minH: 7 },
-      { i: 'fear-greed', x: 6, y: 10, w: 3, h: 9, minW: 3, minH: 5 },
-      { i: 'add-catalog', x: 9, y: 10, w: 3, h: 9, minW: 3, minH: 6 },
+      { i: 'macro-pulse', x: 0, y: 0, w: 4, h: 11, minW: 3, minH: 7 },
+      { i: 'pinned-assets', x: 4, y: 0, w: 4, h: 11, minW: 3, minH: 6 },
+      { i: 'arg-indicators', x: 8, y: 0, w: 4, h: 11, minW: 3, minH: 6 },
+      { i: 'portfolio-summary', x: 0, y: 11, w: 4, h: 8, minW: 3, minH: 5 },
+      { i: 'quartr-calendar', x: 4, y: 11, w: 4, h: 10, minW: 4, minH: 7 },
+      { i: 'heatmap', x: 8, y: 11, w: 4, h: 10, minW: 4, minH: 7 },
     ],
   },
   {

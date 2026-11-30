@@ -261,7 +261,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 7: Dashboard Definitivo (Koyfin + Robinhood), Heatmaps D3 (Finviz) y Release `v1.9`
 
-* [ ] **T7.1 — Catálogo de Widgets y Dashboard Macro Definitivo:**
+* [x] **T7.1 — Catálogo de Widgets y Dashboard Macro Definitivo:**
   * Agregar drawer/modal **`+ Agregar / Ocultar Widgets`** en el Dashboard (estilo Robinhood Legend) para prender/apagar cualquier bloque (Índices, Bonos/Tasas, Commodities, Cartera, Indicadores AR, Cripto, VIX, Noticias/Quartr, Radar de Ballenas).
   * Implementar la vista macro `Macro Koyfin` como layout de referencia de alta densidad limpia.
   * *Commit:* `feat(dashboard): catalogo modular de widgets y vista macro estilo Koyfin` + descripción detallada.
