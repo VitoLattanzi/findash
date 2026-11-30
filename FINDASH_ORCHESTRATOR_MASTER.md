@@ -156,7 +156,7 @@ npx skills add supabase/agent-skills
   * Incluir `▲` / `▼` junto al `%` y asegurar apertura de `<DetailPanel />` al clickear cualquier fila.
   * *Commit:* `feat(bolsa): orden por variacion, filtros rapidos, favoritas y accesibilidad visual` + descripción detallada.
 
-* [ ] **T2.3 — Unificación de Tarjetas Inferiores + Termómetro VIX (`^VIX`):**
+* [x] **T2.3 — Unificación de Tarjetas Inferiores + Termómetro VIX (`^VIX`):**
   * Agregar `<Sparkline />` en las filas de **Oro & Materias Primas**, **Mercado Global** y **Argentina (ADRs)**.
   * Eliminar los scrolls anidados: mostrar 6–8 filas y botón **`Ver todos (X)`** expandible o modal.
   * Integrar `^VIX` y mostrar tarjeta/chip de **Volatilidad Wall St (VIX)** (`<16` Calma, `16–24` Normal, `>=25` Miedo).

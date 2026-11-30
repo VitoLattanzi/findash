@@ -483,6 +483,7 @@ export const BolsaView = () => {
               }`}
             >
               <Gauge size={12} />
+              {vixStatus && <span className={`w-1.5 h-1.5 rounded-full ${vixStatus.dot}`} />}
               <span>VIX:</span>
               {vixValue != null && vixStatus ? (
                 <>
