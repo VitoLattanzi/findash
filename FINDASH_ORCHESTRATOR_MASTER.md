@@ -210,7 +210,7 @@ npx skills add supabase/agent-skills
   * Crear `.env.example` y configurar `.env.local` (ignorado por Git) con la URL y anon key del proyecto obtenidas vía MCP.
   * *Commit:* `feat(db): crear y aplicar migracion supabase con perfiles, layouts, carteras y RLS` + descripción detallada.
 
-* [ ] **T4.2 — Cliente Supabase SSR + `AuthContext` con Modo Invitado:**
+* [x] **T4.2 — Cliente Supabase SSR + `AuthContext` con Modo Invitado:**
   * Instalar `@supabase/supabase-js` y `@supabase/ssr`.
   * Crear `src/lib/supabase/client.ts`, `src/lib/supabase/server.ts`, `src/lib/supabase/middleware.ts`, `src/middleware.ts` (refresco de sesión sin bloquear rutas públicas) y `isSupabaseConfigured()`.
   * Crear `src/context/AuthContext.tsx` con modo invitado 100% funcional (`localStorage`) y migración automática de preferencias/layouts locales al iniciar sesión.
