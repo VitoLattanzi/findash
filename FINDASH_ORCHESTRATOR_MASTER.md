@@ -247,7 +247,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 6: Módulo de Cartera Propia (Tracking Real sin Custodia)
 
-* [ ] **T6.1 — Servicio de Cartera, PPC y Valuación Multi-Moneda (`src/lib/portfolio.ts`):**
+* [x] **T6.1 — Servicio de Cartera, PPC y Valuación Multi-Moneda (`src/lib/portfolio.ts`):**
   * Implementar CRUD sobre `portfolios`, `portfolio_holdings` y `portfolio_transactions` en Supabase (con fallback `findash:portfolio:v1` para invitado).
   * Calcular Precio Promedio de Compra (PPC), valuación en vivo cruzando `/api/quotes`, Binance y `/api/ar-indicators`, P&L diario/acumulado (`$` y `%`), y conversión en **USD**, **ARS (MEP)** y **ARS (CCL)**.
   * *Commit:* `feat(portfolio): servicio CRUD de cartera con calculo de PPC y valuacion USD/MEP/CCL` + descripción detallada.
