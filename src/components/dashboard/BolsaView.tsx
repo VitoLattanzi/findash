@@ -106,10 +106,10 @@ const SECTOR_GROUPS: Array<{
 ];
 
 const BOLSA_DEFAULT_LAYOUT: ModularLayoutItem[] = [
-  { i: 'bolsa-heatmap', x: 0, y: 0, w: 6, h: 14, minW: 4, minH: 9 },
-  { i: 'bolsa-sp500', x: 6, y: 0, w: 6, h: 14, minW: 4, minH: 8 },
-  { i: 'bolsa-regional', x: 0, y: 14, w: 7, h: 13, minW: 4, minH: 8 },
-  { i: 'bolsa-news', x: 7, y: 14, w: 5, h: 13, minW: 4, minH: 8 },
+  { i: 'bolsa-heatmap', x: 0, y: 0, w: 6, h: 15, minW: 4, minH: 10 },
+  { i: 'bolsa-sp500', x: 6, y: 0, w: 6, h: 15, minW: 4, minH: 9 },
+  { i: 'bolsa-regional', x: 0, y: 15, w: 7, h: 13, minW: 4, minH: 8 },
+  { i: 'bolsa-news', x: 7, y: 15, w: 5, h: 13, minW: 4, minH: 8 },
 ];
 
 // 1. Columna "Oro & Materias Primas" (Commodities)

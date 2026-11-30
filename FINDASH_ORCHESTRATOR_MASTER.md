@@ -144,7 +144,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 2: Sección Bolsa, Materias Primas e Indicadores Argentinos Reales
 
-* [ ] **T2.1 — Heatmap de Bolsa mejorado (`StockHeatmap.tsx`):**
+* [x] **T2.1 — Heatmap de Bolsa mejorado (`StockHeatmap.tsx`):**
   * Ajustar altura del heatmap a `640px` con `locale: 'es'` para evitar recorte de nombres de sectores chicos.
   * Sumar botón toggle **`Tamaño igual (Mono)`** alternando `isMonoSize: true | false`.
   * *Commit:* `feat(bolsa): ampliar altura de StockHeatmap y sumar toggle isMonoSize` + descripción detallada.
