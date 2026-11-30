@@ -172,7 +172,7 @@ npx skills add supabase/agent-skills
 
 ### EPIC 3: Refactor de Noticias, Calendario Estilo Quartr y Pulido de Producción
 
-* [ ] **T3.1 — Sentimiento Confiable, Limpieza y Deduplicación del Feed:**
+* [x] **T3.1 — Sentimiento Confiable, Limpieza y Deduplicación del Feed:**
   * Crear `src/components/common/SentimentChip.tsx` (devuelve `null` si no hay clasificación confiable).
   * Corregir heurística financiera (*"riesgo país récord"*, *"recorta proyecciones"*, *"inflación al alza"*, *"caída"* → Bajista).
   * Filtrar relleno diario (*"Dólar hoy minuto a minuto"*, *"Finanzas al día..."*), deduplicar títulos, quitar `"Finanzas · Finanzas"` duplicado y mostrar **`Actualizado hace X min`** real (sin badge falso `"Wall St Live"`).
