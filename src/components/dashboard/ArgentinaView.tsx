@@ -489,7 +489,7 @@ export const ArgentinaView = () => {
                     return (
                       <tr
                         key={item.ticker}
-                        className="hover:bg-[#1a2030] transition-colors cursor-pointer"
+                        className="hover:bg-bg2 transition-colors cursor-pointer"
                         onClick={() => openCedearChart(item)}
                       >
                         <td className="p-3 font-mono font-semibold text-text">
@@ -619,7 +619,7 @@ export const ArgentinaView = () => {
                   </thead>
                   <tbody className="divide-y divide-line">
                     {BONOS_SOBERANOS.map((b) => (
-                      <tr key={b.ticker} className="hover:bg-[#1a2030] transition-colors">
+                      <tr key={b.ticker} className="hover:bg-bg2 transition-colors">
                         <td className="p-3 font-mono font-bold text-gold">
                           <div className="flex items-center gap-2">
                             <AssetLogo symbol={b.ticker} type="stock" size={22} />

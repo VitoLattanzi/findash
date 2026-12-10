@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 const COUNTRY_CODES: Record<string, string> = {
   argentina: 'ar',
@@ -45,6 +46,8 @@ export const CountryFlag = ({
     lg: 'w-8 h-8 text-[13px]',
   }[size];
 
+  const pxSize = { xs: 16, sm: 20, md: 24, lg: 32 }[size];
+
   if (!code || error) {
     return (
       <span
@@ -64,12 +67,14 @@ export const CountryFlag = ({
       className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line/60 ${dimensions} ${className}`}
       title={country}
     >
-      <img
+      <Image
         src={flagUrl}
         alt={`Bandera de ${country}`}
+        width={pxSize}
+        height={pxSize}
+        unoptimized
         onError={() => setError(true)}
         className="w-full h-full object-cover"
-        loading="lazy"
       />
     </span>
   );

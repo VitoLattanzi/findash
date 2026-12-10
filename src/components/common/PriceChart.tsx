@@ -104,7 +104,7 @@ export const PriceChart = ({
       'absolute top-1.5 left-2 z-[4] text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[rgba(12,15,20,0.65)] text-dim pointer-events-none hidden';
     el.appendChild(legend);
 
-    const fmtTime = (t: any) => {
+    const fmtTime = (t: Time): string => {
       if (typeof t === 'number') {
         return new Date(t * 1000).toLocaleString('es-AR', {
           day: '2-digit',
@@ -125,14 +125,26 @@ export const PriceChart = ({
         legend.classList.add('hidden');
         return;
       }
-      const d: any = param.seriesData?.get(series);
-      if (!d) {
+      const raw: unknown = param.seriesData?.get(series);
+      if (!raw || typeof raw !== 'object') {
         legend.classList.add('hidden');
         return;
       }
+      const d = raw as {
+        value?: unknown;
+        open?: unknown;
+        high?: unknown;
+        low?: unknown;
+        close?: unknown;
+      };
       if (typeof d.value === 'number') {
         legend.textContent = `${fmtTime(param.time)} · $${priceFmt(d.value)}`;
-      } else if (typeof d.close === 'number') {
+      } else if (
+        typeof d.close === 'number' &&
+        typeof d.open === 'number' &&
+        typeof d.high === 'number' &&
+        typeof d.low === 'number'
+      ) {
         const up = d.close >= d.open;
         legend.innerHTML = `<span class="${up ? 'text-teal' : 'text-red'}">${fmtTime(param.time)} · A $${priceFmt(
           d.open

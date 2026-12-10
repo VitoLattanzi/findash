@@ -121,7 +121,7 @@ export const AssetList = ({
               key={a.symbol ?? a.name}
               className={
                 view === 'list'
-                  ? 'group flex items-center justify-between gap-3 py-2.5 border-b border-line last:border-none hover:bg-[#1a2030] px-1 cursor-pointer'
+                  ? 'group flex items-center justify-between gap-3 py-2.5 border-b border-line last:border-none hover:bg-bg2 px-1 cursor-pointer'
                   : 'group bg-bg2 border border-line rounded-[5px] p-3 cursor-pointer hover:border-gold'
               }
               onClick={() => onAssetClick(a)}

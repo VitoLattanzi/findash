@@ -138,12 +138,20 @@ export const CountryView = () => {
   const [timeframe, setTimeframe] = useState<ChangeTimeframe>('24h');
   const [sort, setSort] = useState<{ field: CountrySortField; dir: 1 | -1 }>({ field: 'name', dir: 1 });
 
-  const tickers = countries.map((c) => c.etf).filter((t) => t && t !== '—');
-  const names = useMemo(() => countries.map((c) => c.name), [countries]);
+  const tickersKey = useMemo(
+    () => countries.map((c) => c.etf).filter((t) => t && t !== '—').join(','),
+    [countries]
+  );
+  const namesKey = useMemo(
+    () => countries.map((c) => c.name).filter(Boolean).join(','),
+    [countries]
+  );
 
   useEffect(() => {
     let cancelled = false;
-    if (tickers.length === 0) {
+    const controller = new AbortController();
+
+    if (!tickersKey) {
       queueMicrotask(() => {
         if (cancelled) return;
         setQuotes({});
@@ -151,6 +159,7 @@ export const CountryView = () => {
       });
       return () => {
         cancelled = true;
+        controller.abort();
       };
     }
     queueMicrotask(() => {
@@ -158,7 +167,8 @@ export const CountryView = () => {
     });
 
     fetch(
-      `/api/market?tickers=${encodeURIComponent(tickers.join(','))}&spark=1&timeframe=${encodeURIComponent(timeframe)}`
+      `/api/market?tickers=${encodeURIComponent(tickersKey)}&spark=1&timeframe=${encodeURIComponent(timeframe)}`,
+      { signal: controller.signal }
     )
       .then((res) => res.json())
       .then((data) => {
@@ -174,8 +184,9 @@ export const CountryView = () => {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [tickers.join(','), timeframe]);
+  }, [tickersKey, timeframe]);
 
   useEffect(() => {
     fetch('/api/fx')
@@ -191,15 +202,28 @@ export const CountryView = () => {
   }, []);
 
   useEffect(() => {
-    if (names.length === 0) {
-      setNews({});
-      setNewsLoading(false);
-      return;
-    }
     let cancelled = false;
-    setNewsLoading(true);
+    const controller = new AbortController();
 
-    fetch(`/api/country-news?countries=${encodeURIComponent(names.join(','))}`)
+    if (!namesKey) {
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setNews({});
+        setNewsLoading(false);
+      });
+      return () => {
+        cancelled = true;
+        controller.abort();
+      };
+    }
+
+    queueMicrotask(() => {
+      if (!cancelled) setNewsLoading(true);
+    });
+
+    fetch(`/api/country-news?countries=${encodeURIComponent(namesKey)}`, {
+      signal: controller.signal,
+    })
       .then((res) => res.json())
       .then((data) => {
         if (cancelled || !data || typeof data !== 'object') return;
@@ -212,8 +236,9 @@ export const CountryView = () => {
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [names.join(',')]);
+  }, [namesKey]);
 
   const addCountry = () => {
     const value = input.trim();
@@ -436,7 +461,7 @@ export const CountryView = () => {
                         bars: q?.bars ?? [],
                       })
                     }
-                    className="hover:bg-[#1a2030] transition-colors cursor-pointer"
+                    className="hover:bg-bg2 transition-colors cursor-pointer"
                   >
                     <td className="p-3 font-semibold">
                       <div className="flex items-center gap-2">

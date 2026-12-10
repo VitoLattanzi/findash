@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import {
   User,
   Save,
@@ -43,6 +44,11 @@ const VIEW_OPTIONS = [
   { value: 'aprender', label: 'Aprender (Academy)' },
 ];
 
+function isValidAvatarUrl(url: string): boolean {
+  const trimmed = url.trim();
+  return /^https?:\/\//i.test(trimmed) || trimmed.startsWith('/');
+}
+
 export const ProfileView: React.FC = () => {
   const { user, profile, isGuest, isConfigured, signOut, updateProfile, updatePreferences } = useAuth();
   const { config: themeConfig, setThemeConfig, resetTheme } = useTheme();
@@ -51,6 +57,7 @@ export const ProfileView: React.FC = () => {
   const [displayName, setDisplayName] = useState(profile.display_name ?? '');
   const [username, setUsername] = useState(profile.username ?? '');
   const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url ?? '');
+  const [avatarError, setAvatarError] = useState(false);
   const [baseCurrency, setBaseCurrency] = useState<BaseCurrency>(profile.preferences.base_currency);
   const [defaultView, setDefaultView] = useState(profile.preferences.default_view);
   const [defaultTimeframe, setDefaultTimeframe] = useState<ChangeTimeframe>(
@@ -66,6 +73,7 @@ export const ProfileView: React.FC = () => {
       setDisplayName(profile.display_name ?? '');
       setUsername(profile.username ?? '');
       setAvatarUrl(profile.avatar_url ?? '');
+      setAvatarError(false);
       setBaseCurrency(profile.preferences.base_currency);
       setDefaultView(profile.preferences.default_view);
       setDefaultTimeframe(profile.preferences.default_timeframe);
@@ -123,10 +131,14 @@ export const ProfileView: React.FC = () => {
     <section className="space-y-5 max-w-4xl">
       <div className="bg-card border border-line rounded-[6px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          {avatarUrl ? (
-            <img
-              src={avatarUrl}
+          {isValidAvatarUrl(avatarUrl) && !avatarError ? (
+            <Image
+              src={avatarUrl.trim()}
               alt={displayName || 'Avatar'}
+              width={48}
+              height={48}
+              unoptimized
+              onError={() => setAvatarError(true)}
               className="w-12 h-12 rounded-full object-cover border border-gold/40 bg-bg2"
             />
           ) : (
@@ -220,7 +232,10 @@ export const ProfileView: React.FC = () => {
             <input
               type="url"
               value={avatarUrl}
-              onChange={(e) => setAvatarUrl(e.target.value)}
+              onChange={(e) => {
+                setAvatarUrl(e.target.value);
+                setAvatarError(false);
+              }}
               placeholder="https://..."
               className="w-full bg-bg2 border border-line rounded-[5px] px-3 py-2 text-[16px] sm:text-[13px] text-text focus:outline-none focus:border-gold"
             />

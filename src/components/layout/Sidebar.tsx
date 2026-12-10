@@ -66,7 +66,7 @@ export const Sidebar = ({ activeView, setActiveView }: { activeView: string, set
               className={`group flex items-center gap-2.5 w-full text-left text-[13px] p-[10px] rounded-[5px] transition-colors ${
                 activeView === item.target
                   ? 'bg-card text-text shadow-[inset_2px_0_0_var(--gold)]'
-                  : 'text-dim hover:bg-[#1a2030] hover:text-text'
+                  : 'text-dim hover:bg-card hover:text-text'
               }`}
             >
               <item.icon size={16} className={activeView === item.target ? 'text-gold' : ''} />

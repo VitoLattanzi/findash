@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { AssetType } from '@/types';
 
 // Mapeo exhaustivo de dominios corporativos para las 100 del S&P 500, CEDEARs, ADRs y ETFs
@@ -278,6 +279,8 @@ export const AssetIcon = ({
     lg: 'w-8 h-8 text-[13px]',
   }[size];
 
+  const pxSize = { xs: 16, sm: 20, md: 24, lg: 32 }[size];
+
   // 1. Commodities especiales
   if (COMMODITY_ICONS[clean]) {
     const item = COMMODITY_ICONS[clean];
@@ -302,12 +305,14 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title="Bono Soberano Argentino"
       >
-        <img
+        <Image
           src="https://hatscripts.github.io/circle-flags/flags/ar.svg"
           alt="Bandera Argentina"
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
@@ -321,12 +326,14 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title={clean}
       >
-        <img
+        <Image
           src="https://hatscripts.github.io/circle-flags/flags/us.svg"
           alt="EE.UU."
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
@@ -349,12 +356,14 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title={clean}
       >
-        <img
+        <Image
           src={`https://hatscripts.github.io/circle-flags/flags/${FX_FLAGS[clean]}.svg`}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
@@ -369,12 +378,14 @@ export const AssetIcon = ({
         aria-hidden
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-bg2 border border-line ${dimensions} ${className}`}
       >
-        <img
+        <Image
           src={cryptoUrl}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-contain p-0.5"
-          loading="lazy"
         />
       </span>
     );
@@ -389,12 +400,14 @@ export const AssetIcon = ({
         aria-hidden
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-white/5 border border-line/70 p-0.5 ${dimensions} ${className}`}
       >
-        <img
+        <Image
           src={faviconUrl}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-contain rounded-full"
-          loading="lazy"
         />
       </span>
     );

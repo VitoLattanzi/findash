@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 
 interface CryptoIconProps {
   symbol: string;
@@ -51,12 +52,14 @@ export const CryptoIcon = ({
       className={`rounded-full bg-bg2 border border-line/60 flex items-center justify-center overflow-hidden flex-shrink-0 select-none p-0.5 ${className}`}
       title={clean}
     >
-      <img
+      <Image
         src={iconUrl}
         alt={clean}
+        width={size}
+        height={size}
+        unoptimized
         onError={() => setHasError(true)}
         className="w-full h-full object-contain rounded-full"
-        loading="lazy"
       />
     </div>
   );

@@ -6,16 +6,10 @@ import {
   Sparkles,
   Lightbulb,
   Search,
-  CheckCircle2,
   ArrowRight,
   RotateCcw,
   ShieldCheck,
-  TrendingUp,
-  Flame,
   Clock,
-  Layers,
-  ChevronDown,
-  ChevronUp,
   AlertTriangle,
   Info,
 } from 'lucide-react';
@@ -23,7 +17,6 @@ import {
   ACADEMY_MODULES,
   RISK_TEST_QUESTIONS,
   PROFILE_RECOMMENDATIONS,
-  AcademyModule,
   ProfileRecommendation,
 } from '@/data/academyData';
 import { UpdatesModal } from '@/components/common/UpdatesModal';
@@ -31,7 +24,6 @@ import { UpdatesModal } from '@/components/common/UpdatesModal';
 export const AcademyView = () => {
   const [activeCategory, setActiveCategory] = useState<string>('Todas');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [showUpdatesModal, setShowUpdatesModal] = useState(false);
 
   // Estado del Test de Perfil de Riesgo
@@ -54,10 +46,6 @@ export const AcademyView = () => {
       return matchesCategory && matchesSearch;
     });
   }, [activeCategory, searchQuery]);
-
-  const toggleCard = (id: string) => {
-    setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
 
   // Lógica del Test de Riesgo
   const handleSelectOption = (points: number) => {
@@ -329,7 +317,6 @@ export const AcademyView = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredModules.map((item) => {
-                const isExpanded = !!expandedCards[item.id];
                 return (
                   <article
                     key={item.id}
