@@ -77,3 +77,20 @@ Rol de **Agente Auditor de Calidad, Tipado y Seguridad** invocable al cierre de 
 
 **Comando rápido de invocación:** `"Activar modo Agente Auditor sobre <rama> siguiendo la Sección 4 de AGENTS.md"`
 
+---
+
+## 5. PROTOCOLO DÚO UI/UX + INSPECTOR VISUAL QA
+
+Flujo coordinado de dos agentes especializados para auditar y pulir visualmente la app en vivo antes de cada release:
+
+### 5.1 Roles
+- **Agente Inspector Visual QA ("Ojos"):** navega la aplicación en vivo (`http://localhost:3000`), captura y evalúa pantallas en Desktop (`1440×900`), Laptop (`1280×720`), Tablet (`768×1024`) y Mobile (`390×844`) en temas oscuros (`FinDash Classic`, `OLED`) y claro (`Light Pro`). Ejecuta chequeos DOM de overflow horizontal (`scrollWidth <= innerWidth`), imágenes rotas (`naturalWidth === 0`), errores de consola, colisiones, áreas táctiles mobile (`>= 40px`) y contraste, emitiendo tickets numerados y concretos.
+- **Agente Especialista UI/UX ("Manos"):** corrige únicamente clases Tailwind, `src/app/globals.css`, tokens CSS, responsividad Mobile-First, alineación (`tabular-nums`) y semántica HTML accesible (`<button>`, `aria-label`, `<nav>`, `<main>`).
+
+### 5.2 Reglas y Candados
+1. **Cero cambios funcionales:** Prohibido modificar lógica de negocio, hooks de fetch, APIs, cálculos (`format.ts`, `portfolio.ts`), autenticación o SQL.
+2. **Estándar Terminal Financiera:** `0` scroll horizontal no deseado, contraste WCAG AA (`>= 4.5:1`) en todos los temas (especialmente `Light Pro` sin `bg-[#...]` ni texto blanco sobre claro), y `tabular-nums` en cifras.
+3. **Anti-loop infinito:** Máximo **3 ciclos** de `Captura -> Ticket -> Fix -> Re-captura` por vista; limitaciones de iframes externos (TradingView) se documentan en el reporte sin loopear.
+4. **Higiene Git y Lint en cero:** Capturas temporales solo en `.tmp-ui-audit/` (excluida en `.gitignore` y eliminada al cierre). Cada commit exige `npx tsc --noEmit` (`0`) y `npx eslint` (`0` errores, `0` warnings) sin `eslint-disable` ni `as any`, y sin `git push` automático.
+
+
