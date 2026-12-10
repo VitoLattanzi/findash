@@ -26,7 +26,19 @@ export async function updateSession(request: NextRequest) {
   });
 
   // Refresca el token de sesión sin bloquear rutas públicas ni modo invitado
-  await supabase.auth.getUser();
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      supabase.auth.getUser(),
+      new Promise<void>((_resolve, reject) => {
+        timeoutId = setTimeout(() => reject(new Error('Middleware auth timeout')), 3000);
+      }),
+    ]);
+  } catch {
+    // Degrada limpiamente si Supabase demora o falla
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
+  }
 
   return supabaseResponse;
 }
