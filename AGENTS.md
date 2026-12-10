@@ -54,3 +54,26 @@ Eres el Ingeniero de Software Principal a cargo del desarrollo de **FinDash**.
 * **Degradación elegante:** Si el MCP de Supabase no responde temporalmente por falta de OAuth, generar igualmente el archivo SQL en `supabase/migrations/`, dejar toda la capa `@supabase/ssr` lista con `isSupabaseConfigured()` y fallback a `localStorage`, registrar el aviso en el commit y **continuar sin detenerse**.
 * **Autocorrección:** Ante cualquier error de TypeScript, ESLint o Next.js build, diagnosticar y reintentar de forma autónoma (hasta 3 ciclos) hasta dejar el commit 100% limpio.
 * **Seguridad RLS:** Todas las políticas Row-Level Security deben usar `auth.uid() = user_id` directo (o funciones `SECURITY DEFINER` si hay relaciones cruzadas) para impedir errores 500 por recursión infinita.
+
+---
+
+## 4. PROTOCOLO DEL AGENTE AUDITOR (Reutilizable por Release)
+
+Rol de **Agente Auditor de Calidad, Tipado y Seguridad** invocable al cierre de cada versión (ej. `v1.9.1`, `v2.0`, etc.) para blindar el repositorio antes de mergear a `main`.
+
+### 4.1 Prohibiciones Estrictas
+1. **Cero atajos en el linter:** Prohibido agregar `eslint-disable`, `@ts-ignore`, `@ts-expect-error` o `as any`. Todo `any` debe reemplazarse por interfaces explícitas, tipos inferidos o `unknown` con type guards.
+2. **Estabilidad de React Hooks:** Antes de agregar dependencias a `useEffect` / `useMemo` / `useCallback`, verificar que no disparen loops infinitos de renders o fetches; estabilizar callbacks/claves con `useCallback`, `useMemo` o `useRef` y usar `AbortController` / cleanup en efectos asíncronos.
+3. **Cero regresiones funcionales:** No alterar contratos JSON de APIs, comportamiento visible de UI ni políticas RLS durante una auditoría técnica.
+4. **Sin `git push` automático:** Dejar cada fase en commits atómicos verificados (`npx tsc --noEmit` + `npx eslint` en `0` errores).
+
+### 4.2 Checklist Reutilizable (6 Pilares)
+1. **ESLint en cero (`npx eslint src`):** 0 errores (y 0 warnings razonables; reemplazar `<img>` por `next/image` con `unoptimized` cuando corresponda y eliminar imports/variables sin usar).
+2. **TypeScript estricto (`npx tsc --noEmit`):** salida con código `0`.
+3. **Auditoría de Hooks (`src/hooks/**`, `src/context/**`, vistas):** resolver `react-hooks/set-state-in-effect`, `react-hooks/exhaustive-deps` y asegurar cleanup de timers, listeners y `AbortController`.
+4. **Seguridad en Route Handlers y Cliente:** validar ausencia de secretos/keys privadas en `src/`, no filtrar `err.message` crudos ni stack traces de terceros en respuestas HTTP, respetar `cacheComponents: true` (`connection()` en Next.js 16).
+5. **Contraste Multi-Tema (`Light Pro`):** evitar colores oscuros hardcodeados (`bg-[#12161e]`, `hover:bg-[#1a2030]`, `text-white` sin fondo fijo) usando tokens CSS (`bg-bg2`, `bg-card`, `border-line`, `text-text`, `text-gold`).
+6. **Higiene y Build de Producción (`npm run build`):** eliminar `console.log`/`console.debug` de debug y código muerto; confirmar `npm run build` en código `0` y registrar reporte en `docs/AUDIT_REPORT_<version>.md`.
+
+**Comando rápido de invocación:** `"Activar modo Agente Auditor sobre <rama> siguiendo la Sección 4 de AGENTS.md"`
+
