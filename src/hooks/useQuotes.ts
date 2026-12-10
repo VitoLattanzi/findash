@@ -95,18 +95,19 @@ export function useQuotes(
   }, [fetchBatch]);
 
   // Polling inteligente según marketState: 60s si REGULAR (abierto), 10 min (600_000ms) si cerrado
+  const anyRegularOpen = Object.values(quotesMap).some((q) => q.marketState === 'REGULAR');
   useEffect(() => {
     if (!symbolsStr) return;
-    const values = Object.values(quotesMap);
-    const anyRegularOpen = values.some((q) => q.marketState === 'REGULAR');
     const intervalMs = anyRegularOpen ? 60_000 : 600_000;
 
     const timer = setInterval(() => {
-      fetchBatch(true);
+      void fetchBatch(true);
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [symbolsStr, quotesMap, fetchBatch]);
+  }, [symbolsStr, anyRegularOpen, fetchBatch]);
+
+  const refetch = useCallback(() => fetchBatch(true), [fetchBatch]);
 
   return {
     quotesMap,
@@ -114,6 +115,6 @@ export function useQuotes(
     refreshing,
     error,
     lastUpdatedAt,
-    refetch: () => fetchBatch(true),
+    refetch,
   };
 }
