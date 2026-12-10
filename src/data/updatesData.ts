@@ -15,10 +15,37 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.9.1',
+    date: 'Diciembre 2026',
+    title: 'Auditoría Técnica, Tipado Estricto & ESLint en Cero',
+    isLatest: true,
+    highlight:
+      'Saneamiento integral previo a v2.0: 0 errores y 0 warnings en ESLint sin usar eslint-disable ni as any, estabilización de React Hooks y mejoras de seguridad y contraste Light Pro.',
+    items: [
+      {
+        type: 'fix',
+        title: 'Tipado Estricto en Route Handlers y Gráficos',
+        description:
+          'Reemplazo completo de 33 usos de any en 9 endpoints de /api/* y PriceChart.tsx por interfaces explícitas para Yahoo Finance, DolarAPI, ArgentinaDatos, Binance y RSS.',
+      },
+      {
+        type: 'mejora',
+        title: 'Estabilidad de Hooks y Cancelación con AbortController',
+        description:
+          'Refactor de useSeriesData.ts (estado derivado sin set-state-in-effect), estabilización de claves primitivas en CountryView.tsx y polling estable en useQuotes.ts.',
+      },
+      {
+        type: 'mejora',
+        title: 'Optimización de Imágenes, Seguridad y Contraste Light Pro',
+        description:
+          'Migración a next/image en íconos/banderas/avatares, eliminación de mensajes crudos de error en APIs y reemplazo de colores oscuros fijos por tokens CSS.',
+      },
+    ],
+  },
+  {
     version: 'v1.9',
     date: 'Noviembre 2026',
     title: 'Perfiles Supabase SSR, Motor de Temas, Cartera Multi-Moneda, Koyfin & Heatmaps D3',
-    isLatest: true,
     highlight:
       'FinDash v1.9 incorpora autenticación y sincronización Supabase con Modo Invitado, 5 temas visuales personalizables, plantillas y catálogo de widgets en el Dashboard, Cartera con PPC en USD/MEP/CCL, Alertas en vivo, Ticker editable, Modo Privacidad y sección dedicada /heatmaps nativa con d3-hierarchy.',
     items: [
