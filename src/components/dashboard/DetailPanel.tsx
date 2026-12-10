@@ -17,7 +17,7 @@ import {
 import { Asset } from '@/types';
 import { useSeriesData } from '@/hooks/useSeriesData';
 import { PriceChart } from '@/components/common/PriceChart';
-import { AssetIcon } from '@/components/common/AssetIcon';
+import { AssetLogo } from '@/components/common/AssetLogo';
 import { fmtPrice, fmtPct, formatCompactNumber } from '@/lib/format';
 import { PriceCell, ChangeCell } from '@/components/common/PriceCell';
 import { getTradingViewUrl } from '@/lib/tradingview';
@@ -57,9 +57,14 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
   // Cada vez que se abre el panel o cambia de activo, parte desde 3 meses ('3m')
   useEffect(() => {
-    if (isOpen) {
-      setTimeframe('3m');
-    }
+    if (!isOpen) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setTimeframe('3m');
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isOpen, symbol]);
 
   // Fundamentales & Perfil
@@ -88,11 +93,15 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
   // Fetch de cotizaciones extendidas (Pre / Post Market)
   useEffect(() => {
-    if (!isOpen || !symbol || asset?.type === 'crypto') {
-      setExtendedQuote(null);
-      return;
-    }
     let cancelled = false;
+    if (!isOpen || !symbol || asset?.type === 'crypto') {
+      queueMicrotask(() => {
+        if (!cancelled) setExtendedQuote(null);
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
     fetch(`/api/market?tickers=${encodeURIComponent(symbol)}`)
       .then((r) => r.json())
       .then((data) => {
@@ -115,21 +124,34 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
   // Fetch de Análisis Fundamental y Perfil de Yahoo Finance
   useEffect(() => {
+    let cancelled = false;
     if (!isOpen || !symbol) {
-      setFundamentals(null);
-      setFundamentalsError(null);
-      return;
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setFundamentals(null);
+        setFundamentalsError(null);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
     if (asset?.type === 'crypto') {
-      setFundamentals(null);
-      setLoadingFundamentals(false);
-      return;
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setFundamentals(null);
+        setLoadingFundamentals(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
-    setLoadingFundamentals(true);
-    setFundamentalsError(null);
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setLoadingFundamentals(true);
+      setFundamentalsError(null);
+    });
 
     fetch(`/api/fundamentals?symbol=${encodeURIComponent(symbol)}`)
       .then((r) => {
@@ -244,7 +266,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
         <div
           style={{
             transform: dragOffset > 0 ? `translateX(${dragOffset}px)` : undefined,
-            transition: isDragging.current ? 'none' : 'transform 0.2s ease-out',
+            transition: dragOffset > 0 ? 'none' : 'transform 0.2s ease-out',
           }}
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -268,7 +290,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
               {/* Título e ícono del Activo */}
               <div className="flex items-center gap-3 min-w-0">
-                <AssetIcon symbol={symbol} name={asset.name} type={asset.type} size="md" />
+                <AssetLogo symbol={symbol} name={asset.name} type={asset.type} size="md" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <h2 className="text-[19px] sm:text-[22px] font-display font-semibold truncate text-text">

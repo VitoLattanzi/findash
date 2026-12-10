@@ -8,6 +8,8 @@ const make = (min: number, max = min) =>
 const f2 = make(2);
 const f3 = make(3);
 const f4 = make(4);
+const f0 = make(0);
+const fQty = make(0, 4);
 
 const ok = (n?: number | null): n is number => n != null && Number.isFinite(n);
 
@@ -58,6 +60,18 @@ export const fmtCompact = (n?: number | null): string =>
         notation: 'compact',
         maximumFractionDigits: 1,
       }).format(n);
+
+export const fmtInteger = (n?: number | null, cur = ''): string => {
+  if (!ok(n)) return '—';
+  const abs = Math.abs(Math.round(n));
+  const sign = n < 0 ? '−' : '';
+  return `${sign}${cur}${f0.format(abs)}`;
+};
+
+export const fmtQty = (n?: number | null): string => {
+  if (!ok(n)) return '—';
+  return fQty.format(n);
+};
 
 // Helpers compatibles con componentes existentes (unificados con fmtPrice / fmtPct / fmtCompact)
 export function formatPrice(price?: number | null): string {

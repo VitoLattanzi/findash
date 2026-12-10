@@ -79,7 +79,7 @@ const TradingViewStockHeatmapComponent = () => {
         className={
           isFullscreen
             ? 'fixed inset-2 sm:inset-5 z-[90] bg-card border border-line rounded-[8px] shadow-2xl overflow-hidden flex flex-col'
-            : 'relative bg-card border border-line rounded-[6px] h-full min-h-[380px] overflow-hidden w-full flex flex-col'
+            : 'relative bg-card border border-line rounded-[6px] h-full min-h-[640px] overflow-hidden w-full flex flex-col'
         }
       >
         {/* Barra superior de control del Heatmap con toggle Tamaño Igual (Mono) */}

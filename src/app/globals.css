@@ -164,6 +164,7 @@ body {
 }
 
 /* Evita que los iframes (TradingView Heatmaps) capturen eventos del mouse al mover/redimensionar */
+.modular-grid-interacting iframe,
 .react-grid-item.resizing iframe,
 .react-grid-item.react-draggable-dragging iframe {
   pointer-events: none !important;
@@ -251,6 +252,44 @@ body {
   opacity: 1;
 }
 
-.react-resizable-hide > .react-resizable-handle {
-  display: none;
+.react-resizable-hide > .react-resizable-handle,
+.modular-grid-locked .react-resizable-handle {
+  display: none !important;
+}
+
+.modular-grid-locked .draggable-handle {
+  cursor: default;
+}
+
+/* ============================================================================
+   DENSIDAD & TEMA DINÁMICO POR PERFIL (ThemeContext)
+   ============================================================================ */
+html[data-density='compact'] body {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+html[data-density='compact'] table th,
+html[data-density='compact'] table td {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+html[data-density='spacious'] body {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+html[data-density='spacious'] table th,
+html[data-density='spacious'] table td {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+html[data-theme='light'] {
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+html[data-theme='light'] * {
+  scrollbar-color: #cbd5e1 transparent;
 }

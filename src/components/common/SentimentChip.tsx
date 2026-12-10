@@ -9,7 +9,7 @@ export function classifyFinancialSentiment(title: string): 'positivo' | 'negativ
 
   // Contextos macro donde "sube / récord / máximo / supera" es BAJISTA (Riesgo País, Inflación, Desempleo, Déficit)
   const invertedMacroTerms = ['riesgo país', 'riesgo pais', 'inflación', 'inflacion', 'desempleo', 'déficit', 'deficit', 'pobreza'];
-  const upwardWords = ['sube', 'subió', 'récord', 'record', 'máximo', 'maximo', 'trepa', 'salta', 'dispara', 'supera', 'arriba de', 'acelera', 'escala'];
+  const upwardWords = ['sube', 'subió', 'récord', 'record', 'máximo', 'maximo', 'trepa', 'salta', 'dispara', 'supera', 'arriba de', 'acelera', 'escala', 'al alza'];
   const downwardWords = ['baja', 'bajó', 'cae', 'cayó', 'desploma', 'retrocede', 'perfora', 'mínimo', 'minimo', 'desacelera', 'cede', 'alivio'];
 
   for (const macro of invertedMacroTerms) {

@@ -14,7 +14,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { SentimentChip, classifyFinancialSentiment } from '@/components/common/SentimentChip';
-import { AssetIcon } from '@/components/common/AssetIcon';
+import { AssetLogo } from '@/components/common/AssetLogo';
+import { fmtPct, fmtPrice } from '@/lib/format';
 
 interface RawNewsItem {
   title: string;
@@ -56,58 +57,58 @@ export interface LatestEarningsEvent {
 // Calendario de Próximos Balances & Eventos (Inspiración Quartr)
 const UPCOMING_EARNINGS: UpcomingEarningsEvent[] = [
   {
-    symbol: 'NVDA',
-    name: 'NVIDIA Corp.',
-    quarter: 'Q3 FY26',
-    dateLabel: '20 Nov · 18:20 ET',
-    timing: 'After-hours',
-    epsEst: '$0,84',
-    revEst: '$33,1B',
-  },
-  {
-    symbol: 'WMT',
-    name: 'Walmart Inc.',
-    quarter: 'Q3 FY26',
-    dateLabel: '19 Nov · 07:00 ET',
-    timing: 'Premarket',
-    epsEst: '$0,53',
-    revEst: '$167,7B',
-  },
-  {
     symbol: 'CRM',
     name: 'Salesforce Inc.',
-    quarter: 'Q3 FY26',
+    quarter: 'Q4 2026',
     dateLabel: '03 Dic · 16:05 ET',
     timing: 'After-hours',
     epsEst: '$2,44',
     revEst: '$9,35B',
   },
   {
-    symbol: 'PANW',
-    name: 'Palo Alto Networks',
-    quarter: 'Q1 FY26',
-    dateLabel: '20 Nov · 16:15 ET',
+    symbol: 'AVGO',
+    name: 'Broadcom Inc.',
+    quarter: 'Q4 2026',
+    dateLabel: '10 Dic · 16:15 ET',
+    timing: 'After-hours',
+    epsEst: '$1,39',
+    revEst: '$14,0B',
+  },
+  {
+    symbol: 'ORCL',
+    name: 'Oracle Corp.',
+    quarter: 'Q4 2026',
+    dateLabel: '09 Dic · 16:05 ET',
     timing: 'After-hours',
     epsEst: '$1,48',
-    revEst: '$2,12B',
+    revEst: '$14,1B',
   },
   {
-    symbol: 'HD',
-    name: 'Home Depot',
-    quarter: 'Q3 2026',
-    dateLabel: '12 Nov · 06:00 ET',
-    timing: 'Premarket',
-    epsEst: '$3,64',
-    revEst: '$39,2B',
+    symbol: 'ADBE',
+    name: 'Adobe Inc.',
+    quarter: 'Q4 2026',
+    dateLabel: '11 Dic · 16:05 ET',
+    timing: 'After-hours',
+    epsEst: '$4,66',
+    revEst: '$5,54B',
   },
   {
-    symbol: 'DIS',
-    name: 'Walt Disney Co.',
-    quarter: 'Q4 FY26',
-    dateLabel: '14 Nov · 06:30 ET',
-    timing: 'Premarket',
-    epsEst: '$1,10',
-    revEst: '$22,5B',
+    symbol: 'COST',
+    name: 'Costco Wholesale',
+    quarter: 'Q4 2026',
+    dateLabel: '12 Dic · 16:15 ET',
+    timing: 'After-hours',
+    epsEst: '$3,79',
+    revEst: '$62,1B',
+  },
+  {
+    symbol: 'NKE',
+    name: 'NIKE Inc.',
+    quarter: 'Q4 2026',
+    dateLabel: '19 Dic · 16:15 ET',
+    timing: 'After-hours',
+    epsEst: '$0,63',
+    revEst: '$12,1B',
   },
 ];
 
@@ -319,12 +320,19 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
   };
 
   useEffect(() => {
-    const initialNow = Date.now();
-    setLastFetchedAt(initialNow);
-    setNowTick(initialNow);
-    fetchBolsaNews();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const initialNow = Date.now();
+      setLastFetchedAt(initialNow);
+      setNowTick(initialNow);
+      void fetchBolsaNews();
+    });
     const timer = setInterval(() => setNowTick(Date.now()), 60_000);
-    return () => clearInterval(timer);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, []);
 
   const enriched = useMemo(() => news.map(classifyNewsItem), [news]);
@@ -456,7 +464,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <AssetIcon symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
+                        <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
@@ -505,8 +513,6 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
               <div className="space-y-2">
                 {LATEST_EARNINGS.map((ev) => {
                   const surprisePct = ((ev.epsActual - ev.epsEst) / Math.abs(ev.epsEst)) * 100;
-                  const fmtEps = (v: number) =>
-                    `$${v.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
                   return (
                     <div
@@ -516,7 +522,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
-                          <AssetIcon symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
+                          <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
                           <div>
                             <div className="flex items-center gap-1.5">
                               <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
@@ -532,7 +538,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
                         <div className="flex items-center gap-2 font-mono text-[10.5px]">
                           <span className="text-dim">
-                            BPA: <b className="text-text">{fmtEps(ev.epsActual)}</b> vs {fmtEps(ev.epsEst)}
+                            BPA: <b className="text-text">{fmtPrice(ev.epsActual)}</b> vs {fmtPrice(ev.epsEst)}
                           </span>
                           <span
                             className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold border ${
@@ -542,8 +548,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                             }`}
                           >
                             {ev.beat ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                            {ev.beat ? 'BEAT' : 'MISS'} ({surprisePct >= 0 ? '+' : ''}
-                            {surprisePct.toFixed(1)}%)
+                            {ev.beat ? 'BEAT' : 'MISS'} ({fmtPct(surprisePct)})
                           </span>
                         </div>
                       </div>

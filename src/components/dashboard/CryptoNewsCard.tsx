@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useMemo, useState } from 'react';
-import { Newspaper, RefreshCw, ExternalLink, TrendingUp, TrendingDown, Minus, Sparkles } from 'lucide-react';
+import { Newspaper, RefreshCw, ExternalLink, Clock, Sparkles } from 'lucide-react';
+import { SentimentChip } from '@/components/common/SentimentChip';
 
 interface NewsArticle {
   title: string;
@@ -16,6 +17,8 @@ export const CryptoNewsCard = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [filterSource, setFilterSource] = useState<'todas' | 'binance' | 'medios'>('todas');
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
 
   const fetchNews = async () => {
     try {
@@ -25,6 +28,9 @@ export const CryptoNewsCard = () => {
       const data = await res.json();
       if (Array.isArray(data)) {
         setNews(data);
+        const ts = Date.now();
+        setNowMs(ts);
+        setLastFetchedAt(ts);
       }
     } catch {
       // Fallback
@@ -35,14 +41,30 @@ export const CryptoNewsCard = () => {
   };
 
   useEffect(() => {
-    fetchNews();
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const ts = Date.now();
+      setNowMs(ts);
+      setLastFetchedAt(ts);
+      void fetchNews();
+    });
+    const timer = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, []);
 
+  const updatedMins =
+    nowMs != null && lastFetchedAt != null ? Math.max(0, Math.floor((nowMs - lastFetchedAt) / 60_000)) : 0;
+  const updatedLabel = updatedMins < 1 ? 'Actualizado recién' : `Actualizado hace ${updatedMins} min`;
+
   const formatTimeAgo = (dateStr: string) => {
-    if (!dateStr) return 'Reciente';
+    if (!dateStr || nowMs == null) return 'Reciente';
     try {
       const d = new Date(dateStr);
-      const diffMs = Date.now() - d.getTime();
+      const diffMs = nowMs - d.getTime();
       const diffMins = Math.floor(diffMs / (1000 * 60));
       if (diffMins < 1) return 'Ahora mismo';
       if (diffMins < 60) return `hace ${diffMins}m`;
@@ -83,10 +105,11 @@ export const CryptoNewsCard = () => {
             <Newspaper size={17} />
           </div>
           <div>
-            <h3 className="text-[14px] font-semibold text-text flex items-center gap-2">
+            <h3 className="text-[14px] font-semibold text-text flex items-center gap-2 flex-wrap">
               <span>Portal de Noticias Cripto</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim">
-                Binance + Feeds
+              <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim">
+                <Clock size={10} className="text-teal" />
+                {updatedLabel}
               </span>
             </h3>
             <p className="text-[11px] text-dim">
@@ -188,29 +211,7 @@ export const CryptoNewsCard = () => {
                 </a>
 
                 <div className="flex items-center justify-between text-[11px] mt-0.5">
-                  <span
-                    className={`inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 rounded border ${
-                      item.sentiment === 'positivo'
-                        ? 'bg-teal/10 text-teal border-teal/30'
-                        : item.sentiment === 'negativo'
-                        ? 'bg-red/10 text-red border-red/30'
-                        : 'bg-bg2 text-dim border-line'
-                    }`}
-                  >
-                    {item.sentiment === 'positivo' ? (
-                      <>
-                        <TrendingUp size={10} /> Alcista
-                      </>
-                    ) : item.sentiment === 'negativo' ? (
-                      <>
-                        <TrendingDown size={10} /> Bajista
-                      </>
-                    ) : (
-                      <>
-                        <Minus size={10} /> Neutral
-                      </>
-                    )}
-                  </span>
+                  <SentimentChip title={item.title} />
 
                   <a
                     href={item.link}

@@ -2,8 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Responsive, WidthProvider } from 'react-grid-layout/legacy';
-import type { Layout, LayoutItem, ResponsiveLayouts } from 'react-grid-layout';
-import { RotateCcw } from 'lucide-react';
+import type { EventCallback, Layout, LayoutItem, ResponsiveLayouts } from 'react-grid-layout';
+import { Lock, Unlock, RotateCcw, Save, Check, LayoutTemplate } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import {
+  GridPreset,
+  SavedCustomPreset,
+  loadLocalCustomPresets,
+  loadUserLayoutsFromSupabase,
+  saveLocalCustomPreset,
+  upsertUserLayoutToSupabase,
+} from '@/lib/layoutPresets';
 
 const ResponsiveGridLayout = WidthProvider(Responsive);
 
@@ -40,45 +49,231 @@ export interface ModularGridProps {
   containerPadding?: readonly [number, number];
   className?: string;
   showResetButton?: boolean;
+  showToolbar?: boolean;
+  presets?: GridPreset[];
+  onPresetApplied?: (presetId: string) => void;
 }
 
 const STORAGE_PREFIX = 'findash:layout:';
+const LOCK_PREFIX = 'findash:layout_lock:';
+
+function collides(a: LayoutItem, b: LayoutItem): boolean {
+  if (a.x + a.w <= b.x || b.x + b.w <= a.x) return false;
+  if (a.y + a.h <= b.y || b.y + b.h <= a.y) return false;
+  return true;
+}
+
+const BREAKPOINT_ORDER: ModularBreakpoint[] = ['lg', 'md', 'sm', 'xs', 'xxs'];
+
+export function getBreakpointFromWidth(width: number): ModularBreakpoint {
+  for (const bp of BREAKPOINT_ORDER) {
+    if (width >= MODULAR_BREAKPOINTS[bp]) return bp;
+  }
+  return 'xxs';
+}
+
+export interface AdaptiveResizeSession {
+  itemId: string;
+  cols: number;
+  startItem: LayoutItem;
+  startLayout: LayoutItem[];
+  adaptedIds: Set<string>;
+  hasAdaptedHorizontally: boolean;
+}
+
+/**
+ * Redimensionamiento adaptativo tipo splitter horizontal:
+ * - Al agrandar (`deltaW > 0`), desplaza y achica vecinas a la derecha en la misma banda vertical
+ *   conservando su `y` original y limitando `newItem.w` si alguna alcanza su `minW`.
+ * - Al achicar (`deltaW < 0`), devuelve columnas a la vecina contigua de la derecha solo si
+ *   comparte exactamente la misma banda vertical (`y` y `h` iguales al inicio del resize).
+ */
+export function applyAdaptiveHorizontalResize(
+  layout: Layout,
+  newItem: LayoutItem | null,
+  placeholder: LayoutItem | null,
+  session: AdaptiveResizeSession
+): boolean {
+  if (!newItem) return false;
+
+  const { startItem, startLayout, cols } = session;
+  const startRight = startItem.x + startItem.w;
+  const maxItemW = Math.min(startItem.maxW ?? cols, cols - newItem.x);
+  const minItemW = Math.min(startItem.minW ?? 1, cols);
+  const requestedW = Math.max(minItemW, Math.min(newItem.w, maxItemW));
+  const deltaW = requestedW - startItem.w;
+
+  const origById = new Map(startLayout.map((item) => [item.i, item]));
+  const overrides = new Map<string, Pick<LayoutItem, 'x' | 'y' | 'w'>>();
+  const nextAdapted = new Set<string>();
+  let finalW = requestedW;
+
+  if (deltaW > 0) {
+    const requestedRight = newItem.x + requestedW;
+    const bandTop = newItem.y;
+    const bandBottom = newItem.y + newItem.h;
+
+    const candidates = startLayout.filter(
+      (orig) =>
+        orig.i !== newItem.i &&
+        orig.y < bandBottom &&
+        orig.y + orig.h > bandTop &&
+        orig.x >= startRight &&
+        orig.x < requestedRight
+    );
+
+    let clampedRight = requestedRight;
+    for (const orig of candidates) {
+      const canShrink = !orig.static && orig.isResizable !== false;
+      const minNeighborW = Math.min(orig.minW ?? 2, cols);
+      const shrinkRoom = canShrink ? Math.max(0, orig.w - minNeighborW) : 0;
+      clampedRight = Math.min(clampedRight, orig.x + shrinkRoom);
+    }
+    clampedRight = Math.max(startRight, clampedRight);
+    finalW = clampedRight - newItem.x;
+
+    for (const orig of candidates) {
+      if (orig.x < clampedRight) {
+        const overlap = clampedRight - orig.x;
+        overrides.set(orig.i, {
+          x: clampedRight,
+          y: orig.y,
+          w: orig.w - overlap,
+        });
+        nextAdapted.add(orig.i);
+      }
+    }
+
+    for (const prevId of session.adaptedIds) {
+      if (!nextAdapted.has(prevId)) {
+        const orig = origById.get(prevId);
+        if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+      }
+    }
+
+    if (nextAdapted.size > 0 || finalW !== requestedW) {
+      session.hasAdaptedHorizontally = true;
+    }
+  } else if (deltaW < 0) {
+    for (const prevId of session.adaptedIds) {
+      const orig = origById.get(prevId);
+      if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+    }
+
+    const newRight = newItem.x + requestedW;
+    const contiguous = startLayout.find(
+      (orig) =>
+        orig.i !== newItem.i &&
+        orig.x === startRight &&
+        orig.y === startItem.y &&
+        orig.h === startItem.h &&
+        !orig.static &&
+        orig.isResizable !== false
+    );
+
+    if (contiguous) {
+      const freedCols = startRight - newRight;
+      const maxNeighborW = contiguous.maxW != null ? Math.min(contiguous.maxW, cols) : cols;
+      const nextW = Math.min(contiguous.w + freedCols, maxNeighborW);
+      const gained = nextW - contiguous.w;
+      const nextX = contiguous.x - gained;
+
+      if (gained > 0) {
+        const expandedBox: LayoutItem = { ...contiguous, x: nextX, y: contiguous.y, w: nextW };
+        const hasOtherCollision = startLayout.some(
+          (other) => other.i !== newItem.i && other.i !== contiguous.i && collides(other, expandedBox)
+        );
+        if (!hasOtherCollision) {
+          overrides.set(contiguous.i, { x: nextX, y: contiguous.y, w: nextW });
+          nextAdapted.add(contiguous.i);
+          session.hasAdaptedHorizontally = true;
+        }
+      }
+    }
+  } else {
+    if (!session.hasAdaptedHorizontally && session.adaptedIds.size === 0) {
+      return false;
+    }
+    for (const prevId of session.adaptedIds) {
+      const orig = origById.get(prevId);
+      if (orig) overrides.set(prevId, { x: orig.x, y: orig.y, w: orig.w });
+    }
+  }
+
+  newItem.w = finalW;
+  if (placeholder) {
+    placeholder.w = finalW;
+  }
+
+  const mutableLayout = layout as LayoutItem[];
+  for (let idx = 0; idx < mutableLayout.length; idx++) {
+    const cur = mutableLayout[idx];
+    if (!cur) continue;
+    if (cur.i === newItem.i) {
+      if (cur !== newItem && cur.w !== finalW) {
+        mutableLayout[idx] = { ...cur, w: finalW };
+      }
+      continue;
+    }
+    const patch = overrides.get(cur.i);
+    if (patch && (cur.x !== patch.x || cur.y !== patch.y || cur.w !== patch.w)) {
+      mutableLayout[idx] = { ...cur, ...patch };
+    }
+  }
+
+  session.adaptedIds = nextAdapted;
+  return overrides.size > 0 || finalW !== requestedW;
+}
 
 /**
  * Adapta un layout base de 12 columnas a cualquier breakpoint respetando minW/minH
- * sin desbordar las columnas disponibles del viewport.
+ * sin desbordar las columnas disponibles del viewport ni provocar solapamientos.
  */
 function buildBreakpointLayout(
   items: readonly ModularLayoutItem[],
   cols: number,
   stackVertical: boolean
 ): LayoutItem[] {
+  const placed: LayoutItem[] = [];
   let cursorY = 0;
 
-  return items.map((item) => {
+  const sorted = [...items].sort((a, b) => (a.y !== b.y ? a.y - b.y : a.x - b.x));
+
+  for (const item of sorted) {
     const safeMinW = item.minW != null ? Math.min(item.minW, cols) : undefined;
     const safeW = stackVertical
       ? cols
       : Math.max(safeMinW ?? 1, Math.min(Math.round((item.w / 12) * cols) || 1, cols));
-    const safeX = stackVertical ? 0 : Math.min(Math.round((item.x / 12) * cols), Math.max(0, cols - safeW));
-    const safeY = stackVertical ? cursorY : item.y;
+    let safeX = stackVertical ? 0 : Math.min(Math.round((item.x / 12) * cols), Math.max(0, cols - safeW));
+    let safeY = stackVertical ? cursorY : item.y;
+
+    if (!stackVertical) {
+      let candidate: LayoutItem = { ...item, x: safeX, y: safeY, w: safeW };
+      while (placed.some((p) => collides(p, candidate))) {
+        safeX = 0;
+        safeY += 1;
+        candidate = { ...candidate, x: safeX, y: safeY };
+      }
+    }
 
     if (stackVertical) {
       cursorY += item.h;
     }
 
-    return {
+    placed.push({
       ...item,
       x: safeX,
       y: safeY,
       w: safeW,
       minW: safeMinW,
       maxW: item.maxW != null ? Math.min(item.maxW, cols) : undefined,
-    };
-  });
+    });
+  }
+
+  return placed;
 }
 
-function buildDefaultResponsiveLayouts(
+export function buildDefaultResponsiveLayouts(
   defaultLayout: ModularLayoutItem[],
   customDefaults?: Partial<Record<ModularBreakpoint, ModularLayoutItem[]>>
 ): ResponsiveLayouts<ModularBreakpoint> {
@@ -110,12 +305,8 @@ function buildDefaultResponsiveLayouts(
   };
 }
 
-/**
- * Fusiona un layout restaurado desde localStorage con el schema por defecto
- * para asegurar que se respeten minW/minH y aparezcan widgets nuevos si se agregan.
- */
 function mergeStoredLayouts(
-  stored: Partial<Record<ModularBreakpoint, LayoutItem[]>>,
+  stored: Partial<Record<ModularBreakpoint, Layout>>,
   defaults: ResponsiveLayouts<ModularBreakpoint>
 ): ResponsiveLayouts<ModularBreakpoint> {
   const result: ResponsiveLayouts<ModularBreakpoint> = { ...defaults };
@@ -169,8 +360,13 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   containerPadding = [0, 0],
   className = '',
   showResetButton = true,
+  showToolbar = true,
+  presets,
+  onPresetApplied,
 }) => {
+  const { user } = useAuth();
   const storageKey = `${STORAGE_PREFIX}${layoutId}`;
+  const lockStorageKey = `${LOCK_PREFIX}${layoutId}`;
 
   const baseLayouts = useMemo(
     () => buildDefaultResponsiveLayouts(defaultLayout, defaultLayouts),
@@ -179,26 +375,72 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
 
   const [layouts, setLayouts] = useState<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
   const [hasCustomLayout, setHasCustomLayout] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [customPresets, setCustomPresets] = useState<SavedCustomPreset[]>([]);
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('custom');
+  const [savingPresetMode, setSavingPresetMode] = useState(false);
+  const [newPresetName, setNewPresetName] = useState('');
+  const [savedNotice, setSavedNotice] = useState(false);
   const canPersistRef = useRef(false);
+  const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const layoutsRef = useRef<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
+  const activeBreakpointRef = useRef<ModularBreakpoint>('lg');
+  const activeColsRef = useRef<number>(MODULAR_COLS.lg);
+  const resizeSessionRef = useRef<AdaptiveResizeSession | null>(null);
 
-  // Hidrata el layout guardado de localStorage sin afectar el prerender SSR
+  useEffect(() => {
+    layoutsRef.current = layouts;
+  }, [layouts]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const bp = getBreakpointFromWidth(window.innerWidth);
+      activeBreakpointRef.current = bp;
+      activeColsRef.current = MODULAR_COLS[bp];
+    }
+  }, []);
+
+  // Hidrata layout, bloqueo y plantillas desde localStorage y Supabase
   useEffect(() => {
     canPersistRef.current = false;
     let cancelled = false;
 
-    queueMicrotask(() => {
+    queueMicrotask(async () => {
       if (cancelled) return;
       try {
-        const raw = window.localStorage.getItem(storageKey);
-        if (raw) {
-          const parsed = JSON.parse(raw) as Partial<Record<ModularBreakpoint, LayoutItem[]>>;
-          if (parsed && typeof parsed === 'object') {
-            setLayouts(mergeStoredLayouts(parsed, baseLayouts));
-            setHasCustomLayout(true);
-          } else {
-            setLayouts(baseLayouts);
-            setHasCustomLayout(false);
+        const lockRaw = window.localStorage.getItem(lockStorageKey);
+        setLocked(lockRaw === '1');
+        setCustomPresets(loadLocalCustomPresets(layoutId));
+
+        let restored: Partial<Record<ModularBreakpoint, LayoutItem[]>> | null = null;
+
+        if (user) {
+          const remote = await loadUserLayoutsFromSupabase(user.id, layoutId);
+          if (cancelled) return;
+          if (remote.customPresets.length > 0) {
+            setCustomPresets((prev) => {
+              const map = new Map(prev.map((p) => [p.name, p]));
+              for (const rp of remote.customPresets) map.set(rp.name, rp);
+              return Array.from(map.values());
+            });
           }
+          if (remote.activeLayouts) {
+            restored = remote.activeLayouts;
+          }
+        }
+
+        if (!restored) {
+          const raw = window.localStorage.getItem(storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw) as Partial<Record<ModularBreakpoint, LayoutItem[]>>;
+            if (parsed && typeof parsed === 'object') restored = parsed;
+          }
+        }
+
+        if (restored) {
+          setLayouts(mergeStoredLayouts(restored, baseLayouts));
+          setHasCustomLayout(true);
         } else {
           setLayouts(baseLayouts);
           setHasCustomLayout(false);
@@ -207,7 +449,6 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
         setLayouts(baseLayouts);
         setHasCustomLayout(false);
       } finally {
-        // Habilita el guardado luego de completar la lectura inicial
         window.requestAnimationFrame(() => {
           if (!cancelled) {
             canPersistRef.current = true;
@@ -219,46 +460,271 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [storageKey, baseLayouts]);
+  }, [storageKey, lockStorageKey, layoutId, user, baseLayouts]);
+
+  const persistActiveLayout = useCallback(
+    (nextLayouts: ResponsiveLayouts<ModularBreakpoint>) => {
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(nextLayouts));
+      } catch {
+        // ignore quota errors
+      }
+      if (user) {
+        if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = setTimeout(() => {
+          void upsertUserLayoutToSupabase(user.id, layoutId, 'default', nextLayouts, true);
+        }, 650);
+      }
+    },
+    [storageKey, user, layoutId]
+  );
 
   const handleLayoutChange = useCallback(
     (_currentLayout: Layout, allLayouts: ResponsiveLayouts<string>) => {
       if (!canPersistRef.current) return;
       const typedLayouts = allLayouts as ResponsiveLayouts<ModularBreakpoint>;
+      layoutsRef.current = typedLayouts;
       setLayouts(typedLayouts);
       setHasCustomLayout(true);
-      try {
-        window.localStorage.setItem(storageKey, JSON.stringify(typedLayouts));
-      } catch {
-        // Ignora errores de cuota en modo privado
-      }
+      persistActiveLayout(typedLayouts);
     },
-    [storageKey]
+    [persistActiveLayout]
+  );
+
+  const handleBreakpointChange = useCallback((newBp: string, newCols: number) => {
+    activeBreakpointRef.current = newBp as ModularBreakpoint;
+    activeColsRef.current = newCols;
+  }, []);
+
+  const handleWidthChange = useCallback(
+    (containerWidth: number, _margin: readonly [number, number], newCols: number) => {
+      activeBreakpointRef.current = getBreakpointFromWidth(containerWidth);
+      activeColsRef.current = newCols;
+    },
+    []
+  );
+
+  const handleResizeStart = useCallback<EventCallback>((layout, oldItem, newItem) => {
+    setIsInteracting(true);
+    const target = oldItem ?? newItem;
+    if (!target) {
+      resizeSessionRef.current = null;
+      return;
+    }
+    resizeSessionRef.current = {
+      itemId: target.i,
+      cols: activeColsRef.current,
+      startItem: { ...target },
+      startLayout: layout.map((item) => ({ ...item })),
+      adaptedIds: new Set<string>(),
+      hasAdaptedHorizontally: false,
+    };
+  }, []);
+
+  const handleResize = useCallback<EventCallback>((layout, _oldItem, newItem, placeholder) => {
+    const session = resizeSessionRef.current;
+    if (!session || !newItem) return;
+    applyAdaptiveHorizontalResize(layout, newItem, placeholder, session);
+  }, []);
+
+  const handleResizeStop = useCallback<EventCallback>(
+    (layout, _oldItem, newItem) => {
+      const session = resizeSessionRef.current;
+      if (session && newItem) {
+        applyAdaptiveHorizontalResize(layout, newItem, null, session);
+        if (canPersistRef.current && session.hasAdaptedHorizontally) {
+          const confirmed = layout.map((item) => ({ ...item }));
+          const nextLayouts: ResponsiveLayouts<ModularBreakpoint> = {
+            ...layoutsRef.current,
+            [activeBreakpointRef.current]: confirmed,
+          };
+          layoutsRef.current = nextLayouts;
+          setLayouts(nextLayouts);
+          setHasCustomLayout(true);
+          persistActiveLayout(nextLayouts);
+        }
+      }
+      resizeSessionRef.current = null;
+      setIsInteracting(false);
+    },
+    [persistActiveLayout]
   );
 
   const handleResetLayout = useCallback(() => {
     setLayouts(baseLayouts);
     setHasCustomLayout(false);
+    setSelectedPresetId(presets?.[0]?.id ?? 'custom');
     try {
       window.localStorage.removeItem(storageKey);
     } catch {
-      // Ignora error de storage
+      // ignore
     }
-  }, [baseLayouts, storageKey]);
+    if (user) {
+      void upsertUserLayoutToSupabase(user.id, layoutId, 'default', baseLayouts, true);
+    }
+    if (presets?.[0]?.id) {
+      onPresetApplied?.(presets[0].id);
+    }
+  }, [baseLayouts, storageKey, user, layoutId, presets, onPresetApplied]);
+
+  const toggleLocked = useCallback(() => {
+    setLocked((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(lockStorageKey, next ? '1' : '0');
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, [lockStorageKey]);
+
+  const handleSelectPreset = useCallback(
+    (presetId: string) => {
+      setSelectedPresetId(presetId);
+      const sys = presets?.find((p) => p.id === presetId);
+      if (sys) {
+        const nextLayouts = buildDefaultResponsiveLayouts(sys.layout);
+        setLayouts(nextLayouts);
+        setHasCustomLayout(true);
+        persistActiveLayout(nextLayouts);
+        onPresetApplied?.(sys.id);
+        return;
+      }
+
+      const custom = customPresets.find((p) => p.id === presetId);
+      if (custom) {
+        const merged = mergeStoredLayouts(custom.layouts, baseLayouts);
+        setLayouts(merged);
+        setHasCustomLayout(true);
+        persistActiveLayout(merged);
+      }
+    },
+    [presets, customPresets, baseLayouts, persistActiveLayout, onPresetApplied]
+  );
+
+  const handleSaveCustomPreset = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmed = newPresetName.trim();
+      if (!trimmed) return;
+      const presetObj: SavedCustomPreset = {
+        id: `custom:${trimmed}`,
+        name: trimmed,
+        layouts,
+      };
+      const updated = saveLocalCustomPreset(layoutId, presetObj);
+      setCustomPresets(updated);
+      setSelectedPresetId(presetObj.id);
+      setNewPresetName('');
+      setSavingPresetMode(false);
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 1800);
+
+      if (user) {
+        void upsertUserLayoutToSupabase(user.id, layoutId, trimmed, layouts, false);
+      }
+    },
+    [newPresetName, layouts, layoutId, user]
+  );
+
+  const hasAnyToolbarControl = showToolbar && (showResetButton || (presets && presets.length > 0));
 
   return (
-    <div className={`w-full ${className}`}>
-      {showResetButton && hasCustomLayout && (
-        <div className="flex justify-end mb-2">
+    <div
+      className={`w-full ${isInteracting ? 'modular-grid-interacting' : ''} ${
+        locked ? 'modular-grid-locked' : ''
+      } ${className}`}
+    >
+      {hasAnyToolbarControl && (
+        <div className="flex items-center justify-end flex-wrap gap-1.5 mb-2.5">
+          {(presets && presets.length > 0) || customPresets.length > 0 ? (
+            <div className="inline-flex items-center gap-1.5 bg-bg2 border border-line rounded-[5px] px-2 py-1 text-[11px] font-mono">
+              <LayoutTemplate size={12} className="text-gold" />
+              <select
+                value={selectedPresetId}
+                onChange={(e) => handleSelectPreset(e.target.value)}
+                aria-label="Seleccionar plantilla de grilla"
+                className="bg-transparent text-text focus:outline-none cursor-pointer text-[11px]"
+              >
+                <option value="custom" className="bg-bg2 text-dim">
+                  Diseño actual
+                </option>
+                {presets?.map((p) => (
+                  <option key={p.id} value={p.id} className="bg-bg2 text-text">
+                    {p.name}
+                  </option>
+                ))}
+                {customPresets.map((cp) => (
+                  <option key={cp.id} value={cp.id} className="bg-bg2 text-gold">
+                    ★ {cp.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
+
+          {savingPresetMode ? (
+            <form onSubmit={handleSaveCustomPreset} className="inline-flex items-center gap-1">
+              <input
+                type="text"
+                value={newPresetName}
+                onChange={(e) => setNewPresetName(e.target.value)}
+                placeholder="Nombre plantilla..."
+                autoFocus
+                className="bg-bg2 border border-gold/50 rounded-[5px] px-2 py-1 text-[16px] sm:text-[11px] font-mono text-text w-36 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="px-2 py-1 rounded-[5px] bg-gold text-bg text-[11px] font-mono font-semibold cursor-pointer"
+              >
+                Guardar
+              </button>
+              <button
+                type="button"
+                onClick={() => setSavingPresetMode(false)}
+                className="px-2 py-1 rounded-[5px] bg-bg2 border border-line text-dim text-[11px] font-mono cursor-pointer"
+              >
+                Cancelar
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSavingPresetMode(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+              title="Guardar distribución actual como plantilla propia"
+            >
+              {savedNotice ? <Check size={11} className="text-teal" /> : <Save size={11} />}
+              <span>{savedNotice ? 'Plantilla guardada' : 'Guardar plantilla'}</span>
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={handleResetLayout}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
-            title="Restaurar posiciones y tamaños originales de los módulos"
+            onClick={toggleLocked}
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border text-[11px] font-mono transition-colors cursor-pointer ${
+              locked
+                ? 'bg-gold/15 border-gold/40 text-gold'
+                : 'bg-bg2 hover:bg-card border-line text-dim hover:text-text'
+            }`}
+            title={locked ? 'Desbloquear edición de módulos' : 'Bloquear movimientos y tamaños'}
           >
-            <RotateCcw size={11} />
-            <span>Restablecer diseño</span>
+            {locked ? <Lock size={11} /> : <Unlock size={11} />}
+            <span>{locked ? 'Bloqueada' : 'Editar grilla'}</span>
           </button>
+
+          {showResetButton && hasCustomLayout && (
+            <button
+              type="button"
+              onClick={handleResetLayout}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+              title="Restaurar plantilla general por defecto"
+            >
+              <RotateCcw size={11} />
+              <span>Restaurar plantilla</span>
+            </button>
+          )}
         </div>
       )}
 
@@ -273,10 +739,17 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
         draggableHandle=".draggable-handle"
         draggableCancel="button, input, select, a, textarea, [data-no-drag]"
         resizeHandles={['se']}
-        isDraggable
-        isResizable
+        isDraggable={!locked}
+        isResizable={!locked}
         allowMobileScroll
         useCSSTransforms
+        onBreakpointChange={handleBreakpointChange}
+        onWidthChange={handleWidthChange}
+        onDragStart={() => setIsInteracting(true)}
+        onDragStop={() => setIsInteracting(false)}
+        onResizeStart={handleResizeStart}
+        onResize={handleResize}
+        onResizeStop={handleResizeStop}
         onLayoutChange={handleLayoutChange}
       >
         {children}

@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useQuotes } from '@/hooks/useQuotes';
 import { DEFAULT_PINNED, PinnedAsset, SP500_TICKERS, labelFor } from '@/lib/catalog';
@@ -106,10 +106,10 @@ const SECTOR_GROUPS: Array<{
 ];
 
 const BOLSA_DEFAULT_LAYOUT: ModularLayoutItem[] = [
-  { i: 'bolsa-heatmap', x: 0, y: 0, w: 6, h: 14, minW: 4, minH: 9 },
-  { i: 'bolsa-sp500', x: 6, y: 0, w: 6, h: 14, minW: 4, minH: 8 },
-  { i: 'bolsa-regional', x: 0, y: 14, w: 7, h: 13, minW: 4, minH: 8 },
-  { i: 'bolsa-news', x: 7, y: 14, w: 5, h: 13, minW: 4, minH: 8 },
+  { i: 'bolsa-heatmap', x: 0, y: 0, w: 6, h: 15, minW: 4, minH: 10 },
+  { i: 'bolsa-sp500', x: 6, y: 0, w: 6, h: 15, minW: 4, minH: 9 },
+  { i: 'bolsa-regional', x: 0, y: 15, w: 7, h: 13, minW: 4, minH: 8 },
+  { i: 'bolsa-news', x: 7, y: 15, w: 5, h: 13, minW: 4, minH: 8 },
 ];
 
 // 1. Columna "Oro & Materias Primas" (Commodities)
@@ -228,15 +228,22 @@ export const BolsaView = () => {
 
   // Búsqueda en vivo en todo el mercado (Yahoo Finance search) con debounce
   useEffect(() => {
+    let cancelled = false;
     const q = search.trim();
     if (q.length < 2) {
-      setGlobalResults([]);
-      setIsSearchingGlobal(false);
-      return;
+      queueMicrotask(() => {
+        if (cancelled) return;
+        setGlobalResults([]);
+        setIsSearchingGlobal(false);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
-    setIsSearchingGlobal(true);
+    queueMicrotask(() => {
+      if (!cancelled) setIsSearchingGlobal(true);
+    });
 
     const timer = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(q)}`)
@@ -382,55 +389,58 @@ export const BolsaView = () => {
   }, [quotesMap, sectorGroup, perfFilter, favStocks, search, sort]);
 
   // Helper para ordenar cualquiera de las 3 columnas del Bloque 3
-  const getSortedMiniColumn = <T extends { symbol: string; displayName: string }>(items: T[]) => {
-    const q = search.trim().toLowerCase();
-    const filtered = items
-      .map((meta) => {
-        const quote = quotesMap[meta.symbol];
-        return {
-          ...meta,
-          price: quote?.price ?? null,
-          change: quote?.change ?? null,
-          bars: quote?.bars ?? [],
-          volume: quote?.volume ?? null,
-          marketCap: quote?.marketCap ?? null,
-          marketState: quote?.marketState ?? null,
-        };
-      })
-      .filter((row) => {
-        if (!q) return true;
-        return (
-          row.symbol.toLowerCase().includes(q) ||
-          row.displayName.toLowerCase().includes(q)
-        );
+  const getSortedMiniColumn = useCallback(
+    <T extends { symbol: string; displayName: string }>(items: T[]) => {
+      const q = search.trim().toLowerCase();
+      const filtered = items
+        .map((meta) => {
+          const quote = quotesMap[meta.symbol];
+          return {
+            ...meta,
+            price: quote?.price ?? null,
+            change: quote?.change ?? null,
+            bars: quote?.bars ?? [],
+            volume: quote?.volume ?? null,
+            marketCap: quote?.marketCap ?? null,
+            marketState: quote?.marketState ?? null,
+          };
+        })
+        .filter((row) => {
+          if (!q) return true;
+          return (
+            row.symbol.toLowerCase().includes(q) ||
+            row.displayName.toLowerCase().includes(q)
+          );
+        });
+
+      return filtered.sort((a, b) => {
+        if (sort.key === 'symbol' || sort.key === 'name') {
+          return a.displayName.localeCompare(b.displayName, 'es') * sort.dir;
+        }
+        if (sort.key === 'price') {
+          if (a.price == null && b.price == null) return 0;
+          if (a.price == null) return 1;
+          if (b.price == null) return -1;
+          return (a.price - b.price) * sort.dir;
+        }
+        if (sort.key === 'volume') {
+          if (a.volume == null && b.volume == null) return 0;
+          if (a.volume == null) return 1;
+          if (b.volume == null) return -1;
+          return (a.volume - b.volume) * sort.dir;
+        }
+        if (a.change == null && b.change == null) return 0;
+        if (a.change == null) return 1;
+        if (b.change == null) return -1;
+        return (a.change - b.change) * sort.dir;
       });
+    },
+    [quotesMap, search, sort]
+  );
 
-    return filtered.sort((a, b) => {
-      if (sort.key === 'symbol' || sort.key === 'name') {
-        return a.displayName.localeCompare(b.displayName, 'es') * sort.dir;
-      }
-      if (sort.key === 'price') {
-        if (a.price == null && b.price == null) return 0;
-        if (a.price == null) return 1;
-        if (b.price == null) return -1;
-        return (a.price - b.price) * sort.dir;
-      }
-      if (sort.key === 'volume') {
-        if (a.volume == null && b.volume == null) return 0;
-        if (a.volume == null) return 1;
-        if (b.volume == null) return -1;
-        return (a.volume - b.volume) * sort.dir;
-      }
-      if (a.change == null && b.change == null) return 0;
-      if (a.change == null) return 1;
-      if (b.change == null) return -1;
-      return (a.change - b.change) * sort.dir;
-    });
-  };
-
-  const commoditiesRows = useMemo(() => getSortedMiniColumn(COMMODITIES_ITEMS), [quotesMap, search, sort]);
-  const globalRows = useMemo(() => getSortedMiniColumn(GLOBAL_MARKET_ITEMS), [quotesMap, search, sort]);
-  const argentinaRows = useMemo(() => getSortedMiniColumn(ARGENTINA_MARKET_ITEMS), [quotesMap, search, sort]);
+  const commoditiesRows = useMemo(() => getSortedMiniColumn(COMMODITIES_ITEMS), [getSortedMiniColumn]);
+  const globalRows = useMemo(() => getSortedMiniColumn(GLOBAL_MARKET_ITEMS), [getSortedMiniColumn]);
+  const argentinaRows = useMemo(() => getSortedMiniColumn(ARGENTINA_MARKET_ITEMS), [getSortedMiniColumn]);
 
   const visibleCommodities = expandCommodities ? commoditiesRows : commoditiesRows.slice(0, INITIAL_CARD_ROWS);
   const visibleGlobal = expandGlobal ? globalRows : globalRows.slice(0, INITIAL_CARD_ROWS);
@@ -473,6 +483,7 @@ export const BolsaView = () => {
               }`}
             >
               <Gauge size={12} />
+              {vixStatus && <span className={`w-1.5 h-1.5 rounded-full ${vixStatus.dot}`} />}
               <span>VIX:</span>
               {vixValue != null && vixStatus ? (
                 <>
@@ -498,7 +509,7 @@ export const BolsaView = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filtrar o buscar cualquier acción mundial (ej: NVDA, TSM, YPF)..."
-            className="bg-bg2 border border-line text-text pl-9 pr-8 py-1.5 rounded-lg text-[12.5px] w-full focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
+            className="bg-bg2 border border-line text-text pl-9 pr-8 py-1.5 rounded-lg text-[16px] sm:text-[12.5px] w-full focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
           />
           {isSearchingGlobal ? (
             <Loader2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gold animate-spin" />

@@ -3,15 +3,10 @@ import React from 'react';
 import {
   Sparkles,
   X,
-  CheckCircle2,
   Rocket,
-  Wrench,
   Clock,
-  Layers,
-  ArrowRight,
-  ChevronRight,
 } from 'lucide-react';
-import { PLATFORM_UPDATES, ReleaseUpdate, UpdateItem } from '@/data/updatesData';
+import { PLATFORM_UPDATES } from '@/data/updatesData';
 
 interface UpdatesModalProps {
   isOpen: boolean;
@@ -152,7 +147,7 @@ export const UpdatesModal = ({ isOpen, onClose }: UpdatesModalProps) => {
               <Rocket size={13} className="text-gold" />
               <span>FinDash evoluciona constantemente</span>
             </span>
-            <span className="font-mono text-[10.5px]">v1.7 Live</span>
+            <span className="font-mono text-[10.5px]">v1.9 Live</span>
           </div>
         </div>
       </div>

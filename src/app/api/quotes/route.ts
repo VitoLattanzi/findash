@@ -6,6 +6,25 @@ const yahooFinance = new YahooFinance({ suppressNotices: ['yahooSurvey'] });
 const MAX = 120;
 const SYMBOL_RE = /^[A-Z0-9.\-=^]{1,15}$/;
 
+interface YahooRawQuote {
+  symbol?: string;
+  displayName?: string;
+  shortName?: string;
+  longName?: string;
+  regularMarketPrice?: number;
+  regularMarketChangePercent?: number;
+  preMarketPrice?: number;
+  preMarketChangePercent?: number;
+  postMarketPrice?: number;
+  postMarketChangePercent?: number;
+  regularMarketVolume?: number;
+  averageDailyVolume3Month?: number;
+  marketCap?: number;
+  netAssets?: number;
+  marketState?: string;
+  regularMarketTime?: string | number | Date;
+}
+
 export interface BatchQuoteItem {
   symbol: string;
   name: string;
@@ -41,15 +60,15 @@ export async function GET(req: NextRequest) {
   if (!symbols.length) return NextResponse.json([], { status: 400 });
 
   try {
-    const rawList: any[] = [];
+    const rawList: YahooRawQuote[] = [];
     for (const group of chunk(symbols, 50)) {
       try {
-        const raw = await yahooFinance.quote(group);
+        const raw = (await yahooFinance.quote(group)) as YahooRawQuote | YahooRawQuote[];
         rawList.push(...(Array.isArray(raw) ? raw : [raw]));
       } catch {
         for (const sym of group) {
           try {
-            const single = await yahooFinance.quote(sym);
+            const single = (await yahooFinance.quote(sym)) as YahooRawQuote | null;
             if (single) rawList.push(single);
           } catch {
             // ignore individual ticker failure
@@ -59,8 +78,8 @@ export async function GET(req: NextRequest) {
     }
 
     const data: BatchQuoteItem[] = rawList
-      .filter((q) => q && q.symbol)
-      .map((q: any) => ({
+      .filter((q): q is YahooRawQuote & { symbol: string } => Boolean(q && q.symbol))
+      .map((q) => ({
         symbol: q.symbol,
         name: q.displayName ?? q.shortName ?? q.longName ?? q.symbol,
         price: typeof q.regularMarketPrice === 'number' ? q.regularMarketPrice : null,

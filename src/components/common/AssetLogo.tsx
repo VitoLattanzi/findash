@@ -1,11 +1,13 @@
 'use client';
 import React, { useState } from 'react';
 import { AssetIcon } from '@/components/common/AssetIcon';
+import { CountryFlag } from '@/components/common/CountryFlag';
 import { AssetType } from '@/types';
 
 export interface AssetLogoProps {
   symbol?: string;
   name?: string;
+  country?: string;
   type?: AssetType;
   src?: string;
   size?: 'xs' | 'sm' | 'md' | 'lg' | number;
@@ -15,6 +17,7 @@ export interface AssetLogoProps {
 export const AssetLogo = ({
   symbol = '',
   name,
+  country,
   type,
   src,
   size = 'sm',
@@ -32,6 +35,10 @@ export const AssetLogo = ({
         ? 'md'
         : 'lg'
       : size;
+
+  if (country) {
+    return <CountryFlag country={country} size={normalizedSize} className={className} />;
+  }
 
   const dimensions = {
     xs: 'w-4 h-4 text-[9px]',

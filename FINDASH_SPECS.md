@@ -1,4 +1,4 @@
-# FinDash — Master Specification & Roadmap (v1.8)
+# FinDash — Master Specification & Roadmap (v1.9)
 
 ## 1. Identidad Visual y UI/UX (Estricto)
 - **Regla de Oro:** Respetar la paleta oscura: `--bg: #0c0f14`, `--bg2: #12161e`, `--card: #161b25`, `--line: #262d3b`, `--gold: #d8ad3f`, `--teal: #4fc7bd`, `--red: #d9685f`.
@@ -45,13 +45,13 @@
   - Horizonte temporal y volatilidad.
 - [x] **Test Interactivo de Perfil de Riesgo (`<RiskProfiler />`):** Cuestionario interactivo secuencial de 3 preguntas que calcula el puntaje y categoriza al inversor en Conservador, Moderado o Agresivo, recomendando instrumentos específicos de FinDash.
 - [x] **Aviso Legal, Exactitud y Reserva de Derechos (Disclaimer):** Bloque legal formal en FinDash Academy, footer permanente en el DetailPanel y documentación en README deslindando responsabilidad por demoras o inexactitudes de fuentes públicas de terceros, aclarando el propósito puramente educativo y la reserva de derechos de software.
-- [x] **Centro de Novedades & Actualizaciones (Changelog / Release Notes):** Modal interactivo (`UpdatesModal`) y botón en Sidebar/Academy con el historial cronológico de versiones estructurado desde la versión inicial `v1.0b` (Beta) hasta `v1.7` (máximo 5 mejoras por versión), destacando nuevas funciones, mejoras y correcciones.
+- [x] **Centro de Novedades & Actualizaciones (Changelog / Release Notes):** Modal interactivo (`UpdatesModal`) y botón en Sidebar/Academy con el historial cronológico de versiones estructurado desde la versión inicial `v1.0b` (Beta) hasta `v1.9` (máximo 5 mejoras por versión), destacando nuevas funciones, mejoras y correcciones.
 - [x] **Buscador Global Universal & Búsqueda Híbrida en Bolsa:** Endpoint `/api/search` para buscar cualquier acción, ETF, bono o cripto mundial en tiempo real (más allá del catálogo base de 100). Command Palette flotante accesible globalmente con `Ctrl + K` / `Cmd + K` o botón en Ticker, y buscador enriquecido en `BolsaView` con resultados de mercado en vivo.
 
 ### Epic 5: Noticias, Multigráficos y Cartera
 - [x] **Noticias:** Completar `/api/news` y `<NewsFeed />` categorizado (Macro, Política, Fintech, Cripto, IA) conectando a RSS reales con análisis de sentimiento.
 - [x] **Multigráficos:** Vista con grilla 2x2 y 4x4 para ver hasta 4 instancias de `lightweight-charts` en simultáneo.
-- [ ] **Mi Cartera:** CRUD local (localStorage `findash_cartera`) para agregar tenencias manuales, calculando total invertido vs valor actual (módulo en pausa temporal).
+- [x] **Mi Cartera:** CRUD híbrido (Supabase `portfolios`/`portfolio_holdings`/`portfolio_transactions` + fallback `findash:portfolio:v1` con migración desde `findash_cartera`) en `/cartera` (`PortfolioView`) y `<PortfolioSummaryWidget />`, con cálculo de PPC, valuación multi-moneda (USD / ARS MEP / ARS CCL), gráfico SVG de distribución y respeto del Modo Privacidad.
 
 ### Epic 6: Criptomercado 2.0 (v1.5)
 - [x] **Monitor Dual en 2 Columnas (Altcoins vs Meme Coins):** Layout paralelo con tablas en tiempo real conectadas a Binance WebSocket (`MiniTicker`) con sparklines de 48h, variación 24h y volumen.
@@ -110,11 +110,15 @@
   - Semáforo de frescura global en el Ticker (`🟢 En vivo · act. hace Xm` / `🟡 Demorado` / `🔴 Sin conexión`), claves versionadas en `localStorage` (`:v1`) con exportar/importar JSON, pie de página con disclaimer financiero y metadata Open Graph completa (`es_AR`).
 
 ### Epic 9: Refactorización Estructural (ARG/CEDEARs + Países) (v1.8)
-- [ ] **1.8.1 — Refactorización de ARG y CEDEARs:**
+- [x] **1.8.1 — Refactorización de ARG y CEDEARs:**
   - Consolidar lógica de conversión, ratios y visualización.
-- [ ] **1.8.2 — Refactorización de Sección Países:**
+- [x] **1.8.2 — Refactorización de Sección Países:**
   - Mejorar estructura, datos y visualización de índices globales.
 
 ### Epic 10: Módulos Futuros
-- [x] **Entorno 100% Modular y Redimensionable (`react-grid-layout` + `react-resizable`):** Componente universal `<ModularGrid />` (`src/components/common/ModularGrid.tsx`) con arrastre desde cabecera (`.draggable-handle`), redimensionado desde esquina inferior derecha (`.react-resizable-handle`) y persistencia en `localStorage` (`findash:layout:${layoutId}`) aplicado globalmente en `DashboardView`, `CryptoView`, `BolsaView` y `ArgentinaView`.
-- [ ] **Heatmap Nativo D3 por Sectores (estilo Finviz):** Motor jerárquico interactivo propio con agrupación sectorial/industrial, zoom semántico y tooltips enriquecidos sin depender de iframes externos.
+- [x] **Entorno 100% Modular y Redimensionable (`react-grid-layout` + `react-resizable`):** Componente universal `<ModularGrid />` (`src/components/common/ModularGrid.tsx`) con arrastre desde cabecera (`.draggable-handle`), redimensionado desde esquina inferior derecha (`.react-resizable-handle`), plantillas del sistema/propias (`src/lib/layoutPresets.ts`), bloqueo de edición y persistencia híbrida (`localStorage` + `user_layouts`).
+- [x] **Heatmap Nativo D3 por Sectores (estilo Finviz):** Sección dedicada `/heatmaps` (`HeatmapsView.tsx` + `src/data/heatmapCatalog.ts`) con motor `d3-hierarchy` (`treemapSquarify`), agrupación sectorial en español para S&P 500, Nasdaq 100, Argentina ADRs, Cripto, ETFs y Commodities, vista Matrix, tooltips enriquecidos y apertura de `<DetailPanel />`.
+
+### Epic 11: Cuentas Supabase SSR, Temas Visuales & Terminal Personalizable (v1.9)
+- [x] **Esquema SQL, RLS y Supabase SSR:** Migración idempotente `supabase/migrations/001_findash_v1_9.sql` (7 tablas con índices FK, triggers `set_updated_at`/`handle_new_user` y políticas RLS sin recursión), helpers SSR + `src/proxy.ts` (Next.js 16), `AuthContext` con Modo Invitado y migración automática local, `AuthModal`, `ProfileView` y `/perfil`.
+- [x] **Motor de Temas, Modo Privacidad, Ticker Editable & Alertas:** `ThemeContext` (5 temas, 5 acentos, 3 densidades, paleta accesible verde/rojo vs azul/naranja), `PersonalizationContext` (Modo Privacidad `$ •••••`, Ticker superior editable y alertas de precio/brecha en vivo) y catálogo `+ Agregar / Ocultar Widgets` con `MacroPulseWidget` estilo Koyfin en el Dashboard.

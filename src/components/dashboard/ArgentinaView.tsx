@@ -6,6 +6,7 @@ import {
   INSTRUMENTOS_PESOS,
   CedearInfo,
   calculateCedearArs,
+  calculateCalculatorData,
 } from '@/lib/argentina';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { AssetLogo } from '@/components/common/AssetLogo';
@@ -104,7 +105,9 @@ export const ArgentinaView = () => {
   useEffect(() => {
     let cancelled = false;
     const underlyings = Array.from(new Set(CEDEARS_LIST.map((c) => c.underlying))).join(',');
-    setLoadingQuotes(true);
+    queueMicrotask(() => {
+      if (!cancelled) setLoadingQuotes(true);
+    });
 
     fetch(`/api/market?tickers=${encodeURIComponent(underlyings)}&timeframe=${encodeURIComponent(timeframe)}&spark=1`)
       .then((res) => res.json())
@@ -165,8 +168,8 @@ export const ArgentinaView = () => {
       if (sort.field === 'name') return a.name.localeCompare(b.name, 'es') * sort.dir;
       if (sort.field === 'usd') return ((qa?.price ?? -Infinity) - (qb?.price ?? -Infinity)) * sort.dir;
       if (sort.field === 'ars') {
-        const arsA = qa?.price != null ? calculateCedearArs(qa.price, a.ratio, cclPrice) : -Infinity;
-        const arsB = qb?.price != null ? calculateCedearArs(qb.price, b.ratio, cclPrice) : -Infinity;
+        const arsA = qa?.price != null ? calculateCedearArs(qa.price, a.ratio, cclPrice) ?? -Infinity : -Infinity;
+        const arsB = qb?.price != null ? calculateCedearArs(qb.price, b.ratio, cclPrice) ?? -Infinity : -Infinity;
         return (arsA - arsB) * sort.dir;
       }
       if (sort.field === 'volume') return ((qa?.volume ?? -Infinity) - (qb?.volume ?? -Infinity)) * sort.dir;
@@ -174,17 +177,21 @@ export const ArgentinaView = () => {
     });
   }, [categoryFilter, search, quotes, sort, cclPrice]);
 
-  // Selección de CEDEAR para la calculadora
-  const selectedCalcCedear = useMemo(() => {
-    return CEDEARS_LIST.find((c) => c.ticker === calcTicker) || CEDEARS_LIST[0];
-  }, [calcTicker]);
-
-  const calcUsdPrice = quotes[selectedCalcCedear.underlying]?.price ?? 0;
-  const calcEstimatedArsPerCedear = calculateCedearArs(calcUsdPrice, selectedCalcCedear.ratio, cclPrice);
   const parsedArs = parseFloat(calcArsAmount) || 0;
-  const qtyCedears = calcEstimatedArsPerCedear > 0 ? Math.floor(parsedArs / calcEstimatedArsPerCedear) : 0;
-  const totalInvestedUsd = cclPrice > 0 ? parsedArs / cclPrice : 0;
-  const equivalentUnderlyingShares = selectedCalcCedear.ratio > 0 ? qtyCedears / selectedCalcCedear.ratio : 0;
+
+  // Selección de CEDEAR para la calculadora
+  const calcData = useMemo(() => {
+    const usdPrice = quotes[calcTicker]?.price ?? null;
+    return calculateCalculatorData(calcTicker, parsedArs, usdPrice, cclPrice);
+  }, [calcTicker, parsedArs, quotes, cclPrice]);
+
+  const {
+    priceArs: calcEstimatedArsPerCedear,
+    qtyCedears,
+    totalInvestedUsd,
+    equivalentUnderlyingShares,
+    usdPrice: calcUsdPrice,
+  } = calcData;
 
   // Calculadora de Dólar MEP
   const parsedMepPesos = parseFloat(mepPesosInput) || 0;
@@ -227,7 +234,7 @@ export const ArgentinaView = () => {
       </div>
 
       {/* Panel Superior Modular: Dólares y Riesgo País */}
-      <ModularGrid layoutId="argentina-macro" defaultLayout={AR_MACRO_DEFAULT_LAYOUT} rowHeight={30} margin={[10, 10]}>
+      <ModularGrid layoutId="argentina-macro" defaultLayout={AR_MACRO_DEFAULT_LAYOUT} rowHeight={30} margin={[10, 10]} showToolbar={false}>
         <div key="ar-blue" className="w-full h-full">
           <div className="bg-card border border-line p-3 rounded-[6px] w-full h-full flex flex-col justify-between">
             <div className="draggable-handle text-[11px] text-dim flex items-center justify-between">
@@ -235,7 +242,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-teal">Libre</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.blue ?? null} currency="$" />
+              <PriceCell price={arIndicators?.blue ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Brecha: {fmtPct(brechaBlue)}
@@ -250,7 +257,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-gold">AL30</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1 text-gold">
-              <PriceCell price={arIndicators?.mep ?? null} currency="$" />
+              <PriceCell price={arIndicators?.mep ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Brecha: {fmtPct(brechaMep)} vs Of.
@@ -265,7 +272,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-teal">GD30 / Cable</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.ccl ?? null} currency="$" />
+              <PriceCell price={arIndicators?.ccl ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Canje (CCL/MEP): {fmtPct(canjeRate)}
@@ -280,7 +287,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-dim">BNA</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1">
-              <PriceCell price={arIndicators?.oficial ?? null} currency="$" />
+              <PriceCell price={arIndicators?.oficial ?? null} currency="$" loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               Mayorista: {fmtPrice(mayoristaPrice)}
@@ -295,7 +302,7 @@ export const ArgentinaView = () => {
               <span className="text-[9px] text-dim">MEP vs BNA</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1 text-teal">
-              <ChangeCell change={brechaMep} />
+              <ChangeCell change={brechaMep} loading={!arIndicators} />
             </div>
             <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
               CCL vs Of: {fmtPct(brechaCcl)}
@@ -498,13 +505,13 @@ export const ArgentinaView = () => {
                           </span>
                         </td>
                         <td className="p-3 text-right font-mono">
-                          <PriceCell price={loadingQuotes && usdPrice == null ? null : usdPrice} currency="$" />
+                          <PriceCell price={usdPrice} currency="$" loading={loadingQuotes && usdPrice == null} />
                         </td>
                         <td className="p-3 text-right font-mono font-semibold text-teal">
-                          <PriceCell price={loadingQuotes && arsPrice == null ? null : arsPrice} currency="$" />
+                          <PriceCell price={arsPrice} currency="$" loading={loadingQuotes && arsPrice == null} />
                         </td>
                         <td className="p-3 text-right font-mono">
-                          <ChangeCell change={loadingQuotes && change == null ? null : change} />
+                          <ChangeCell change={change} loading={loadingQuotes && change == null} />
                         </td>
                         <td className="p-3 text-right font-mono text-dim text-[11.5px] hidden lg:table-cell tabular-nums">
                           {fmtCompact(q?.volume)}
