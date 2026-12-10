@@ -45,6 +45,36 @@ export const DEFAULT_USER_PREFERENCES: UserPreferences = {
 
 const GUEST_PROFILE_STORAGE_KEY = 'findash:profile:v1';
 const THEME_STORAGE_KEY = 'findash:theme:v1';
+const AUTH_TIMEOUT_MS = 4000;
+const PROFILE_TIMEOUT_MS = 4000;
+const MIGRATION_TIMEOUT_MS = 3000;
+
+function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Request timeout')), ms);
+    Promise.resolve(promise).then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+function buildFallbackAuthProfile(authUser: User): UserProfile {
+  return {
+    ...DEFAULT_GUEST_PROFILE,
+    id: authUser.id,
+    display_name:
+      (authUser.user_metadata?.display_name as string | undefined) ||
+      authUser.email?.split('@')[0] ||
+      'Inversor FinDash',
+  };
+}
 
 const DEFAULT_GUEST_PROFILE: UserProfile = {
   id: 'guest',
@@ -177,34 +207,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const supabase = createClient();
     if (!supabase) return;
 
-    await migrateLocalStateToSupabase(authUser.id);
+    try {
+      await withTimeout(migrateLocalStateToSupabase(authUser.id), MIGRATION_TIMEOUT_MS).catch(() => {});
 
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id, username, display_name, avatar_url, theme_config, preferences')
-      .eq('id', authUser.id)
-      .maybeSingle();
+      const { data, error } = await withTimeout(
+        supabase
+          .from('profiles')
+          .select('id, username, display_name, avatar_url, theme_config, preferences')
+          .eq('id', authUser.id)
+          .maybeSingle(),
+        PROFILE_TIMEOUT_MS
+      );
 
-    if (error || !data) {
+      if (error || !data) {
+        setProfile(buildFallbackAuthProfile(authUser));
+        return;
+      }
+
       setProfile({
-        ...DEFAULT_GUEST_PROFILE,
-        id: authUser.id,
-        display_name:
-          (authUser.user_metadata?.display_name as string | undefined) ||
-          authUser.email?.split('@')[0] ||
-          'Inversor FinDash',
+        id: data.id,
+        username: data.username ?? null,
+        display_name: data.display_name ?? authUser.email?.split('@')[0] ?? 'Inversor FinDash',
+        avatar_url: data.avatar_url ?? null,
+        theme_config: { ...DEFAULT_THEME_CONFIG, ...((data.theme_config as Partial<ThemeConfig>) ?? {}) },
+        preferences: { ...DEFAULT_USER_PREFERENCES, ...((data.preferences as Partial<UserPreferences>) ?? {}) },
       });
-      return;
+    } catch {
+      setProfile(buildFallbackAuthProfile(authUser));
     }
-
-    setProfile({
-      id: data.id,
-      username: data.username ?? null,
-      display_name: data.display_name ?? authUser.email?.split('@')[0] ?? 'Inversor FinDash',
-      avatar_url: data.avatar_url ?? null,
-      theme_config: { ...DEFAULT_THEME_CONFIG, ...((data.theme_config as Partial<ThemeConfig>) ?? {}) },
-      preferences: { ...DEFAULT_USER_PREFERENCES, ...((data.preferences as Partial<UserPreferences>) ?? {}) },
-    });
   }, []);
 
   useEffect(() => {
@@ -222,8 +252,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
-    supabase.auth
-      .getUser()
+    withTimeout(supabase.auth.getUser(), AUTH_TIMEOUT_MS)
       .then(async ({ data }) => {
         if (cancelled) return;
         const currentUser = data.user ?? null;
@@ -235,7 +264,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
       })
       .catch(() => {
-        if (!cancelled) setProfile(readGuestProfileFromStorage());
+        if (!cancelled) {
+          setUser(null);
+          setProfile(readGuestProfileFromStorage());
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
