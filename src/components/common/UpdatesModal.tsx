@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   Sparkles,
   X,
@@ -14,6 +14,15 @@ interface UpdatesModalProps {
 }
 
 export const UpdatesModal = ({ isOpen, onClose }: UpdatesModalProps) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -49,7 +58,7 @@ export const UpdatesModal = ({ isOpen, onClose }: UpdatesModalProps) => {
 
             <button
               onClick={onClose}
-              className="text-dim hover:text-text p-1.5 rounded-lg hover:bg-bg border border-transparent hover:border-line transition-colors"
+              className="text-dim hover:text-text min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-lg hover:bg-bg border border-transparent hover:border-line transition-colors flex items-center justify-center cursor-pointer"
               aria-label="Cerrar modal de actualizaciones"
             >
               <X size={18} />

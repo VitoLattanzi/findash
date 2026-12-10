@@ -135,15 +135,17 @@ export const GlobalSearchModal = ({ isOpen, onClose, onSelectAsset }: GlobalSear
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar cualquier acción, bono, ETF o cripto mundial..."
-              className="w-full bg-transparent text-[15px] sm:text-[16px] text-text placeholder-dim/60 focus:outline-none"
+              placeholder="Buscar ticker o activo..."
+              className="w-full bg-transparent text-[16px] text-text placeholder-dim/60 focus:outline-none"
             />
             {loading ? (
               <Loader2 size={16} className="text-gold animate-spin flex-shrink-0" />
             ) : query ? (
               <button
+                type="button"
                 onClick={() => setQuery('')}
-                className="text-dim hover:text-text p-1 text-[13px]"
+                className="text-dim hover:text-text min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-1.5 flex items-center justify-center cursor-pointer"
+                aria-label="Limpiar búsqueda"
               >
                 <X size={16} />
               </button>

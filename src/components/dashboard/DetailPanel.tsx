@@ -62,10 +62,15 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
     queueMicrotask(() => {
       if (!cancelled) setTimeframe('3m');
     });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
     return () => {
       cancelled = true;
+      window.removeEventListener('keydown', onKey);
     };
-  }, [isOpen, symbol]);
+  }, [isOpen, symbol, onClose]);
 
   // Fundamentales & Perfil
   const [fundamentals, setFundamentals] = useState<FundamentalData | null>(null);
@@ -281,7 +286,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
               {/* Botón Volver para Mobile */}
               <button
                 onClick={onClose}
-                className="sm:hidden flex items-center gap-1.5 text-dim hover:text-text text-[12px] font-medium py-1 px-2 rounded-md bg-card border border-line"
+                className="sm:hidden flex items-center gap-1.5 text-dim hover:text-text text-[12px] font-medium min-h-[40px] px-3 rounded-lg bg-card border border-line flex-shrink-0 cursor-pointer"
                 aria-label="Volver atrás"
               >
                 <ArrowLeft size={14} />
@@ -314,21 +319,23 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
               </div>
 
               {/* Botones de acción superiores (TradingView y Cerrar) */}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                 <a
                   href={getTradingViewUrl(symbol, asset.type)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[11.5px] rounded-lg border border-line bg-card text-dim hover:text-gold hover:border-gold transition-colors font-medium shadow-sm"
+                  className="inline-flex items-center gap-1 sm:gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-1.5 text-[11.5px] rounded-lg border border-line bg-card text-dim hover:text-gold hover:border-gold transition-colors font-medium shadow-sm"
                   title="Abrir este gráfico completo en TradingView"
+                  aria-label="Abrir en TradingView"
                 >
-                  <span>TradingView</span>
+                  <span className="sm:hidden">TV</span>
+                  <span className="hidden sm:inline">TradingView</span>
                   <ExternalLink size={12} />
                 </a>
 
                 <button
                   onClick={onClose}
-                  className="text-dim hover:text-text p-1.5 rounded-lg hover:bg-bg border border-transparent hover:border-line transition-colors"
+                  className="text-dim hover:text-text min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-lg hover:bg-bg border border-transparent hover:border-line transition-colors flex items-center justify-center cursor-pointer"
                   aria-label="Cerrar modal"
                 >
                   <X size={18} />
@@ -393,10 +400,10 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
             )}
 
             {/* NAVEGACIÓN ENTRE PESTAÑAS (TABS) */}
-            <div className="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-line/40">
+            <div className="flex items-center flex-wrap gap-1.5 mt-3 pt-2.5 border-t border-line/40">
               <button
                 onClick={() => setActiveTab('grafico')}
-                className={`flex items-center gap-1.5 py-1.5 px-3.5 text-[12.5px] font-medium rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 py-1.5 px-3 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium rounded-lg transition-all cursor-pointer ${
                   activeTab === 'grafico'
                     ? 'bg-gold text-bg font-semibold shadow-sm'
                     : 'text-dim hover:text-text bg-card/60 hover:bg-card border border-line/60'
@@ -408,7 +415,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
               <button
                 onClick={() => setActiveTab('fundamentales')}
-                className={`flex items-center gap-1.5 py-1.5 px-3.5 text-[12.5px] font-medium rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 py-1.5 px-3 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium rounded-lg transition-all cursor-pointer ${
                   activeTab === 'fundamentales'
                     ? 'bg-gold text-bg font-semibold shadow-sm'
                     : 'text-dim hover:text-text bg-card/60 hover:bg-card border border-line/60'
@@ -420,7 +427,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
 
               <button
                 onClick={() => setActiveTab('perfil')}
-                className={`flex items-center gap-1.5 py-1.5 px-3.5 text-[12.5px] font-medium rounded-lg transition-all ${
+                className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 py-1.5 px-3 sm:px-3.5 text-[12px] sm:text-[12.5px] font-medium rounded-lg transition-all cursor-pointer ${
                   activeTab === 'perfil'
                     ? 'bg-gold text-bg font-semibold shadow-sm'
                     : 'text-dim hover:text-text bg-card/60 hover:bg-card border border-line/60'
@@ -429,17 +436,6 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
                 <Building2 size={14} />
                 <span>Perfil</span>
               </button>
-
-              {/* En mobile botón TradingView en pestañas */}
-              <a
-                href={getTradingViewUrl(symbol, asset.type)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sm:hidden ml-auto inline-flex items-center gap-1 text-[11px] text-dim hover:text-gold"
-              >
-                <span>TV</span>
-                <ExternalLink size={11} />
-              </a>
             </div>
           </div>
 

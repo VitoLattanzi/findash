@@ -25,7 +25,7 @@ const navItems = [
   { name: 'Cripto', icon: Coins, target: 'cripto' },
   { name: 'Bolsa', icon: TrendingUp, target: 'bolsa' },
   { name: 'Heatmaps', icon: LayoutGrid, target: 'heatmaps' },
-  { name: 'Arg / CEDEARs', icon: Landmark, target: 'cedears' },
+  { name: 'Arg / CEDEARs', mobileName: 'Arg/CED', icon: Landmark, target: 'cedears' },
   { name: 'Países', icon: Globe, target: 'paises' },
   { name: 'Mi Cartera', icon: Briefcase, target: 'cartera' },
   { name: 'Noticias', icon: Newspaper, target: 'noticias' },
@@ -41,7 +41,7 @@ export const Sidebar = ({ activeView, setActiveView }: { activeView: string, set
 
   return (
     <>
-      <aside className="hidden md:flex w-[var(--sidebar-w)] flex-shrink-0 bg-bg2 border-r border-line p-[18px_10px] sticky top-9 h-[calc(100dvh-36px)] flex-col z-20">
+      <aside className="hidden md:flex w-[var(--sidebar-w)] flex-shrink-0 bg-bg2 border-r border-line p-[18px_10px] sticky top-9 h-[calc(100dvh-36px)] overflow-y-auto flex-col z-20">
         <div className="font-display font-semibold text-[18px] p-[4px_10px_18px] tracking-tight flex items-center justify-between">
           <button
             type="button"
@@ -148,7 +148,9 @@ export const Sidebar = ({ activeView, setActiveView }: { activeView: string, set
               }`}
             >
               <item.icon size={16} />
-              <span className="text-[8px] leading-tight truncate w-full text-center">{item.name}</span>
+              <span className="text-[8.5px] leading-tight truncate w-full text-center">
+                {'mobileName' in item && item.mobileName ? item.mobileName : item.name}
+              </span>
             </button>
           ))}
         </div>

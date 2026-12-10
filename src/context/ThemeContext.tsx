@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_THEME_CONFIG, ThemeConfig, useAuth } from '@/context/AuthContext';
 
 export interface ThemePresetMeta {
@@ -163,6 +163,7 @@ function applyThemeToDocument(cfg: ThemeConfig) {
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { profile, user, updateProfile } = useAuth();
   const [config, setConfig] = useState<ThemeConfig>(DEFAULT_THEME_CONFIG);
+  const configRef = useRef<ThemeConfig>(DEFAULT_THEME_CONFIG);
 
   // Hidrata primero desde localStorage, luego prevalece el perfil de Supabase cuando está autenticado
   useEffect(() => {
@@ -184,6 +185,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           next = DEFAULT_THEME_CONFIG;
         }
       }
+      configRef.current = next;
       setConfig(next);
       applyThemeToDocument(next);
     });
@@ -194,17 +196,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setThemeConfig = useCallback(
     (patch: Partial<ThemeConfig>) => {
-      setConfig((prev) => {
-        const next: ThemeConfig = { ...prev, ...patch };
-        applyThemeToDocument(next);
-        try {
-          window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        void updateProfile({ theme_config: next });
-        return next;
-      });
+      const next: ThemeConfig = { ...configRef.current, ...patch };
+      configRef.current = next;
+      setConfig(next);
+      applyThemeToDocument(next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      void updateProfile({ theme_config: next });
     },
     [updateProfile]
   );

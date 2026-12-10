@@ -130,7 +130,7 @@ export const ProfileView: React.FC = () => {
   return (
     <section className="space-y-5 max-w-4xl">
       <div className="bg-card border border-line rounded-[6px] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 min-w-0">
           {isValidAvatarUrl(avatarUrl) && !avatarError ? (
             <Image
               src={avatarUrl.trim()}
@@ -139,10 +139,10 @@ export const ProfileView: React.FC = () => {
               height={48}
               unoptimized
               onError={() => setAvatarError(true)}
-              className="w-12 h-12 rounded-full object-cover border border-gold/40 bg-bg2"
+              className="w-12 h-12 flex-shrink-0 rounded-full object-cover border border-gold/40 bg-bg2"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-gold/15 border border-gold/40 text-gold flex items-center justify-center font-display font-semibold text-[18px]">
+            <div className="w-12 h-12 flex-shrink-0 rounded-full bg-gold/15 border border-gold/40 text-gold flex items-center justify-center font-display font-semibold text-[18px]">
               {initials || <User size={20} />}
             </div>
           )}

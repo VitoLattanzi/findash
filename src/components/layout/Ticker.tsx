@@ -109,6 +109,18 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
   const [alertTarget, setAlertTarget] = useState('');
 
   useEffect(() => {
+    if (!tickerModalOpen && !alertsModalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setTickerModalOpen(false);
+        setAlertsModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tickerModalOpen, alertsModalOpen]);
+
+  useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
@@ -282,14 +294,14 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
 
   return (
     <>
-      <div className="sticky top-0 z-30 bg-bg2 border-b border-line overflow-hidden whitespace-nowrap h-9 flex items-center justify-between">
-        <div className="overflow-hidden flex-1 relative">
+      <div className="sticky top-0 z-30 bg-bg2 border-b border-line overflow-hidden whitespace-nowrap min-h-[40px] md:min-h-0 md:h-9 flex items-center justify-between">
+        <div className="overflow-hidden flex-1 relative [mask-image:linear-gradient(to_right,black_0,black_calc(100%-24px),transparent_100%)]">
           {items.length === 0 ? (
             <div className="inline-flex items-center gap-4 px-4 py-2">
               {[0, 1, 2, 3, 4].map((i) => (
                 <span
                   key={i}
-                  className="inline-block h-4 w-28 animate-pulse rounded bg-white/10"
+                  className="inline-block h-4 w-28 animate-pulse rounded bg-line/60"
                 />
               ))}
             </div>
@@ -317,33 +329,33 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
           <button
             type="button"
             onClick={() => setTickerModalOpen(true)}
-            className="px-2 h-full border-r border-line text-dim hover:text-gold transition-colors cursor-pointer"
+            className="min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-0 px-2.5 md:px-2 h-full border-r border-line text-dim hover:text-gold transition-colors cursor-pointer flex items-center justify-center"
             title="Configurar símbolos del ticker superior"
             aria-label="Editar ticker"
           >
-            <Settings2 size={13} />
+            <Settings2 size={14} />
           </button>
 
           <button
             type="button"
             onClick={togglePrivacyMode}
-            className={`px-2 h-full border-r border-line transition-colors cursor-pointer ${
+            className={`min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-0 px-2.5 md:px-2 h-full border-r border-line transition-colors cursor-pointer flex items-center justify-center ${
               privacyMode ? 'text-gold bg-gold/10' : 'text-dim hover:text-text'
             }`}
             title={privacyMode ? 'Modo Privacidad activo (click para mostrar montos)' : 'Modo Privacidad: ocultar montos'}
             aria-label="Modo Privacidad"
           >
-            {privacyMode ? <EyeOff size={13} /> : <Eye size={13} />}
+            {privacyMode ? <EyeOff size={14} /> : <Eye size={14} />}
           </button>
 
           <button
             type="button"
             onClick={() => setAlertsModalOpen(true)}
-            className="relative px-2.5 h-full border-r border-line text-dim hover:text-gold transition-colors cursor-pointer flex items-center gap-1"
+            className="relative min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-0 px-2.5 h-full border-r border-line text-dim hover:text-gold transition-colors cursor-pointer flex items-center justify-center gap-1"
             title="Alertas de precio y brecha"
             aria-label="Alertas"
           >
-            <Bell size={13} className={activeAlertsCount > 0 ? 'text-gold' : ''} />
+            <Bell size={14} className={activeAlertsCount > 0 ? 'text-gold' : ''} />
             {activeAlertsCount > 0 && (
               <span className="text-[9.5px] font-mono font-bold text-gold">
                 {activeAlertsCount}
@@ -352,20 +364,21 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
           </button>
 
           <div
-            className="hidden sm:flex items-center gap-1.5 px-2.5 h-full text-[10.5px] font-mono border-r border-line"
-            title="Estado de frescura y conexión de datos en tiempo real"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 h-full text-[10.5px] font-mono border-r border-line"
+            title={`Estado de conexión: ${statusBadge.label}`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${statusBadge.dot}`} />
-            <span className={statusBadge.text}>{statusBadge.label}</span>
+            <span className={`hidden sm:inline ${statusBadge.text}`}>{statusBadge.label}</span>
           </div>
 
           {onOpenSearch && (
             <button
               onClick={onOpenSearch}
-              className="flex-shrink-0 flex items-center gap-2 px-3 h-full bg-card hover:bg-bg text-[11.5px] text-dim hover:text-text transition-colors shadow-sm cursor-pointer"
+              className="flex-shrink-0 flex items-center justify-center gap-2 min-w-[40px] min-h-[40px] md:min-w-0 md:min-h-0 px-3 h-full bg-card hover:bg-bg text-[11.5px] text-dim hover:text-text transition-colors shadow-sm cursor-pointer"
               title="Buscar cualquier activo (Ctrl + K)"
+              aria-label="Buscar activo"
             >
-              <Search size={13} className="text-gold" />
+              <Search size={14} className="text-gold" />
               <span className="hidden sm:inline">Buscar</span>
               <kbd className="hidden md:inline text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-bg2 border border-line text-dim/80">
                 Ctrl+K
@@ -386,9 +399,10 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                 <button
                   type="button"
                   onClick={() => setTickerModalOpen(false)}
-                  className="text-dim hover:text-text cursor-pointer"
+                  className="text-dim hover:text-text min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-lg hover:bg-bg2 flex items-center justify-center cursor-pointer"
+                  aria-label="Cerrar modal"
                 >
-                  <X size={15} />
+                  <X size={16} />
                 </button>
               </div>
               <form onSubmit={handleAddTickerSymbol} className="flex gap-2">
@@ -396,12 +410,12 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                   type="text"
                   value={newTickerInput}
                   onChange={(e) => setNewTickerInput(e.target.value)}
-                  placeholder="Agregar símbolo (ej: TSLA, GGAL, DOGE)..."
-                  className="flex-1 bg-bg2 border border-line rounded px-2.5 py-1.5 text-[16px] sm:text-[12.5px] font-mono text-text focus:outline-none focus:border-gold"
+                  placeholder="Ej: TSLA, GGAL..."
+                  className="flex-1 min-w-0 bg-bg2 border border-line rounded px-2.5 py-1.5 text-[16px] sm:text-[12.5px] font-mono text-text focus:outline-none focus:border-gold"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] inline-flex items-center gap-1 cursor-pointer"
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] inline-flex items-center gap-1 cursor-pointer flex-shrink-0"
                 >
                   <Plus size={13} />
                   <span>Agregar</span>
@@ -411,17 +425,17 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                 {tickerSymbols.map((sym) => (
                   <span
                     key={sym}
-                    className="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-bg2 border border-line text-[11.5px] font-mono text-text"
+                    className="inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded bg-bg2 border border-line text-[11.5px] font-mono text-text min-h-[40px] sm:min-h-0"
                   >
                     <span>{sym}</span>
                     {tickerSymbols.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setTickerSymbols(tickerSymbols.filter((s) => s !== sym))}
-                        className="text-dim hover:text-red cursor-pointer"
+                        className="text-dim hover:text-red min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-1.5 sm:p-1 flex items-center justify-center cursor-pointer"
                         aria-label={`Quitar ${sym}`}
                       >
-                        <X size={11} />
+                        <X size={12} />
                       </button>
                     )}
                   </span>
@@ -446,9 +460,10 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                 <button
                   type="button"
                   onClick={() => setAlertsModalOpen(false)}
-                  className="text-dim hover:text-text cursor-pointer"
+                  className="text-dim hover:text-text min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded-lg hover:bg-bg2 flex items-center justify-center cursor-pointer"
+                  aria-label="Cerrar modal"
                 >
-                  <X size={15} />
+                  <X size={16} />
                 </button>
               </div>
 
@@ -468,7 +483,7 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                   <option value="above">Sube de (&ge;)</option>
                   <option value="below">Baja de (&le;)</option>
                 </select>
-                <div className="flex gap-1">
+                <div className="flex gap-1.5">
                   <input
                     type="number"
                     step="any"
@@ -480,7 +495,8 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
                   />
                   <button
                     type="submit"
-                    className="px-2.5 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] cursor-pointer"
+                    aria-label="Agregar alerta"
+                    className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 px-3 sm:px-2.5 py-1.5 rounded bg-gold text-bg font-semibold text-[14px] sm:text-[12px] flex items-center justify-center cursor-pointer"
                   >
                     +
                   </button>

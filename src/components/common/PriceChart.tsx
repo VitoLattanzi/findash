@@ -5,6 +5,7 @@ import { useSeriesData, CandlePoint } from '@/hooks/useSeriesData';
 import { AssetType, SeriesPoint } from '@/types';
 import { getTradingViewUrl } from '@/lib/tradingview';
 import { formatPrice } from '@/lib/format';
+import { useTheme } from '@/context/ThemeContext';
 
 interface PriceChartProps {
   symbol?: string;
@@ -34,6 +35,7 @@ export const PriceChart = ({
   days = 90, // Por defecto todos los gráficos parten desde 3 meses (90 días)
 }: PriceChartProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { config: themeConfig, isLight, semanticColors } = useTheme();
 
   const useExternal = Array.isArray(pointsProp) && Array.isArray(candlesProp);
   const fetched = useSeriesData(useExternal ? undefined : symbol, type);
@@ -47,10 +49,18 @@ export const PriceChart = ({
     const el = containerRef.current;
     if (!el) return;
 
+    const css = getComputedStyle(document.documentElement);
+    const cardBg = css.getPropertyValue('--card').trim() || (isLight ? '#ffffff' : '#161b25');
+    const dimColor = css.getPropertyValue('--dim').trim() || (isLight ? '#4b5563' : '#8d97a8');
+    const lineColor = css.getPropertyValue('--line').trim() || (isLight ? '#d6dce6' : '#262d3b');
+    const gridColor = isLight ? '#e5e7eb' : '#202632';
+    const upHex = semanticColors.up;
+    const downHex = semanticColors.down;
+
     const chart: IChartApi = createChart(el, {
       layout: {
-        background: { type: ColorType.Solid, color: '#161b25' },
-        textColor: '#8d97a8',
+        background: { type: ColorType.Solid, color: cardBg },
+        textColor: dimColor,
         attributionLogo: false,
       },
       localization: {
@@ -58,9 +68,9 @@ export const PriceChart = ({
       },
       width: el.clientWidth || 360,
       height,
-      grid: { vertLines: { color: '#202632' }, horzLines: { color: '#202632' } },
-      rightPriceScale: { borderColor: '#262d3b' },
-      timeScale: { borderColor: '#262d3b', rightOffset: 0 },
+      grid: { vertLines: { color: gridColor }, horzLines: { color: gridColor } },
+      rightPriceScale: { borderColor: lineColor },
+      timeScale: { borderColor: lineColor, rightOffset: 0 },
       crosshair: { mode: 0 },
     });
 
@@ -69,17 +79,17 @@ export const PriceChart = ({
     const series =
       chartType === 'area'
         ? chart.addSeries(AreaSeries, {
-            lineColor: '#4fc7bd',
-            topColor: 'rgba(79,199,189,0.35)',
+            lineColor: upHex,
+            topColor: isLight ? 'rgba(15,118,110,0.22)' : 'rgba(79,199,189,0.35)',
             bottomColor: 'rgba(79,199,189,0)',
             lineWidth: 2,
           })
         : chart.addSeries(CandlestickSeries, {
-            upColor: '#4fc7bd',
-            downColor: '#d9685f',
+            upColor: upHex,
+            downColor: downHex,
             borderVisible: false,
-            wickUpColor: '#4fc7bd',
-            wickDownColor: '#d9685f',
+            wickUpColor: upHex,
+            wickDownColor: downHex,
           });
 
     if (chartType === 'area') {
@@ -101,7 +111,7 @@ export const PriceChart = ({
     const priceFmt = (v: number) => formatPrice(v);
     const legend = document.createElement('div');
     legend.className =
-      'absolute top-1.5 left-2 z-[4] text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[rgba(12,15,20,0.65)] text-dim pointer-events-none hidden';
+      'absolute top-1.5 left-2 z-[4] text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-bg2/90 border border-line text-dim pointer-events-none hidden';
     el.appendChild(legend);
 
     const fmtTime = (t: Time): string => {
@@ -260,7 +270,7 @@ export const PriceChart = ({
       legend.remove();
       chart.remove();
     };
-  }, [chartType, points, candles, height]);
+  }, [chartType, points, candles, height, isLight, semanticColors.up, semanticColors.down, themeConfig.theme]);
 
   return (
     <div className={`relative ${className ?? ''}`}>
@@ -278,7 +288,7 @@ export const PriceChart = ({
       {symbol && (
         <div
           aria-hidden
-          className={`absolute inset-x-0 top-0 flex items-center justify-center pointer-events-none select-none font-display font-semibold tracking-wide text-[rgba(233,231,223,0.05)] ${
+          className={`absolute inset-x-0 top-0 flex items-center justify-center pointer-events-none select-none font-display font-semibold tracking-wide text-text/[0.06] ${
             compact ? 'text-[26px]' : 'text-[42px]'
           }`}
           style={{ height }}
