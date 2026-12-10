@@ -53,7 +53,7 @@ export const TimeframeControl = ({
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        className={`inline-flex items-center gap-0.5 font-medium transition-colors hover:text-text ${
+        className={`inline-flex items-center gap-0.5 min-h-[40px] sm:min-h-0 font-medium transition-colors hover:text-text cursor-pointer ${
           open ? 'text-gold' : 'text-dim'
         }`}
         title="Cambiar período de variación porcentual"
@@ -72,7 +72,7 @@ export const TimeframeControl = ({
             e.stopPropagation();
             onSortClick();
           }}
-          className={`px-1 py-0.5 rounded text-[10px] leading-none transition-colors hover:bg-bg2 ${
+          className={`min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 px-1.5 sm:px-1 py-0.5 rounded text-[10px] leading-none transition-colors hover:bg-bg2 flex items-center justify-center cursor-pointer ${
             sortActive ? 'text-gold font-bold' : 'text-dim hover:text-text'
           }`}
           title="Ordenar por variación porcentual"

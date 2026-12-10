@@ -69,7 +69,7 @@ function squarify(areas: number[], container: Rect): Rect[] {
     } else {
       // Fila arriba
       const rowH = free.w > 0 ? sum / free.w : 0;
-      let x = free.y;
+      let x = free.x;
       for (const a of r) {
         const w = rowH > 0 ? a / rowH : 0;
         out.push({ x, y: free.y, w, h: rowH });
@@ -343,31 +343,46 @@ export function MarketHeatmap<T extends HeatmapItem>({
         }
       >
         {/* Encabezado */}
-        <div className="draggable-handle flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3 flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gold/15 border border-gold/30 text-gold flex items-center justify-center">
-              <LayoutGrid size={14} />
+        <div className="draggable-handle flex flex-col gap-2 mb-3 flex-shrink-0">
+          <div className="flex items-center justify-between gap-2 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-gold/15 border border-gold/30 text-gold flex items-center justify-center flex-shrink-0">
+                <LayoutGrid size={14} />
+              </div>
+              <div className="min-w-0">
+                <h3 className="text-[14px] font-semibold text-text truncate">{title}</h3>
+                <p className="text-[11px] text-dim font-mono">
+                  {valid.length} activos · <span className="text-teal">{ups} ▲</span> ·{' '}
+                  <span className="text-red">{downs} ▼</span>
+                  {zoomScale > 1.05 && (
+                    <span className="ml-1 text-gold font-semibold">({zoomScale.toFixed(1)}x)</span>
+                  )}
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-[14px] font-semibold text-text">{title}</h3>
-              <p className="text-[11px] text-dim font-mono">
-                {valid.length} activos · <span className="text-teal">{ups} ▲</span> ·{' '}
-                <span className="text-red">{downs} ▼</span>
-                {zoomScale > 1.05 && (
-                  <span className="ml-1 text-gold font-semibold">({zoomScale.toFixed(1)}x)</span>
-                )}
-              </p>
-            </div>
+
+            {isFullscreen && (
+              <button
+                type="button"
+                onClick={() => setIsFullscreen(false)}
+                aria-label="Cerrar pantalla completa"
+                title="Cerrar pantalla completa (Esc)"
+                className="inline-flex items-center justify-center min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-red/15 hover:bg-red text-red hover:text-white border border-red/30 transition-colors flex-shrink-0 cursor-pointer"
+              >
+                <X size={15} />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[11px] text-dim">Tamaño:</span>
-            <div className="flex border border-line rounded-lg overflow-hidden">
+            <div className="flex flex-wrap border border-line rounded-lg overflow-hidden">
               {SIZE_OPTIONS.map(([key, label]) => (
                 <button
                   key={key}
+                  type="button"
                   onClick={() => setSizeBy(key)}
-                  className={`px-2.5 py-1 text-[11px] font-mono transition-colors ${
+                  className={`min-h-[40px] sm:min-h-0 px-2.5 py-1 text-[11px] font-mono transition-colors cursor-pointer ${
                     sizeBy === key ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim hover:text-text'
                   }`}
                 >
@@ -381,22 +396,10 @@ export function MarketHeatmap<T extends HeatmapItem>({
                 type="button"
                 onClick={resetZoom}
                 title="Restablecer zoom (1x)"
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-bg2 hover:bg-line border border-line text-[11px] font-mono text-gold transition-colors"
+                className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-lg bg-bg2 hover:bg-line border border-line text-[11px] font-mono text-gold transition-colors cursor-pointer"
               >
                 <RotateCcw size={12} />
                 <span className="hidden sm:inline">1x</span>
-              </button>
-            )}
-
-            {isFullscreen && (
-              <button
-                type="button"
-                onClick={() => setIsFullscreen(false)}
-                aria-label="Cerrar pantalla completa"
-                title="Cerrar pantalla completa (Esc)"
-                className="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-red/15 hover:bg-red text-red hover:text-white border border-red/30 transition-colors"
-              >
-                <X size={15} />
               </button>
             )}
           </div>
@@ -510,7 +513,7 @@ export function MarketHeatmap<T extends HeatmapItem>({
             type="button"
             onClick={() => setIsFullscreen((prev) => !prev)}
             title={isFullscreen ? 'Salir de pantalla completa (Esc)' : 'Ver mapa de calor en pantalla completa'}
-            className="ml-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-bg2 hover:bg-line border border-line hover:border-gold text-[11px] font-mono text-text hover:text-gold transition-colors cursor-pointer"
+            className="ml-auto inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[4px] bg-bg2 hover:bg-line border border-line hover:border-gold text-[11px] font-mono text-text hover:text-gold transition-colors cursor-pointer"
           >
             {isFullscreen ? (
               <>

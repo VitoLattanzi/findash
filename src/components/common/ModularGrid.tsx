@@ -72,6 +72,25 @@ export function getBreakpointFromWidth(width: number): ModularBreakpoint {
   return 'xxs';
 }
 
+function layoutsEqual(
+  a: ResponsiveLayouts<ModularBreakpoint>,
+  b: ResponsiveLayouts<ModularBreakpoint>
+): boolean {
+  for (const bp of BREAKPOINT_ORDER) {
+    const la = a[bp] ?? [];
+    const lb = b[bp] ?? [];
+    if (la.length !== lb.length) return false;
+    const mapB = new Map(lb.map((item) => [item.i, item]));
+    for (const ia of la) {
+      const ib = mapB.get(ia.i);
+      if (!ib || ia.x !== ib.x || ia.y !== ib.y || ia.w !== ib.w || ia.h !== ib.h) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 export interface AdaptiveResizeSession {
   itemId: string;
   cols: number;
@@ -382,9 +401,11 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   const [savingPresetMode, setSavingPresetMode] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
+  const [gridResetKey, setGridResetKey] = useState(0);
   const canPersistRef = useRef(false);
   const syncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const layoutsRef = useRef<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
+  const baseLayoutsRef = useRef<ResponsiveLayouts<ModularBreakpoint>>(baseLayouts);
   const activeBreakpointRef = useRef<ModularBreakpoint>('lg');
   const activeColsRef = useRef<number>(MODULAR_COLS.lg);
   const resizeSessionRef = useRef<AdaptiveResizeSession | null>(null);
@@ -394,12 +415,40 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   }, [layouts]);
 
   useEffect(() => {
+    baseLayoutsRef.current = baseLayouts;
+  }, [baseLayouts]);
+
+  useEffect(() => {
     if (typeof window !== 'undefined') {
       const bp = getBreakpointFromWidth(window.innerWidth);
       activeBreakpointRef.current = bp;
       activeColsRef.current = MODULAR_COLS[bp];
     }
   }, []);
+
+  // Sincroniza widgets agregados o quitados sin re-hidratar todo desde localStorage
+  useEffect(() => {
+    setLayouts((prev) => {
+      const next: ResponsiveLayouts<ModularBreakpoint> = { ...prev };
+      let changed = false;
+      for (const bp of BREAKPOINT_ORDER) {
+        const baseList = baseLayouts[bp] ?? [];
+        const prevList = prev[bp] ?? [];
+        const prevById = new Map(prevList.map((item) => [item.i, item]));
+        const merged = baseList.map((bItem) => prevById.get(bItem.i) ?? bItem);
+        if (
+          merged.length !== prevList.length ||
+          merged.some((item, idx) => prevList[idx]?.i !== item.i)
+        ) {
+          changed = true;
+        }
+        next[bp] = merged;
+      }
+      if (!changed) return prev;
+      layoutsRef.current = next;
+      return next;
+    });
+  }, [baseLayouts]);
 
   // Hidrata layout, bloqueo y plantillas desde localStorage y Supabase
   useEffect(() => {
@@ -408,6 +457,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
 
     queueMicrotask(async () => {
       if (cancelled) return;
+      const currentBase = baseLayoutsRef.current;
       try {
         const lockRaw = window.localStorage.getItem(lockStorageKey);
         setLocked(lockRaw === '1');
@@ -439,14 +489,18 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
         }
 
         if (restored) {
-          setLayouts(mergeStoredLayouts(restored, baseLayouts));
+          const merged = mergeStoredLayouts(restored, currentBase);
+          layoutsRef.current = merged;
+          setLayouts(merged);
           setHasCustomLayout(true);
         } else {
-          setLayouts(baseLayouts);
+          layoutsRef.current = currentBase;
+          setLayouts(currentBase);
           setHasCustomLayout(false);
         }
       } catch {
-        setLayouts(baseLayouts);
+        layoutsRef.current = currentBase;
+        setLayouts(currentBase);
         setHasCustomLayout(false);
       } finally {
         window.requestAnimationFrame(() => {
@@ -460,7 +514,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [storageKey, lockStorageKey, layoutId, user, baseLayouts]);
+  }, [storageKey, lockStorageKey, layoutId, user]);
 
   const persistActiveLayout = useCallback(
     (nextLayouts: ResponsiveLayouts<ModularBreakpoint>) => {
@@ -483,6 +537,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
     (_currentLayout: Layout, allLayouts: ResponsiveLayouts<string>) => {
       if (!canPersistRef.current) return;
       const typedLayouts = allLayouts as ResponsiveLayouts<ModularBreakpoint>;
+      if (layoutsEqual(layoutsRef.current, typedLayouts)) return;
       layoutsRef.current = typedLayouts;
       setLayouts(typedLayouts);
       setHasCustomLayout(true);
@@ -551,7 +606,9 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
   );
 
   const handleResetLayout = useCallback(() => {
+    layoutsRef.current = baseLayouts;
     setLayouts(baseLayouts);
+    setGridResetKey((k) => k + 1);
     setHasCustomLayout(false);
     setSelectedPresetId(presets?.[0]?.id ?? 'custom');
     try {
@@ -585,7 +642,9 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
       const sys = presets?.find((p) => p.id === presetId);
       if (sys) {
         const nextLayouts = buildDefaultResponsiveLayouts(sys.layout);
+        layoutsRef.current = nextLayouts;
         setLayouts(nextLayouts);
+        setGridResetKey((k) => k + 1);
         setHasCustomLayout(true);
         persistActiveLayout(nextLayouts);
         onPresetApplied?.(sys.id);
@@ -595,7 +654,9 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
       const custom = customPresets.find((p) => p.id === presetId);
       if (custom) {
         const merged = mergeStoredLayouts(custom.layouts, baseLayouts);
+        layoutsRef.current = merged;
         setLayouts(merged);
+        setGridResetKey((k) => k + 1);
         setHasCustomLayout(true);
         persistActiveLayout(merged);
       }
@@ -632,20 +693,20 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
 
   return (
     <div
-      className={`w-full ${isInteracting ? 'modular-grid-interacting' : ''} ${
+      className={`w-full overflow-x-hidden ${isInteracting ? 'modular-grid-interacting' : ''} ${
         locked ? 'modular-grid-locked' : ''
       } ${className}`}
     >
       {hasAnyToolbarControl && (
-        <div className="flex items-center justify-end flex-wrap gap-1.5 mb-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end sm:flex-wrap gap-1.5 mb-2.5">
           {(presets && presets.length > 0) || customPresets.length > 0 ? (
-            <div className="inline-flex items-center gap-1.5 bg-bg2 border border-line rounded-[5px] px-2 py-1 text-[11px] font-mono">
-              <LayoutTemplate size={12} className="text-gold" />
+            <div className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 bg-bg2 border border-line rounded-[5px] px-2.5 sm:px-2 py-1 text-[11px] font-mono">
+              <LayoutTemplate size={12} className="text-gold flex-shrink-0" />
               <select
                 value={selectedPresetId}
                 onChange={(e) => handleSelectPreset(e.target.value)}
                 aria-label="Seleccionar plantilla de grilla"
-                className="bg-transparent text-text focus:outline-none cursor-pointer text-[11px]"
+                className="w-full bg-transparent text-text focus:outline-none cursor-pointer text-[16px] sm:text-[11px]"
               >
                 <option value="custom" className="bg-bg2 text-dim">
                   Diseño actual
@@ -665,25 +726,25 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
           ) : null}
 
           {savingPresetMode ? (
-            <form onSubmit={handleSaveCustomPreset} className="inline-flex items-center gap-1">
+            <form onSubmit={handleSaveCustomPreset} className="col-span-2 inline-flex items-center gap-1.5">
               <input
                 type="text"
                 value={newPresetName}
                 onChange={(e) => setNewPresetName(e.target.value)}
                 placeholder="Nombre plantilla..."
                 autoFocus
-                className="bg-bg2 border border-gold/50 rounded-[5px] px-2 py-1 text-[16px] sm:text-[11px] font-mono text-text w-36 focus:outline-none"
+                className="flex-1 sm:flex-none bg-bg2 border border-gold/50 rounded-[5px] px-2 py-1.5 sm:py-1 text-[16px] sm:text-[11px] font-mono text-text sm:w-36 focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-2 py-1 rounded-[5px] bg-gold text-bg text-[11px] font-mono font-semibold cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-[5px] bg-gold text-bg text-[11px] font-mono font-semibold cursor-pointer"
               >
                 Guardar
               </button>
               <button
                 type="button"
                 onClick={() => setSavingPresetMode(false)}
-                className="px-2 py-1 rounded-[5px] bg-bg2 border border-line text-dim text-[11px] font-mono cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-3 sm:px-2 py-1 rounded-[5px] bg-bg2 border border-line text-dim text-[11px] font-mono cursor-pointer"
               >
                 Cancelar
               </button>
@@ -692,7 +753,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
             <button
               type="button"
               onClick={() => setSavingPresetMode(true)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
               title="Guardar distribución actual como plantilla propia"
             >
               {savedNotice ? <Check size={11} className="text-teal" /> : <Save size={11} />}
@@ -703,7 +764,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
           <button
             type="button"
             onClick={toggleLocked}
-            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] border text-[11px] font-mono transition-colors cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] border text-[11px] font-mono transition-colors cursor-pointer ${
               locked
                 ? 'bg-gold/15 border-gold/40 text-gold'
                 : 'bg-bg2 hover:bg-card border-line text-dim hover:text-text'
@@ -718,7 +779,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
             <button
               type="button"
               onClick={handleResetLayout}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/40 text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
               title="Restaurar plantilla general por defecto"
             >
               <RotateCcw size={11} />
@@ -729,6 +790,7 @@ export const ModularGrid: React.FC<ModularGridProps> = ({
       )}
 
       <ResponsiveGridLayout
+        key={gridResetKey}
         className="layout"
         layouts={layouts}
         breakpoints={MODULAR_BREAKPOINTS}

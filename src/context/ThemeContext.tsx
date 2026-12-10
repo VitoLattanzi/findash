@@ -99,6 +99,14 @@ export const ACCENT_COLORS: Array<{
   { id: 'amber', name: 'Ámbar', hex: '#f59e0b' },
 ];
 
+const LIGHT_ACCENT_HEX: Record<ThemeConfig['accent'], string> = {
+  gold: '#8a5a00',
+  emerald: '#047857',
+  blue: '#1d4ed8',
+  violet: '#6d28d9',
+  amber: '#b45309',
+};
+
 export const DENSITY_OPTIONS: Array<{
   id: ThemeConfig['density'];
   name: string;
@@ -127,6 +135,7 @@ function applyThemeToDocument(cfg: ThemeConfig) {
   const accent = ACCENT_COLORS.find((a) => a.id === cfg.accent) ?? ACCENT_COLORS[0];
 
   const isLight = Boolean(preset.isLight);
+  const accentHex = isLight ? LIGHT_ACCENT_HEX[accent.id] : accent.hex;
   const up =
     cfg.paletteMode === 'accessible'
       ? isLight
@@ -151,7 +160,7 @@ function applyThemeToDocument(cfg: ThemeConfig) {
   root.style.setProperty('--line', preset.vars.line);
   root.style.setProperty('--text', preset.vars.text);
   root.style.setProperty('--dim', preset.vars.dim);
-  root.style.setProperty('--gold', accent.hex);
+  root.style.setProperty('--gold', accentHex);
   root.style.setProperty('--teal', up);
   root.style.setProperty('--red', down);
   root.style.colorScheme = isLight ? 'light' : 'dark';
@@ -218,6 +227,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const preset = THEME_PRESETS.find((p) => p.id === config.theme) ?? THEME_PRESETS[0];
     const accent = ACCENT_COLORS.find((a) => a.id === config.accent) ?? ACCENT_COLORS[0];
     const isLight = Boolean(preset.isLight);
+    const accentHex = isLight ? LIGHT_ACCENT_HEX[accent.id] : accent.hex;
     const up =
       config.paletteMode === 'accessible'
         ? isLight
@@ -238,7 +248,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return {
       config,
       isLight,
-      semanticColors: { up, down, accent: accent.hex },
+      semanticColors: { up, down, accent: accentHex },
       setThemeConfig,
       resetTheme,
     };

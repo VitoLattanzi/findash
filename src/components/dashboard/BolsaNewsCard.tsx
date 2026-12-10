@@ -406,7 +406,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
       </div>
 
       {/* Píldoras de Filtro: Todo | Habló Fed / Líderes | Balances & Lanzamientos | Mercados */}
-      <div className="flex items-center gap-1.5 py-2.5 border-b border-line/60 overflow-x-auto no-scrollbar">
+      <div className="flex items-center flex-wrap gap-1.5 py-2.5 border-b border-line/60">
         {(
           [
             { key: 'todo', label: 'Todo', icon: <Sparkles size={11} /> },

@@ -47,16 +47,16 @@ const FNG_LABEL: Record<string, string> = {
 };
 
 const DASHBOARD_ALL_LAYOUT: ModularLayoutItem[] = [
-  { i: 'pinned-assets', x: 0, y: 0, w: 4, h: 10, minW: 3, minH: 6 },
-  { i: 'heatmap', x: 4, y: 0, w: 4, h: 10, minW: 4, minH: 7 },
-  { i: 'arg-indicators', x: 8, y: 0, w: 4, h: 10, minW: 3, minH: 6 },
-  { i: 'fear-greed', x: 0, y: 10, w: 4, h: 8, minW: 3, minH: 5 },
-  { i: 'news', x: 4, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
-  { i: 'add-catalog', x: 8, y: 10, w: 4, h: 8, minW: 3, minH: 6 },
-  { i: 'portfolio-summary', x: 0, y: 18, w: 4, h: 8, minW: 3, minH: 5 },
-  { i: 'macro-pulse', x: 4, y: 18, w: 4, h: 11, minW: 3, minH: 7 },
-  { i: 'quartr-calendar', x: 8, y: 18, w: 4, h: 11, minW: 4, minH: 7 },
-  { i: 'whale-pulse', x: 0, y: 29, w: 6, h: 11, minW: 4, minH: 7 },
+  { i: 'pinned-assets', x: 0, y: 0, w: 4, h: 11, minW: 3, minH: 6 },
+  { i: 'heatmap', x: 4, y: 0, w: 4, h: 11, minW: 4, minH: 7 },
+  { i: 'arg-indicators', x: 8, y: 0, w: 4, h: 11, minW: 3, minH: 6 },
+  { i: 'fear-greed', x: 0, y: 11, w: 4, h: 8, minW: 3, minH: 5 },
+  { i: 'news', x: 4, y: 11, w: 4, h: 8, minW: 3, minH: 6 },
+  { i: 'add-catalog', x: 8, y: 11, w: 4, h: 8, minW: 3, minH: 6 },
+  { i: 'portfolio-summary', x: 0, y: 19, w: 4, h: 8, minW: 3, minH: 5 },
+  { i: 'macro-pulse', x: 4, y: 19, w: 4, h: 11, minW: 3, minH: 7 },
+  { i: 'quartr-calendar', x: 8, y: 19, w: 4, h: 11, minW: 4, minH: 7 },
+  { i: 'whale-pulse', x: 0, y: 30, w: 6, h: 11, minW: 4, minH: 7 },
 ];
 
 const DEFAULT_ENABLED_WIDGETS = [
@@ -93,6 +93,15 @@ export const DashboardView = ({
     DEFAULT_ENABLED_WIDGETS
   );
   const [widgetsDrawerOpen, setWidgetsDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!widgetsDrawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWidgetsDrawerOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [widgetsDrawerOpen]);
 
   const [view, setView] = useState<'list' | 'card' | 'map'>('list');
   const [timeframe, setTimeframe] = useState<ChangeTimeframe>('24h');
@@ -351,7 +360,7 @@ export const DashboardView = ({
           <button
             type="button"
             onClick={() => setWidgetsDrawerOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-[7px] rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/50 text-[12px] font-mono text-gold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-[7px] rounded-[5px] bg-bg2 hover:bg-card border border-line hover:border-gold/50 text-[12px] font-mono text-gold transition-colors cursor-pointer"
           >
             <Plus size={13} />
             <span>Agregar / Ocultar Widgets</span>
@@ -359,19 +368,19 @@ export const DashboardView = ({
           <div className="flex border border-line rounded-[5px] overflow-hidden">
             <button
               onClick={() => setView('list')}
-              className={`px-[14px] py-[7px] text-[12.5px] ${view === 'list' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+              className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer ${view === 'list' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
             >
               Lista
             </button>
             <button
               onClick={() => setView('card')}
-              className={`px-[14px] py-[7px] text-[12.5px] ${view === 'card' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+              className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer ${view === 'card' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
             >
               Cards
             </button>
             <button
               onClick={() => setView('map')}
-              className={`px-[14px] py-[7px] text-[12.5px] ${view === 'map' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+              className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer ${view === 'map' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
             >
               Mapa
             </button>
@@ -400,7 +409,7 @@ export const DashboardView = ({
                   type="button"
                   onClick={handleExportJson}
                   title="Exportar lista de activos en JSON"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg2 hover:bg-bg border border-line text-[10.5px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded bg-bg2 hover:bg-bg border border-line text-[10.5px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
                 >
                   <Download size={11} />
                   <span>Exportar JSON</span>
@@ -409,7 +418,7 @@ export const DashboardView = ({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   title="Importar lista de activos desde JSON"
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-bg2 hover:bg-bg border border-line text-[10.5px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-1 sm:py-0.5 rounded bg-bg2 hover:bg-bg border border-line text-[10.5px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
                 >
                   <Upload size={11} />
                   <span>Importar</span>
@@ -472,7 +481,7 @@ export const DashboardView = ({
                 {!arIndicators ? (
                   <div className="space-y-2 py-1">
                     {[0, 1, 2, 3, 4].map((i) => (
-                      <div key={i} className="h-5 rounded bg-white/5 animate-pulse" />
+                      <div key={i} className="h-5 rounded bg-line/40 animate-pulse" />
                     ))}
                   </div>
                 ) : (
@@ -550,7 +559,7 @@ export const DashboardView = ({
                   </div>
                 </div>
               ) : (
-                <div className="h-12 rounded bg-white/5 animate-pulse" />
+                <div className="h-12 rounded bg-line/40 animate-pulse" />
               )}
             </div>
           </div>
@@ -568,7 +577,7 @@ export const DashboardView = ({
                 {loadingNews ? (
                   <div className="space-y-2 py-1">
                     {[0, 1, 2, 3].map((i) => (
-                      <div key={i} className="h-10 rounded bg-white/5 animate-pulse" />
+                      <div key={i} className="h-10 rounded bg-line/40 animate-pulse" />
                     ))}
                   </div>
                 ) : headlines.length === 0 ? (
@@ -613,13 +622,13 @@ export const DashboardView = ({
                   className="bg-bg2 border border-line text-text px-2.5 py-1 rounded-[4px] text-[16px] sm:text-[12px] w-[150px]"
                 />
               </div>
-              <div className="mb-3 flex-shrink-0">
+              <div className="mb-3 flex-shrink-0 flex flex-wrap gap-1.5">
                 {CATALOG_GROUPS.map((g) => (
                   <button
                     key={g.key}
                     onClick={() => setGroup(g.key)}
-                    className={`inline-block bg-bg2 border border-line text-[11.5px] p-[3px_8px] rounded-[4px] mr-2 mb-1 ${
-                      group === g.key ? 'text-gold border-gold' : 'text-dim'
+                    className={`inline-flex items-center min-h-[40px] sm:min-h-0 bg-bg2 border border-line text-[11.5px] px-2.5 py-1 sm:p-[3px_8px] rounded-[4px] cursor-pointer ${
+                      group === g.key ? 'text-gold border-gold font-semibold' : 'text-dim'
                     }`}
                   >
                     {g.title}
@@ -634,9 +643,9 @@ export const DashboardView = ({
                       key={item.symbol}
                       onClick={() => (isPinned ? unpin(item.symbol) : pin(item))}
                       title={item.label}
-                      className={`text-[11.5px] px-2 py-1 rounded-[4px] border h-fit ${
+                      className={`inline-flex items-center min-h-[40px] sm:min-h-0 text-[11.5px] px-2.5 sm:px-2 py-1 rounded-[4px] border h-fit cursor-pointer ${
                         isPinned
-                          ? 'border-gold text-gold bg-bg2'
+                          ? 'border-gold text-gold bg-bg2 font-semibold'
                           : 'border-line text-dim bg-bg2 hover:border-dim'
                       }`}
                     >
@@ -693,11 +702,16 @@ export const DashboardView = ({
             className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[85]"
             onClick={() => setWidgetsDrawerOpen(false)}
           />
-          <div className="fixed inset-y-0 right-0 z-[86] w-full max-w-md bg-card border-l border-line shadow-2xl flex flex-col">
-            <div className="p-4 border-b border-line bg-bg2/80 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <LayoutGrid size={16} className="text-gold" />
-                <div>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Catálogo de Widgets"
+            className="fixed inset-y-0 right-0 z-[86] w-full max-w-md bg-card border-l border-line shadow-2xl flex flex-col"
+          >
+            <div className="p-4 border-b border-line bg-bg2/80 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <LayoutGrid size={16} className="text-gold flex-shrink-0" />
+                <div className="min-w-0">
                   <h3 className="text-[15px] font-display font-semibold text-text">
                     Catálogo de Widgets
                   </h3>
@@ -709,9 +723,10 @@ export const DashboardView = ({
               <button
                 type="button"
                 onClick={() => setWidgetsDrawerOpen(false)}
-                className="p-1.5 rounded bg-bg2 border border-line text-dim hover:text-text cursor-pointer"
+                aria-label="Cerrar modal"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded bg-bg2 border border-line text-dim hover:text-text flex items-center justify-center flex-shrink-0 cursor-pointer"
               >
-                <X size={15} />
+                <X size={16} />
               </button>
             </div>
 
@@ -747,18 +762,18 @@ export const DashboardView = ({
               })}
             </div>
 
-            <div className="p-4 border-t border-line bg-bg2/60 flex items-center justify-between">
+            <div className="p-4 border-t border-line bg-bg2/60 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => setEnabledWidgets(DEFAULT_ENABLED_WIDGETS)}
-                className="text-[11.5px] font-mono text-dim hover:text-gold cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-2 py-1 text-[11.5px] font-mono text-dim hover:text-gold cursor-pointer"
               >
                 Restaurar widgets base
               </button>
               <button
                 type="button"
                 onClick={() => setWidgetsDrawerOpen(false)}
-                className="px-4 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] cursor-pointer"
+                className="min-h-[40px] sm:min-h-0 px-4 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] cursor-pointer"
               >
                 Listo
               </button>
