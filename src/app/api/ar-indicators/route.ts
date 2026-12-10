@@ -31,10 +31,23 @@ export interface ArIndicatorsResponse {
   updatedAt: string;
 }
 
+interface DolarApiItem {
+  casa?: string;
+  nombre?: string;
+  compra?: number;
+  venta?: number;
+  fechaActualizacion?: string;
+}
+
+interface ArgentinaDatosItem {
+  valor?: number;
+  fecha?: string;
+}
+
 let cachedPayload: { ts: number; data: ArIndicatorsResponse } | null = null;
 const CACHE_TTL_MS = 300_000; // 300s (5 minutos)
 
-const getJson = async (url: string) => {
+const getJson = async <T>(url: string): Promise<T> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
@@ -43,7 +56,7 @@ const getJson = async (url: string) => {
       signal: controller.signal,
     });
     if (!r.ok) throw new Error(url);
-    return await r.json();
+    return (await r.json()) as T;
   } finally {
     clearTimeout(timer);
   }
@@ -57,16 +70,32 @@ export async function GET() {
   }
 
   const [dolares, riesgo, inflacion] = await Promise.allSettled([
-    getJson('https://dolarapi.com/v1/dolares'),
-    getJson('https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo'),
-    getJson('https://api.argentinadatos.com/v1/finanzas/indices/inflacion'),
+    getJson<DolarApiItem[]>('https://dolarapi.com/v1/dolares'),
+    getJson<ArgentinaDatosItem>('https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo'),
+    getJson<ArgentinaDatosItem[]>('https://api.argentinadatos.com/v1/finanzas/indices/inflacion'),
   ]);
 
-  const dolaresList =
+  const rawDolares: DolarApiItem[] =
     dolares.status === 'fulfilled' && Array.isArray(dolares.value) ? dolares.value : [];
 
+  const dolaresList: ArIndicatorsResponse['dolaresList'] = rawDolares
+    .filter(
+      (d): d is DolarApiItem & { casa: string; nombre: string; compra: number; venta: number } =>
+        typeof d?.casa === 'string' &&
+        typeof d?.nombre === 'string' &&
+        typeof d?.compra === 'number' &&
+        typeof d?.venta === 'number'
+    )
+    .map((d) => ({
+      casa: d.casa,
+      nombre: d.nombre,
+      compra: d.compra,
+      venta: d.venta,
+      fechaActualizacion: d.fechaActualizacion,
+    }));
+
   const findVenta = (casa: string): number | null => {
-    const found = dolaresList.find((d: any) => d?.casa === casa);
+    const found = rawDolares.find((d) => d?.casa === casa);
     return typeof found?.venta === 'number' && found.venta > 0 ? found.venta : null;
   };
 

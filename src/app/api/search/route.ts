@@ -12,6 +12,28 @@ export interface SearchResultItem {
   change?: number | null;
 }
 
+interface YahooSearchQuote {
+  symbol?: string;
+  isYahooFinance?: boolean;
+  quoteType?: string;
+  shortname?: string;
+  longname?: string;
+  name?: string;
+  exchange?: string;
+  exchDisp?: string;
+}
+
+interface YahooSearchResponse {
+  quotes?: YahooSearchQuote[];
+}
+
+interface YahooQuickQuote {
+  symbol?: string;
+  regularMarketPrice?: number;
+  regularMarketChangePercent?: number;
+  shortName?: string;
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const q = searchParams.get('q')?.trim();
@@ -21,19 +43,17 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const raw: any = await yahooFinance.search(q, {
+    const raw = (await yahooFinance.search(q, {
       newsCount: 0,
       quotesCount: 12,
-    });
+    })) as unknown as YahooSearchResponse;
 
-    const quotes: any[] = Array.isArray(raw?.quotes) ? raw.quotes : [];
+    const quotes: YahooSearchQuote[] = Array.isArray(raw?.quotes) ? raw.quotes : [];
 
     // Filtramos y normalizamos los resultados
     const validQuotes = quotes.filter(
-      (item) =>
-        item &&
-        item.symbol &&
-        (item.isYahooFinance !== false || item.quoteType)
+      (item): item is YahooSearchQuote & { symbol: string } =>
+        Boolean(item?.symbol) && (item.isYahooFinance !== false || Boolean(item.quoteType))
     );
 
     // Mapeamos los resultados
@@ -60,9 +80,11 @@ export async function GET(request: NextRequest) {
     const topSymbols = results.slice(0, 8).map((r) => r.symbol);
     if (topSymbols.length > 0) {
       try {
-        const quoteBatch: any = await yahooFinance.quote(topSymbols);
+        const quoteBatch = (await yahooFinance.quote(topSymbols)) as unknown as
+          | YahooQuickQuote
+          | YahooQuickQuote[];
         const quotesArr = Array.isArray(quoteBatch) ? quoteBatch : [quoteBatch];
-        const quoteMap = new Map<string, any>();
+        const quoteMap = new Map<string, YahooQuickQuote>();
         for (const qItem of quotesArr) {
           if (qItem?.symbol) quoteMap.set(qItem.symbol, qItem);
         }
@@ -90,9 +112,9 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
       },
     });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'Error en búsqueda' },
+      { error: 'Error en búsqueda' },
       { status: 500 }
     );
   }
