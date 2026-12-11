@@ -297,14 +297,14 @@ export const PriceChart = ({
         </div>
       )}
       {!compact && (
-        <div className="flex items-center justify-between text-[10px] text-dim mt-1 px-0.5">
+        <div className="flex items-center justify-between gap-2 text-[10px] text-dim mt-1 px-0.5">
           <span>Arrastrá sobre el gráfico para ampliar · doble click para resetear</span>
           {symbol && (
             <a
               href={getTradingViewUrl(symbol, type)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-dim/80 hover:text-gold transition-colors inline-flex items-center gap-1 font-mono hover:underline"
+              className="min-h-[40px] sm:min-h-0 px-1.5 sm:px-0 inline-flex items-center gap-1 text-dim/80 hover:text-gold transition-colors font-mono hover:underline flex-shrink-0"
               title={`Abrir ${symbol} en TradingView`}
             >
               <span>TradingView ↗</span>

@@ -130,7 +130,7 @@ export const HeatmapsView: React.FC = () => {
         change: q?.change ?? null,
         marketCap: cap,
         bars: q?.bars ?? [],
-        weight: sizeMode === 'equal' ? 1 : cap,
+        weight: sizeMode === 'equal' ? 1 : Math.pow(Math.max(cap, 1e8), 0.65),
       };
     });
   }, [activeMarket.items, quotesMap, sizeMode]);
@@ -235,7 +235,7 @@ export const HeatmapsView: React.FC = () => {
                   key={m.key}
                   type="button"
                   onClick={() => setMarketKey(m.key)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-[5px] border text-[12px] font-mono transition-colors cursor-pointer ${
+                  className={`w-full min-h-[40px] sm:min-h-0 text-left px-2.5 py-1.5 rounded-[5px] border text-[12px] font-mono transition-colors cursor-pointer ${
                     marketKey === m.key
                       ? 'bg-gold text-bg border-gold font-semibold'
                       : 'bg-bg2 border-line text-dim hover:text-text'
@@ -256,7 +256,7 @@ export const HeatmapsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('map')}
-                className={`py-1.5 px-2 rounded-[5px] border inline-flex items-center justify-center gap-1 cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 py-1.5 px-2 rounded-[5px] border inline-flex items-center justify-center gap-1 cursor-pointer ${
                   viewMode === 'map'
                     ? 'bg-gold/15 border-gold text-gold font-semibold'
                     : 'bg-bg2 border-line text-dim hover:text-text'
@@ -268,7 +268,7 @@ export const HeatmapsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewMode('matrix')}
-                className={`py-1.5 px-2 rounded-[5px] border inline-flex items-center justify-center gap-1 cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 py-1.5 px-2 rounded-[5px] border inline-flex items-center justify-center gap-1 cursor-pointer ${
                   viewMode === 'matrix'
                     ? 'bg-gold/15 border-gold text-gold font-semibold'
                     : 'bg-bg2 border-line text-dim hover:text-text'
@@ -289,7 +289,7 @@ export const HeatmapsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSizeMode('marketCap')}
-                className={`py-1.5 px-2 rounded-[5px] border cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 py-1.5 px-2 rounded-[5px] border cursor-pointer ${
                   sizeMode === 'marketCap'
                     ? 'bg-gold/15 border-gold text-gold font-semibold'
                     : 'bg-bg2 border-line text-dim hover:text-text'
@@ -300,7 +300,7 @@ export const HeatmapsView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSizeMode('equal')}
-                className={`py-1.5 px-2 rounded-[5px] border cursor-pointer ${
+                className={`min-h-[40px] sm:min-h-0 py-1.5 px-2 rounded-[5px] border cursor-pointer ${
                   sizeMode === 'equal'
                     ? 'bg-gold/15 border-gold text-gold font-semibold'
                     : 'bg-bg2 border-line text-dim hover:text-text'
@@ -322,7 +322,7 @@ export const HeatmapsView: React.FC = () => {
                   key={tf.key}
                   type="button"
                   onClick={() => setTimeframe(tf.key)}
-                  className={`py-1.5 rounded-[5px] border cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 py-1.5 rounded-[5px] border cursor-pointer ${
                     timeframe === tf.key
                       ? 'bg-gold text-bg border-gold font-semibold'
                       : 'bg-bg2 border-line text-dim hover:text-text'
@@ -351,6 +351,7 @@ export const HeatmapsView: React.FC = () => {
                 return (
                   <div
                     key={secNode.data.name}
+                    title={secNode.data.name}
                     style={{
                       left: secNode.x0,
                       top: secNode.y0,
@@ -359,9 +360,11 @@ export const HeatmapsView: React.FC = () => {
                     }}
                     className="absolute border border-line/70 rounded-[4px] bg-bg2/40 pointer-events-none"
                   >
-                    <div className="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-dim truncate">
-                      {secNode.data.name}
-                    </div>
+                    {w >= 38 && (
+                      <div className="px-1.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-dim truncate">
+                        {secNode.data.name}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -380,15 +383,16 @@ export const HeatmapsView: React.FC = () => {
                   semanticColors.down,
                   isLight
                 );
-                const showTicker = w >= 40 && h >= 24;
-                const showChange = w >= 54 && h >= 42;
-                const showPrice = w >= 92 && h >= 66;
+                const showTicker = w >= 28 && h >= 18;
+                const showChange = w >= 42 && h >= 32;
+                const showPrice = w >= 86 && h >= 62;
                 const tickerClean = item.symbol.replace('-USD', '').replace('=F', '');
 
                 return (
                   <button
                     key={`${item.sector}-${item.symbol}`}
                     type="button"
+                    title={`${item.name} (${tickerClean}) · ${fmtPct(item.change)}`}
                     onClick={() => openItemDetail(item)}
                     onMouseMove={(e) => {
                       const rect = containerRef.current?.getBoundingClientRect();
@@ -408,19 +412,27 @@ export const HeatmapsView: React.FC = () => {
                       color: style.textColor,
                       borderColor: style.borderColor,
                     }}
-                    className="absolute border rounded-[3px] flex flex-col items-center justify-center p-1 transition-opacity hover:opacity-90 hover:ring-1 hover:ring-white/60 cursor-pointer overflow-hidden"
+                    className="absolute border rounded-[3px] flex flex-col items-center justify-center p-0.5 sm:p-1 transition-opacity hover:opacity-90 hover:ring-1 hover:ring-white/60 cursor-pointer overflow-hidden"
                   >
                     {showTicker && (
                       <span
                         className={`font-mono font-bold leading-tight truncate max-w-full ${
-                          w >= 110 && h >= 80 ? 'text-[14px]' : 'text-[11px]'
+                          w >= 110 && h >= 80
+                            ? 'text-[14px]'
+                            : w >= 52 && h >= 34
+                              ? 'text-[11px]'
+                              : 'text-[9px]'
                         }`}
                       >
                         {tickerClean}
                       </span>
                     )}
                     {showChange && (
-                      <span className="font-mono text-[10.5px] opacity-95 leading-tight tabular-nums">
+                      <span
+                        className={`font-mono opacity-95 leading-tight tabular-nums ${
+                          w >= 58 ? 'text-[10.5px]' : 'text-[9px]'
+                        }`}
+                      >
                         {fmtPct(item.change)}
                       </span>
                     )}

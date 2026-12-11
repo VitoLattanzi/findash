@@ -21,7 +21,7 @@ const ChartCell = ({ symbol, type }: { symbol: string; type: AssetType }) => {
             href={getTradingViewUrl(symbol, type)}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[10px] text-dim hover:text-gold inline-flex items-center gap-0.5"
+            className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 text-[10px] text-dim hover:text-gold inline-flex items-center justify-center gap-0.5"
             title={`Abrir ${symbol} en TradingView`}
           >
             <span>TV</span>
@@ -30,14 +30,16 @@ const ChartCell = ({ symbol, type }: { symbol: string; type: AssetType }) => {
         </div>
         <div className="flex border border-line rounded-[4px] overflow-hidden">
           <button
+            type="button"
             onClick={() => setChartType('area')}
-            className={`px-2 py-0.5 text-[10.5px] ${chartType === 'area' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+            className={`min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-0.5 text-[10.5px] cursor-pointer ${chartType === 'area' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
           >
             Área
           </button>
           <button
+            type="button"
             onClick={() => setChartType('velas')}
-            className={`px-2 py-0.5 text-[10.5px] ${chartType === 'velas' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+            className={`min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-0.5 text-[10.5px] cursor-pointer ${chartType === 'velas' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
           >
             Velas
           </button>
@@ -74,14 +76,16 @@ export const MultiChartView = () => {
         <h2 className="text-[22px]">Multigráficos</h2>
         <div className="flex border border-line rounded-[5px] overflow-hidden">
           <button
+            type="button"
             onClick={() => setMode('g2')}
-            className={`px-[14px] py-[7px] text-[12.5px] ${mode === 'g2' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+            className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer ${mode === 'g2' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
           >
             2 gráficos
           </button>
           <button
+            type="button"
             onClick={() => setMode('g4')}
-            className={`px-[14px] py-[7px] text-[12.5px] ${mode === 'g4' ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+            className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer ${mode === 'g4' ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim'}`}
           >
             4 gráficos
           </button>
@@ -92,8 +96,9 @@ export const MultiChartView = () => {
           <div key={i}>
             <select
               value={slot.symbol}
+              aria-label={`Seleccionar activo del gráfico ${i + 1}`}
               onChange={(e) => updateSlot(i, e.target.value)}
-              className="w-full bg-bg2 border border-line text-text p-[6px_8px] rounded-[4px] mb-2 text-[12.5px]"
+              className="w-full min-h-[40px] sm:min-h-0 bg-bg2 border border-line text-text p-[6px_8px] rounded-[4px] mb-2 text-[16px] sm:text-[12.5px]"
             >
               {OPTIONS.map((o) => (
                 <option key={`${o.group}-${o.symbol}`} value={o.symbol}>

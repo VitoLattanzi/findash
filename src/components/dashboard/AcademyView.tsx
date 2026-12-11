@@ -76,7 +76,7 @@ export const AcademyView = () => {
   const categories = ['Todas', 'Básicos', 'Métricas & Balances', 'Mercado Argentino', 'Test de Perfil'];
 
   return (
-    <main className="flex-1 p-3.5 sm:p-5 md:p-6 overflow-y-auto max-w-7xl mx-auto space-y-6">
+    <section className="flex-1 p-3.5 sm:p-5 md:p-6 max-w-7xl mx-auto space-y-6">
       {/* CABECERA PRINCIPAL */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div>
@@ -97,27 +97,31 @@ export const AcademyView = () => {
         {/* Buscador de conceptos y botón de novedades */}
         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap w-full sm:w-auto">
           <button
+            type="button"
             onClick={() => setShowUpdatesModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-card hover:bg-bg2 border border-line hover:border-gold/50 text-[12px] font-medium text-dim hover:text-text transition-colors shadow-sm whitespace-nowrap"
+            className="flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-card hover:bg-bg2 border border-line hover:border-gold/50 text-[12px] font-medium text-dim hover:text-text transition-colors shadow-sm whitespace-nowrap cursor-pointer"
             title="Ver últimas novedades y notas de versión de FinDash"
           >
             <Sparkles size={13} className="text-gold" />
-            <span>Novedades v1.6</span>
+            <span>Novedades v1.9.1</span>
           </button>
 
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative w-full sm:w-64">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar concepto (ej: CEDEAR, PER)..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-card border border-line text-[13px] text-text placeholder-dim/60 focus:outline-none focus:border-gold transition-colors"
+              aria-label="Buscar concepto educativo"
+              placeholder="Buscar concepto..."
+              className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-9 py-1.5 rounded-lg bg-card border border-line text-[16px] sm:text-[13px] text-text placeholder-dim/60 focus:outline-none focus:border-gold transition-colors"
             />
             {searchQuery && (
               <button
+                type="button"
+                aria-label="Limpiar búsqueda"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-text text-[11px]"
+                className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-dim hover:text-text text-[14px] sm:text-[11px] cursor-pointer"
               >
                 ×
               </button>
@@ -127,14 +131,15 @@ export const AcademyView = () => {
       </div>
 
       {/* FILTROS POR CATEGORÍA */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
         {categories.map((cat) => {
           const isActive = activeCategory === cat;
           return (
             <button
+              type="button"
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-all whitespace-nowrap border ${
+              className={`min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-all whitespace-nowrap border cursor-pointer ${
                 isActive
                   ? 'bg-gold text-bg border-gold font-semibold shadow-sm'
                   : 'bg-card text-dim hover:text-text border-line hover:border-line/80'
@@ -166,8 +171,9 @@ export const AcademyView = () => {
 
             {testCompleted && (
               <button
+                type="button"
                 onClick={resetTest}
-                className="inline-flex items-center gap-1 text-[11.5px] text-dim hover:text-gold px-2.5 py-1 rounded-md bg-bg border border-line transition-colors"
+                className="inline-flex items-center gap-1 min-h-[40px] sm:min-h-0 text-[11.5px] text-dim hover:text-gold px-2.5 py-1 rounded-md bg-bg border border-line transition-colors cursor-pointer"
               >
                 <RotateCcw size={12} />
                 <span>Reiniciar</span>
@@ -383,7 +389,7 @@ export const AcademyView = () => {
       )}
 
       {/* AVISO LEGAL Y DESLINDE DE RESPONSABILIDAD */}
-      <footer className="p-4 sm:p-5 rounded-2xl bg-bg2/80 border border-line text-[12px] text-dim space-y-2 mt-6">
+      <aside aria-label="Aviso legal" className="p-4 sm:p-5 rounded-2xl bg-bg2/80 border border-line text-[12px] text-dim space-y-2 mt-6">
         <div className="flex items-center gap-2 text-text font-semibold text-[13px]">
           <AlertTriangle size={15} className="text-gold flex-shrink-0" />
           <span>Aviso Legal, Reserva de Derechos y Exactitud de la Información</span>
@@ -404,15 +410,15 @@ export const AcademyView = () => {
           base a estos datos.
         </p>
         <div className="pt-2 border-t border-line/40 flex items-center justify-between text-[11px] font-mono text-dim/70 flex-wrap gap-2">
-          <span>© {new Date().getFullYear()} FinDash — Todos los derechos reservados.</span>
+          <span>© 2026 FinDash — Todos los derechos reservados.</span>
           <span>El rendimiento pasado no garantiza resultados futuros.</span>
         </div>
-      </footer>
+      </aside>
 
       <UpdatesModal
         isOpen={showUpdatesModal}
         onClose={() => setShowUpdatesModal(false)}
       />
-    </main>
+    </section>
   );
 };

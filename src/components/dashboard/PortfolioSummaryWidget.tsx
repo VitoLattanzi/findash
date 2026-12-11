@@ -13,9 +13,19 @@ import {
   PortfolioStoreState,
   computePortfolioSummary,
   loadPortfolioState,
-  readLocalPortfolio,
   resolveQuoteTickerForHolding,
 } from '@/lib/portfolio';
+
+const INITIAL_PORTFOLIO_STATE: PortfolioStoreState = {
+  portfolio: {
+    id: 'local-default',
+    name: 'Mi Cartera Principal',
+    base_currency: 'USD',
+    is_default: true,
+  },
+  holdings: [],
+  transactions: [],
+};
 
 interface PortfolioSummaryWidgetProps {
   onOpenPortfolio?: () => void;
@@ -26,7 +36,7 @@ export const PortfolioSummaryWidget: React.FC<PortfolioSummaryWidgetProps> = ({
 }) => {
   const { user, profile } = useAuth();
   const { maskMoney } = usePersonalization();
-  const [store, setStore] = useState<PortfolioStoreState>(() => readLocalPortfolio());
+  const [store, setStore] = useState<PortfolioStoreState>(INITIAL_PORTFOLIO_STATE);
   const [mepRate, setMepRate] = useState<number | null>(null);
   const [cclRate, setCclRate] = useState<number | null>(null);
 
