@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AssetList } from '@/components/dashboard/AssetList';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { PortfolioSummaryWidget } from '@/components/dashboard/PortfolioSummaryWidget';
@@ -110,6 +110,8 @@ export const DashboardView = ({
   const [arIndicators, setArIndicators] = useState<ArIndicatorsResponse | null>(null);
   const [headlines, setHeadlines] = useState<Headline[]>([]);
   const [loadingNews, setLoadingNews] = useState(true);
+  const [newsError, setNewsError] = useState(false);
+  const newsAbortRef = useRef<AbortController | null>(null);
   const [fng, setFng] = useState<Fng | null>(null);
   const [search, setSearch] = useState('');
   const [group, setGroup] = useState<string>('crypto');
@@ -193,24 +195,41 @@ export const DashboardView = ({
     };
   }, []);
 
+  const loadHeadlines = useCallback(async () => {
+    newsAbortRef.current?.abort();
+    const controller = new AbortController();
+    newsAbortRef.current = controller;
+
+    setLoadingNews(true);
+    setNewsError(false);
+    try {
+      const res = await fetch('/api/news?category=todas', { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+      if (Array.isArray(data)) {
+        setHeadlines(data.slice(0, 4));
+      } else {
+        setNewsError(true);
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (!controller.signal.aborted) setNewsError(true);
+    } finally {
+      if (!controller.signal.aborted) setLoadingNews(false);
+    }
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-
-    fetch('/api/news?category=todas')
-      .then((res) => res.json())
-      .then((data) => {
-        if (cancelled) return;
-        if (Array.isArray(data)) setHeadlines(data.slice(0, 4));
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoadingNews(false);
-      });
-
+    queueMicrotask(() => {
+      if (!cancelled) void loadHeadlines();
+    });
     return () => {
       cancelled = true;
+      newsAbortRef.current?.abort();
     };
-  }, []);
+  }, [loadHeadlines]);
 
   // Jamás inicializamos price: 0 ni change: 0; usamos null mientras cargan
   const assets: Asset[] = useMemo(() => {
@@ -580,8 +599,28 @@ export const DashboardView = ({
                       <div key={i} className="h-10 rounded bg-line/40 animate-pulse" />
                     ))}
                   </div>
+                ) : newsError && headlines.length === 0 ? (
+                  <div className="py-4 text-center space-y-2">
+                    <div className="text-red text-[12px]">No se pudieron cargar los titulares.</div>
+                    <button
+                      type="button"
+                      onClick={() => void loadHeadlines()}
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1 rounded bg-bg2 hover:bg-line border border-line text-[11.5px] font-mono text-gold cursor-pointer"
+                    >
+                      Reintentar
+                    </button>
+                  </div>
                 ) : headlines.length === 0 ? (
-                  <div className="text-dim text-[12px]">Sin titulares disponibles.</div>
+                  <div className="py-4 text-center space-y-2">
+                    <div className="text-dim text-[12px]">Sin titulares disponibles.</div>
+                    <button
+                      type="button"
+                      onClick={() => void loadHeadlines()}
+                      className="min-h-[40px] sm:min-h-0 px-3 py-1 rounded bg-bg2 hover:bg-line border border-line text-[11.5px] font-mono text-gold cursor-pointer"
+                    >
+                      Reintentar
+                    </button>
+                  </div>
                 ) : (
                   headlines.map((h, i) => (
                     <a

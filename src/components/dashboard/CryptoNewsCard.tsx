@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Newspaper, RefreshCw, ExternalLink, Clock, Sparkles } from 'lucide-react';
 import { SentimentChip } from '@/components/common/SentimentChip';
 
@@ -16,29 +16,44 @@ export const CryptoNewsCard = () => {
   const [news, setNews] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
   const [filterSource, setFilterSource] = useState<'todas' | 'binance' | 'medios'>('todas');
   const [nowMs, setNowMs] = useState<number | null>(null);
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const fetchNews = async () => {
+  const fetchNews = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
       setRefreshing(true);
-      const res = await fetch('/api/news?category=cripto');
+      setError(null);
+      const res = await fetch('/api/news?category=cripto', { signal: controller.signal });
       if (!res.ok) throw new Error('Error al cargar noticias');
       const data = await res.json();
+      if (controller.signal.aborted) return;
+
       if (Array.isArray(data)) {
         setNews(data);
-        const ts = Date.now();
-        setNowMs(ts);
+        const headerTs = Date.parse(res.headers.get('X-News-Updated-At') ?? '');
+        const ts = Number.isFinite(headerTs) ? headerTs : Date.now();
         setLastFetchedAt(ts);
+        setNowMs(Date.now());
       }
-    } catch {
-      // Fallback
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (!controller.signal.aborted) {
+        setError('No se pudieron cargar las noticias cripto.');
+      }
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+        setRefreshing(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,9 +67,10 @@ export const CryptoNewsCard = () => {
     const timer = setInterval(() => setNowMs(Date.now()), 60_000);
     return () => {
       cancelled = true;
+      abortRef.current?.abort();
       clearInterval(timer);
     };
-  }, []);
+  }, [fetchNews]);
 
   const updatedMins =
     nowMs != null && lastFetchedAt != null ? Math.max(0, Math.floor((nowMs - lastFetchedAt) / 60_000)) : 0;
@@ -120,7 +136,7 @@ export const CryptoNewsCard = () => {
 
         <button
           type="button"
-          onClick={fetchNews}
+          onClick={() => void fetchNews()}
           disabled={refreshing}
           aria-label="Actualizar noticias cripto"
           className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors disabled:opacity-50 cursor-pointer"
@@ -175,9 +191,29 @@ export const CryptoNewsCard = () => {
             <div className="w-6 h-6 border-2 border-teal border-t-transparent rounded-full animate-spin mx-auto" />
             <p className="text-[12.5px]">Sincronizando portal de Binance y feeds en tiempo real...</p>
           </div>
+        ) : error && filteredNews.length === 0 ? (
+          <div className="py-10 text-center space-y-2.5">
+            <p className="text-red text-[12.5px]">{error}</p>
+            <button
+              type="button"
+              onClick={() => void fetchNews()}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
         ) : filteredNews.length === 0 ? (
-          <div className="py-12 text-center text-dim text-[12.5px]">
-            No hay noticias disponibles para el filtro seleccionado.
+          <div className="py-10 text-center space-y-2.5">
+            <p className="text-dim text-[12.5px]">
+              No hay noticias disponibles para el filtro seleccionado.
+            </p>
+            <button
+              type="button"
+              onClick={() => void fetchNews()}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
           </div>
         ) : (
           filteredNews.slice(0, 10).map((item, idx) => {
@@ -216,7 +252,7 @@ export const CryptoNewsCard = () => {
                 </a>
 
                 <div className="flex items-center justify-between text-[11px] mt-0.5">
-                  <SentimentChip title={item.title} />
+                  <SentimentChip sentiment={item.sentiment} title={item.title} />
 
                   <a
                     href={item.link}

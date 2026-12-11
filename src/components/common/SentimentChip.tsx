@@ -13,7 +13,7 @@ interface SentimentChipProps {
 }
 
 export const SentimentChip = ({ sentiment, title }: SentimentChipProps) => {
-  const resolved = title ? classifyFinancialSentiment(title) : sentiment;
+  const resolved = sentiment ?? (title ? classifyFinancialSentiment(title) : 'neutral');
 
   if (resolved !== 'positivo' && resolved !== 'negativo') {
     return null;

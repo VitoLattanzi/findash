@@ -133,6 +133,8 @@ export const CountryView = () => {
   const [fx, setFx] = useState<FxRates | null>(null);
   const [news, setNews] = useState<Record<string, CountryNews>>({});
   const [newsLoading, setNewsLoading] = useState(true);
+  const [newsError, setNewsError] = useState(false);
+  const [newsReloadNonce, setNewsReloadNonce] = useState(0);
   const [riskAr, setRiskAr] = useState<number | null>(null);
   const [view, setView] = useState<'list' | 'card' | 'map'>('card');
   const [timeframe, setTimeframe] = useState<ChangeTimeframe>('24h');
@@ -218,18 +220,28 @@ export const CountryView = () => {
     }
 
     queueMicrotask(() => {
-      if (!cancelled) setNewsLoading(true);
+      if (!cancelled) {
+        setNewsLoading(true);
+        setNewsError(false);
+      }
     });
 
     fetch(`/api/country-news?countries=${encodeURIComponent(namesKey)}`, {
       signal: controller.signal,
     })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((data) => {
         if (cancelled || !data || typeof data !== 'object') return;
         setNews((prev) => ({ ...prev, ...data }));
+        setNewsError(false);
       })
-      .catch(() => {})
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (!cancelled) setNewsError(true);
+      })
       .finally(() => {
         if (!cancelled) setNewsLoading(false);
       });
@@ -238,7 +250,7 @@ export const CountryView = () => {
       cancelled = true;
       controller.abort();
     };
-  }, [namesKey]);
+  }, [namesKey, newsReloadNonce]);
 
   const addCountry = () => {
     const value = input.trim();
@@ -607,18 +619,22 @@ export const CountryView = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 border-t border-line pt-3 flex-1">
-                  <CountryNewsCard 
-                    title="Buenas" 
-                    items={pos} 
-                    color="teal" 
+                  <CountryNewsCard
+                    title="Buenas"
+                    items={pos}
+                    color="teal"
                     isLoading={newsLoading && !items}
+                    error={newsError && !items}
+                    onRetry={() => setNewsReloadNonce((n) => n + 1)}
                   />
                   <div className="sm:border-l sm:border-line sm:pl-2">
-                    <CountryNewsCard 
-                      title="Malas" 
-                      items={neg} 
-                      color="red" 
+                    <CountryNewsCard
+                      title="Malas"
+                      items={neg}
+                      color="red"
                       isLoading={newsLoading && !items}
+                      error={newsError && !items}
+                      onRetry={() => setNewsReloadNonce((n) => n + 1)}
                     />
                   </div>
                 </div>
