@@ -6,6 +6,21 @@ interface FxResponse {
   updatedAt: string | null;
 }
 
+interface ErApiResponse {
+  result?: string;
+  rates?: Record<string, number>;
+  time_last_update_utc?: string;
+}
+
+interface FrankfurterResponse {
+  rates?: Record<string, number>;
+}
+
+interface DolarApiBlueResponse {
+  venta?: number;
+  compra?: number;
+}
+
 const CURRENCIES = ['ARS', 'BRL', 'EUR', 'GBP', 'JPY', 'CNY', 'MXN', 'INR'] as const;
 
 async function fromErApi(): Promise<{ rates: Record<string, number>; updatedAt: string | null } | null> {
@@ -15,7 +30,7 @@ async function fromErApi(): Promise<{ rates: Record<string, number>; updatedAt: 
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json = (await res.json()) as ErApiResponse;
     if (json?.result !== 'success' || !json?.rates) return null;
     return { rates: json.rates, updatedAt: json.time_last_update_utc ?? null };
   } catch {
@@ -30,7 +45,7 @@ async function fromFrankfurter(): Promise<Record<string, number> | null> {
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json = (await res.json()) as FrankfurterResponse;
     return json?.rates ?? null;
   } catch {
     return null;
@@ -44,7 +59,7 @@ async function fromDolarApi(): Promise<number | null> {
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) return null;
-    const json: any = await res.json();
+    const json = (await res.json()) as DolarApiBlueResponse;
     const value = json?.venta ?? json?.compra;
     return typeof value === 'number' ? value : null;
   } catch {

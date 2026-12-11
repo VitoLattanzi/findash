@@ -19,7 +19,20 @@ interface SeriesState {
   error: string | null;
 }
 
+interface HistoryApiResponse {
+  candles?: CandlePoint[];
+  points?: SeriesPoint[];
+}
+
+interface ResolvedSeries {
+  key: string;
+  points: SeriesPoint[];
+  candles: CandlePoint[];
+  error: string | null;
+}
+
 const EMPTY: SeriesState = { points: [], candles: [], loading: false, error: null };
+const INITIAL_RESOLVED: ResolvedSeries = { key: '', points: [], candles: [], error: null };
 
 function resolveType(symbol: string, type?: AssetType): AssetType {
   if (type) return type;
@@ -32,17 +45,13 @@ export function useSeriesData(
   interval: Interval = '1d',
   hours = 24
 ): SeriesState {
-  const [state, setState] = useState<SeriesState>(EMPTY);
+  const requestKey = symbol ? `${symbol}|${type ?? ''}|${interval}|${hours}` : '';
+  const [resolved, setResolved] = useState<ResolvedSeries>(INITIAL_RESOLVED);
 
   useEffect(() => {
-    if (!symbol) {
-      setState(EMPTY);
-      return;
-    }
+    if (!symbol || !requestKey) return;
 
-    let cancelled = false;
-    setState({ ...EMPTY, loading: true });
-
+    const controller = new AbortController();
     const resolvedType = resolveType(symbol, type);
     const upper = symbol.toUpperCase();
     const pair = resolvedType === 'crypto' && !upper.endsWith('USDT') ? `${upper}USDT` : upper;
@@ -51,29 +60,45 @@ export function useSeriesData(
         ? `interval=5m&hours=${hours}`
         : `interval=1d&years=10`;
 
-    fetch(`/api/history?symbol=${encodeURIComponent(pair)}&type=${resolvedType}&${query}`)
-      .then((res) => res.json())
+    fetch(`/api/history?symbol=${encodeURIComponent(pair)}&type=${resolvedType}&${query}`, {
+      signal: controller.signal,
+    })
+      .then((res) => res.json() as Promise<HistoryApiResponse>)
       .then((json) => {
-        if (cancelled) return;
+        if (controller.signal.aborted) return;
         const candles: CandlePoint[] = Array.isArray(json?.candles) ? json.candles : [];
         const points: SeriesPoint[] = Array.isArray(json?.points) ? json.points : [];
-        setState({
+        setResolved({
+          key: requestKey,
           candles,
           points,
-          loading: false,
           error: candles.length === 0 ? 'Sin datos para este activo.' : null,
         });
       })
       .catch(() => {
-        if (!cancelled) {
-          setState({ points: [], candles: [], loading: false, error: 'No se pudo cargar el historial.' });
+        if (!controller.signal.aborted) {
+          setResolved({
+            key: requestKey,
+            points: [],
+            candles: [],
+            error: 'No se pudo cargar el historial.',
+          });
         }
       });
 
     return () => {
-      cancelled = true;
+      controller.abort();
     };
-  }, [symbol, type, interval, hours]);
+  }, [symbol, type, interval, hours, requestKey]);
 
-  return state;
+  if (!requestKey) return EMPTY;
+  if (resolved.key !== requestKey) {
+    return { points: [], candles: [], loading: true, error: null };
+  }
+  return {
+    points: resolved.points,
+    candles: resolved.candles,
+    loading: false,
+    error: resolved.error,
+  };
 }

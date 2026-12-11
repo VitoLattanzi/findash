@@ -30,11 +30,11 @@ import { ChangeTimeframe, getTimeframeOption } from '@/lib/timeframe';
 import { Asset } from '@/types';
 
 const CRYPTO_DEFAULT_LAYOUT: ModularLayoutItem[] = [
-  { i: 'crypto-heatmap', x: 0, y: 0, w: 6, h: 14, minW: 4, minH: 9 },
-  { i: 'crypto-altcoins', x: 6, y: 0, w: 6, h: 7, minW: 4, minH: 5 },
-  { i: 'crypto-memecoins', x: 6, y: 7, w: 6, h: 7, minW: 4, minH: 5 },
-  { i: 'crypto-news', x: 0, y: 14, w: 6, h: 11, minW: 4, minH: 7 },
-  { i: 'crypto-whales', x: 6, y: 14, w: 6, h: 11, minW: 4, minH: 7 },
+  { i: 'crypto-heatmap', x: 0, y: 0, w: 6, h: 16, minW: 4, minH: 9 },
+  { i: 'crypto-altcoins', x: 6, y: 0, w: 6, h: 8, minW: 4, minH: 6 },
+  { i: 'crypto-memecoins', x: 6, y: 8, w: 6, h: 8, minW: 4, minH: 6 },
+  { i: 'crypto-news', x: 0, y: 16, w: 6, h: 14, minW: 4, minH: 8 },
+  { i: 'crypto-whales', x: 6, y: 16, w: 6, h: 14, minW: 4, minH: 8 },
 ];
 
 const STORAGE_ALT_KEY = 'findash_crypto_custom_altcoins_v2';
@@ -66,6 +66,15 @@ export const CryptoView = () => {
   const [customTickerInput, setCustomTickerInput] = useState('');
 
   const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
+
+  useEffect(() => {
+    if (!showAddModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAddModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddModal]);
 
   useEffect(() => {
     let cancelled = false;
@@ -286,10 +295,10 @@ export const CryptoView = () => {
     return (
       <div className="bg-card border border-line rounded-[6px] p-3.5 w-full h-full flex flex-col shadow-sm">
         {/* Cabecera del Panel */}
-        <div className="draggable-handle flex items-center justify-between pb-2.5 mb-1 border-b border-line flex-shrink-0">
-          <div className="flex items-center gap-2">
+        <div className="draggable-handle flex items-center justify-between pb-2.5 mb-1 border-b border-line gap-2 flex-wrap flex-shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
             <div
-              className={`w-6 h-6 rounded-md flex items-center justify-center ${
+              className={`w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 ${
                 category === 'altcoin'
                   ? 'bg-gold/15 text-gold border border-gold/30'
                   : 'bg-teal/15 text-teal border border-teal/30'
@@ -297,20 +306,21 @@ export const CryptoView = () => {
             >
               {icon}
             </div>
-            <h3 className="text-[13.5px] font-semibold text-text flex items-center gap-2">
+            <h3 className="text-[13.5px] font-semibold text-text flex items-center gap-2 flex-wrap">
               <span>{title}</span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim whitespace-nowrap shrink-0 tabular-nums">
                 {rows.length} {badgeText}
               </span>
             </h3>
           </div>
 
           <button
+            type="button"
             onClick={() => {
               setAddCategory(category);
               setShowAddModal(true);
             }}
-            className="flex items-center gap-1 px-2 py-1 rounded bg-bg2 hover:bg-line border border-line text-[11px] font-medium text-dim hover:text-text transition-colors"
+            className="flex items-center gap-1 min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-1 rounded bg-bg2 hover:bg-line border border-line text-[11px] font-medium text-dim hover:text-text transition-colors cursor-pointer flex-shrink-0"
             title={`Agregar moneda a ${title}`}
           >
             <Plus size={12} className="text-gold" />
@@ -327,12 +337,12 @@ export const CryptoView = () => {
                 : 'No hay monedas agregadas en esta lista.'}
             </div>
           ) : (
-            <table className="w-full text-left text-[12px] border-collapse min-w-[330px]">
+            <table className="w-full text-left text-[12px] border-collapse min-w-0 sm:min-w-[330px]">
               <thead className="sticky top-0 bg-card z-20">
                 <tr className="border-b border-line text-dim font-medium text-[10.5px] uppercase tracking-wider">
                   <th
                     onClick={() => toggleSort('sym')}
-                    className={`py-2 px-2 cursor-pointer select-none hover:text-text ${
+                    className={`py-2 px-1.5 sm:px-2 cursor-pointer select-none hover:text-text whitespace-nowrap ${
                       sort.key === 'sym' ? 'text-gold' : ''
                     }`}
                   >
@@ -340,13 +350,13 @@ export const CryptoView = () => {
                   </th>
                   <th
                     onClick={() => toggleSort('price')}
-                    className={`py-2 px-2 text-right cursor-pointer select-none hover:text-text ${
+                    className={`py-2 px-1.5 sm:px-2 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                       sort.key === 'price' ? 'text-gold' : ''
                     }`}
                   >
                     Precio <span className="text-[9px] ml-0.5">{sortArrow('price')}</span>
                   </th>
-                  <th className="py-2 px-2 text-right">
+                  <th className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">
                     <TimeframeControl
                       timeframe={timeframe}
                       onTimeframeChange={setTimeframe}
@@ -358,14 +368,14 @@ export const CryptoView = () => {
                   </th>
                   <th
                     onClick={() => toggleSort('vol')}
-                    className={`hidden sm:table-cell py-2 px-2 text-right cursor-pointer select-none hover:text-text ${
+                    className={`hidden sm:table-cell py-2 px-2 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                       sort.key === 'vol' ? 'text-gold' : ''
                     }`}
                   >
                     Volumen <span className="text-[9px] ml-0.5">{sortArrow('vol')}</span>
                   </th>
-                  <th className="hidden md:table-cell py-2 px-2 text-center">Gráfico</th>
-                  <th className="py-2 px-1 text-center w-7"></th>
+                  <th className="hidden md:table-cell py-2 px-2 text-center whitespace-nowrap">Gráfico</th>
+                  <th className="py-2 px-1 text-center w-9 sm:w-7 whitespace-nowrap"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-line/40">
@@ -387,47 +397,49 @@ export const CryptoView = () => {
                     }
                     className="cursor-pointer hover:bg-bg2/70 transition-colors group"
                   >
-                    <td className="py-2 px-2">
-                      <div className="flex items-center gap-2">
+                    <td className="py-1.5 px-1.5 sm:px-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         <CryptoIcon symbol={r.sym} size={22} />
-                        <div>
+                        <div className="min-w-0">
                           <div className="font-semibold text-text group-hover:text-gold transition-colors leading-tight">
                             <span>{r.sym}</span>
                           </div>
-                          <span className="text-[10px] text-dim block truncate max-w-[110px]">
+                          <span className="text-[10px] text-dim block truncate max-w-[85px] sm:max-w-[110px]">
                             {r.name}
                           </span>
                         </div>
                       </div>
                     </td>
 
-                    <td className="py-2 px-2 text-right font-mono font-medium text-text">
+                    <td className="py-1.5 px-1.5 sm:px-2 text-right font-mono font-medium text-text tabular-nums whitespace-nowrap">
                       <PriceCell price={r.price > 0 ? r.price : null} loading={r.price <= 0} />
                     </td>
 
-                    <td className="py-2 px-2 text-right font-mono font-semibold">
+                    <td className="py-1.5 px-1.5 sm:px-2 text-right font-mono font-semibold tabular-nums whitespace-nowrap">
                       <ChangeCell change={r.price > 0 ? r.change : null} loading={r.price <= 0} withArrow={false} />
                     </td>
 
-                    <td className="hidden sm:table-cell py-2 px-2 text-right font-mono text-dim text-[11px]">
+                    <td className="hidden sm:table-cell py-1.5 px-2 text-right font-mono text-dim text-[11px] tabular-nums whitespace-nowrap">
                       {r.vol > 0 ? formatVolume(r.vol) : '—'}
                     </td>
 
-                    <td className="hidden md:table-cell py-2 px-2 text-center">
+                    <td className="hidden md:table-cell py-1.5 px-2 text-center">
                       <div className="w-[66px] h-[20px] mx-auto">
                         <Sparkline data={r.bars} change={r.change} width={66} height={20} />
                       </div>
                     </td>
 
                     <td
-                      className="py-2 px-1 text-center"
+                      className="py-1 sm:py-1.5 px-0.5 sm:px-1 text-center"
                       onClick={(e) => {
                         e.stopPropagation();
                         handleRemoveCoin(r.sym, category);
                       }}
                     >
                       <button
-                        className="opacity-0 group-hover:opacity-100 text-dim hover:text-red transition-all p-1 rounded"
+                        type="button"
+                        aria-label={`Quitar ${r.sym} de la lista`}
+                        className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center opacity-70 sm:opacity-0 sm:group-hover:opacity-100 text-dim hover:text-red transition-all p-1 rounded cursor-pointer"
                         title="Quitar de mi lista"
                       >
                         <Trash2 size={12} />
@@ -467,13 +479,16 @@ export const CryptoView = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Filtrar criptomoneda o red"
               placeholder="Filtrar cripto o red..."
-              className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-bg2 border border-line text-[12.5px] text-text placeholder-dim/60 focus:outline-none focus:border-gold transition-colors"
+              className="w-full pl-8 pr-9 py-1.5 min-h-[40px] sm:min-h-0 rounded-lg bg-bg2 border border-line text-[16px] sm:text-[12.5px] text-text placeholder-dim/60 focus:outline-none focus:border-gold transition-colors"
             />
             {searchQuery && (
               <button
+                type="button"
+                aria-label="Limpiar búsqueda"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-text"
+                className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-dim hover:text-text cursor-pointer"
               >
                 <X size={13} />
               </button>
@@ -481,8 +496,10 @@ export const CryptoView = () => {
           </div>
 
           <button
+            type="button"
+            aria-label="Restablecer listas predeterminadas"
             onClick={handleResetDefaults}
-            className="p-2 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-gold transition-colors flex-shrink-0"
+            className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-2 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-gold transition-colors flex-shrink-0 cursor-pointer"
             title="Restablecer listas predeterminadas"
           >
             <RotateCcw size={14} />
@@ -515,8 +532,17 @@ export const CryptoView = () => {
 
       {/* Modal para Agregar Moneda */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-card border border-line rounded-xl w-full max-w-md p-5 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-[75] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fadeIn"
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Agregar a ${addCategory === 'altcoin' ? 'Altcoins' : 'Meme Coins'}`}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-card border border-line rounded-xl w-full max-w-md p-5 shadow-2xl space-y-4"
+          >
             <div className="flex items-center justify-between pb-2 border-b border-line">
               <h3 className="text-[15px] font-semibold text-text flex items-center gap-2">
                 <Plus size={16} className="text-gold" />
@@ -525,8 +551,10 @@ export const CryptoView = () => {
                 </span>
               </h3>
               <button
+                type="button"
+                aria-label="Cerrar modal"
                 onClick={() => setShowAddModal(false)}
-                className="text-dim hover:text-text p-1"
+                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-dim hover:text-text p-1 cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -545,12 +573,13 @@ export const CryptoView = () => {
                     if (e.key === 'Enter') handleAddCoin(customTickerInput, addCategory);
                   }}
                   placeholder="Ej: SUI"
-                  className="flex-1 px-3 py-1.5 rounded-lg bg-bg2 border border-line text-[13px] text-text font-mono uppercase focus:outline-none focus:border-gold"
+                  className="flex-1 min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-bg2 border border-line text-[16px] sm:text-[13px] text-text font-mono uppercase focus:outline-none focus:border-gold"
                   autoFocus
                 />
                 <button
+                  type="button"
                   onClick={() => handleAddCoin(customTickerInput, addCategory)}
-                  className="px-3.5 py-1.5 rounded-lg bg-gold text-bg font-semibold text-[12.5px] hover:bg-gold/90 transition-colors"
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-gold text-bg font-semibold text-[12.5px] hover:bg-gold/90 transition-colors cursor-pointer"
                 >
                   Agregar
                 </button>
@@ -568,9 +597,10 @@ export const CryptoView = () => {
                   )
                   .map((p) => (
                     <button
+                      type="button"
                       key={p.symbol}
                       onClick={() => handleAddCoin(p.symbol, addCategory)}
-                      className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg2 hover:bg-line border border-line text-[11.5px] text-text hover:text-gold transition-colors"
+                      className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-bg2 hover:bg-line border border-line text-[11.5px] text-text hover:text-gold transition-colors cursor-pointer"
                     >
                       <CryptoIcon symbol={p.symbol} size={20} />
                       <span className="font-semibold">{p.symbol}</span>

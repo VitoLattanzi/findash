@@ -92,21 +92,33 @@ async function cryptoIntraday(pair: string, hours: number): Promise<CandlePoint[
   return batch ? mapBinance(batch, true) : [];
 }
 
-function mapYahoo(quotes: any[], intraday: boolean): CandlePoint[] {
+interface YahooChartQuote {
+  date?: Date | string | number;
+  open?: number | null;
+  high?: number | null;
+  low?: number | null;
+  close?: number | null;
+}
+
+interface YahooChartResult {
+  quotes?: YahooChartQuote[];
+}
+
+function mapYahoo(quotes: YahooChartQuote[], intraday: boolean): CandlePoint[] {
   const candles: CandlePoint[] = quotes
     .filter(
-      (q) =>
-        q?.date &&
+      (q): q is YahooChartQuote & { date: Date | string | number; open: number; close: number } =>
+        Boolean(q?.date) &&
         typeof q?.close === 'number' &&
         Number.isFinite(q.close) &&
         typeof q?.open === 'number'
     )
     .map((q) => ({
       time: intraday ? stamp(new Date(q.date).getTime()) : dayString(new Date(q.date).getTime()),
-      open: q.open as number,
-      high: typeof q.high === 'number' ? (q.high as number) : (q.close as number),
-      low: typeof q.low === 'number' ? (q.low as number) : (q.close as number),
-      close: q.close as number,
+      open: q.open,
+      high: typeof q.high === 'number' ? q.high : q.close,
+      low: typeof q.low === 'number' ? q.low : q.close,
+      close: q.close,
     }));
 
   const seen = new Set<string | number>();
@@ -122,11 +134,11 @@ function mapYahoo(quotes: any[], intraday: boolean): CandlePoint[] {
 async function stockHistory(symbol: string, years: number): Promise<CandlePoint[]> {
   const end = new Date();
   const start = new Date(end.getTime() - years * 365 * 24 * 60 * 60 * 1000);
-  const chart: any = await yahooFinance.chart(symbol, {
+  const chart = (await yahooFinance.chart(symbol, {
     period1: start,
     period2: end,
     interval: '1d',
-  });
+  })) as unknown as YahooChartResult;
   return mapYahoo(chart?.quotes ?? [], false);
 }
 
@@ -134,11 +146,11 @@ async function stockIntraday(symbol: string, hours: number): Promise<CandlePoint
   const end = new Date();
   const days = Math.min(Math.ceil(hours / 24) + 3, 59);
   const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
-  const chart: any = await yahooFinance.chart(symbol, {
+  const chart = (await yahooFinance.chart(symbol, {
     period1: start,
     period2: end,
     interval: '5m',
-  });
+  })) as unknown as YahooChartResult;
   return mapYahoo(chart?.quotes ?? [], true);
 }
 

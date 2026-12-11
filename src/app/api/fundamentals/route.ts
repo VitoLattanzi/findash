@@ -41,6 +41,58 @@ export interface FundamentalData {
   };
 }
 
+interface YahooOfficer {
+  name?: string;
+  title?: string;
+}
+
+interface YahooQuoteSummary {
+  assetProfile?: {
+    shortName?: string;
+    longName?: string;
+    longBusinessSummary?: string;
+    sector?: string;
+    industry?: string;
+    website?: string;
+    country?: string;
+    city?: string;
+    fullTimeEmployees?: number;
+    companyOfficers?: YahooOfficer[];
+  };
+  defaultKeyStatistics?: {
+    trailingEps?: number;
+    forwardEps?: number;
+  };
+  financialData?: {
+    targetMeanPrice?: number;
+    targetHighPrice?: number;
+    targetLowPrice?: number;
+    recommendationKey?: string;
+    freeCashflow?: number;
+    operatingCashflow?: number;
+    totalCash?: number;
+    totalDebt?: number;
+    debtToEquity?: number;
+  };
+  summaryDetail?: {
+    dividendYield?: number;
+    trailingAnnualDividendYield?: number;
+    dividendRate?: number;
+    trailingAnnualDividendRate?: number;
+    trailingPE?: number;
+    forwardPE?: number;
+    marketCap?: number;
+    fiftyTwoWeekHigh?: number;
+    fiftyTwoWeekLow?: number;
+  };
+  calendarEvents?: {
+    earnings?: {
+      earningsDate?: Array<Date | string | number>;
+    };
+    dividendDate?: Date | string | number;
+  };
+}
+
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const symbol = searchParams.get('symbol')?.trim();
@@ -50,7 +102,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const summary: any = await yahooFinance.quoteSummary(symbol, {
+    const summary = (await yahooFinance.quoteSummary(symbol, {
       modules: [
         'assetProfile',
         'defaultKeyStatistics',
@@ -58,7 +110,7 @@ export async function GET(request: NextRequest) {
         'summaryDetail',
         'calendarEvents',
       ],
-    });
+    })) as unknown as YahooQuoteSummary | null;
 
     if (!summary) {
       return NextResponse.json({ error: `Sin datos para ${symbol}` }, { status: 404 });
@@ -74,7 +126,7 @@ export async function GET(request: NextRequest) {
     let ceoName: string | null = null;
     if (Array.isArray(ap?.companyOfficers) && ap.companyOfficers.length > 0) {
       const ceoOfficer = ap.companyOfficers.find(
-        (o: any) =>
+        (o: YahooOfficer) =>
           typeof o?.title === 'string' &&
           (o.title.toLowerCase().includes('ceo') ||
             o.title.toLowerCase().includes('chief executive') ||
@@ -187,9 +239,9 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
       },
     });
-  } catch (err: any) {
+  } catch {
     return NextResponse.json(
-      { error: err?.message || 'Error al obtener fundamentales de Yahoo Finance' },
+      { error: 'Error al obtener fundamentales de Yahoo Finance' },
       { status: 500 }
     );
   }

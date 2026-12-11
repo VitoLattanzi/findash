@@ -24,7 +24,7 @@ export const PriceCell = ({
       return (
         <span
           aria-label="Cargando precio"
-          className="inline-block h-4 w-16 animate-pulse rounded bg-white/10 align-middle"
+          className="inline-block h-4 w-16 animate-pulse rounded bg-line/40 align-middle"
         />
       );
     }
@@ -59,7 +59,7 @@ export const ChangeCell = ({
       return (
         <span
           aria-label="Cargando variación"
-          className="inline-block h-4 w-14 animate-pulse rounded bg-white/10 align-middle"
+          className="inline-block h-4 w-14 animate-pulse rounded bg-line/40 align-middle"
         />
       );
     }

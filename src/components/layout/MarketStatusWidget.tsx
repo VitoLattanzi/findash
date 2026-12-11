@@ -378,6 +378,15 @@ export const MarketStatusWidget = () => {
     setCurrentIndex((prev) => (prev - 1 + MARKETS.length) % MARKETS.length);
   };
 
+  useEffect(() => {
+    if (!isOpenModal) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpenModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpenModal]);
+
   if (!now || !currentState) {
     return (
       <div className="mt-auto pt-3 border-t border-line space-y-1.5 px-1">
@@ -406,23 +415,26 @@ export const MarketStatusWidget = () => {
         </div>
 
         {/* Tira fija de 4 mercados clave (NYSE, BYMA, LSE, TSE) con marketState en vivo */}
-        <div
+        <button
+          type="button"
           onClick={() => setIsOpenModal(true)}
-          className="grid grid-cols-2 gap-1 mb-2 px-0.5 cursor-pointer"
+          className="w-full text-left grid grid-cols-2 gap-1 mb-2 px-0.5 cursor-pointer"
           title="Estado en vivo de los 4 mercados principales (click para ver detalle)"
         >
           {SIDEBAR_CORE_MARKETS.map((m) => {
             const q = benchmarks[m.indexSymbol];
             const st = resolveMarketState(now, m, q?.marketState);
             const chg = q?.change ?? null;
+            const shortState =
+              st.label === 'Cerrado' ? 'Cerr.' : st.label === 'Abierto' ? 'Abier.' : st.label;
             return (
               <div
                 key={m.id}
-                className="flex items-center justify-between gap-1 px-1.5 py-1 rounded bg-bg/70 border border-line/80 hover:border-gold/40 transition-colors text-[10px] font-mono"
+                className="flex items-center justify-between gap-1 px-1.5 py-1 rounded bg-bg/70 border border-line/80 hover:border-gold/40 transition-colors text-[10px] font-mono min-w-0"
               >
-                <span className="flex items-center gap-1 truncate text-text">
-                  <span className="text-[11px] leading-none">{m.flag}</span>
-                  <span className="font-semibold">
+                <span className="flex items-center gap-1 min-w-0 text-text">
+                  <span className="text-[11px] leading-none flex-shrink-0">{m.flag}</span>
+                  <span className="font-semibold truncate">
                     {m.id === 'us' ? 'NYSE' : m.id === 'ar' ? 'BYMA' : m.id === 'uk' ? 'LSE' : 'TSE'}
                   </span>
                 </span>
@@ -433,13 +445,13 @@ export const MarketStatusWidget = () => {
                       chg == null ? 'text-dim' : chg > 0 ? 'text-teal' : chg < 0 ? 'text-red' : 'text-dim'
                     }`}
                   >
-                    {chg != null ? fmtPct(chg) : st.label.slice(0, 3)}
+                    {chg != null ? fmtPct(chg) : shortState}
                   </span>
                 </span>
               </div>
             );
           })}
-        </div>
+        </button>
 
         {/* Tarjeta única dinámica con rotación automática y controles prev/next */}
         <div
@@ -453,25 +465,25 @@ export const MarketStatusWidget = () => {
           <div className="flex items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[15px] leading-none flex-shrink-0">{currentMarket.flag}</span>
-              <div className="font-semibold text-text truncate text-[12px] leading-tight">
-                {currentMarket.name}
+              <div className="font-semibold text-text truncate text-[11.5px] leading-tight">
+                {currentMarket.shortName || currentMarket.name}
               </div>
             </div>
 
             <div className="flex items-center gap-1 flex-shrink-0">
               <span className={`w-1.5 h-1.5 rounded-full ${currentState.dotColor}`} />
-              <span className={`text-[10.5px] font-mono font-medium ${currentState.textColor}`}>
+              <span className={`text-[10px] font-mono font-medium ${currentState.textColor}`}>
                 {currentState.label}
               </span>
             </div>
           </div>
 
           {/* Fila intermedia: Índice, Variación y Hora Local */}
-          <div className="flex items-center justify-between mt-1.5 pt-1.5 border-t border-line/40 text-[11px] font-mono">
-            <div className="flex items-center gap-1 truncate text-dim">
-              <span>{currentMarket.indexName}</span>
+          <div className="flex items-center justify-between gap-2 mt-1.5 pt-1.5 border-t border-line/40 text-[10.5px] font-mono">
+            <div className="flex items-center gap-1.5 min-w-0 truncate text-dim">
+              <span className="truncate">{currentMarket.indexName}</span>
               <span
-                className={`font-semibold tabular-nums ${
+                className={`font-semibold tabular-nums flex-shrink-0 ${
                   isUp ? 'text-teal' : isDown ? 'text-red' : 'text-dim'
                 }`}
               >
@@ -549,7 +561,7 @@ export const MarketStatusWidget = () => {
                       Mercados Globales &amp; Sentimiento
                     </h3>
                     <p className="text-[11.5px] text-dim">
-                      Estado en vivo (`marketState`) y tendencia diaria
+                      Estado en vivo de cada plaza y tendencia diaria
                     </p>
                   </div>
                 </div>

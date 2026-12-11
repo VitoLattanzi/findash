@@ -25,7 +25,6 @@ import {
   PortfolioStoreState,
   computePortfolioSummary,
   loadPortfolioState,
-  readLocalPortfolio,
   recordPortfolioTransaction,
   removePortfolioHolding,
   resolveQuoteTickerForHolding,
@@ -50,11 +49,22 @@ const ASSET_TYPE_OPTIONS: Array<{ value: PortfolioAssetType; label: string }> = 
 
 const SLICE_COLORS = ['#d8ad3f', '#4fc7bd', '#3b82f6', '#8b5cf6', '#f97316'];
 
+const INITIAL_PORTFOLIO_STATE: PortfolioStoreState = {
+  portfolio: {
+    id: 'local-default',
+    name: 'Mi Cartera Principal',
+    base_currency: 'USD',
+    is_default: true,
+  },
+  holdings: [],
+  transactions: [],
+};
+
 export const PortfolioView: React.FC = () => {
   const { user, profile } = useAuth();
   const { maskMoney } = usePersonalization();
 
-  const [store, setStore] = useState<PortfolioStoreState>(() => readLocalPortfolio());
+  const [store, setStore] = useState<PortfolioStoreState>(INITIAL_PORTFOLIO_STATE);
   const [displayCurrency, setDisplayCurrency] = useState<PortfolioCurrency>('USD');
   const [mepRate, setMepRate] = useState<number | null>(null);
   const [cclRate, setCclRate] = useState<number | null>(null);
@@ -70,6 +80,15 @@ export const PortfolioView: React.FC = () => {
   const [txPrice, setTxPrice] = useState('');
   const [txFee, setTxFee] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!txModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setTxModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [txModalOpen]);
 
   // Sincroniza moneda inicial con perfil
   useEffect(() => {
@@ -222,7 +241,7 @@ export const PortfolioView: React.FC = () => {
                 key={cur}
                 type="button"
                 onClick={() => setDisplayCurrency(cur)}
-                className={`px-2.5 py-1.5 transition-colors cursor-pointer ${
+                className={`min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 px-2.5 py-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   displayCurrency === cur
                     ? 'bg-gold text-bg font-semibold'
                     : 'text-dim hover:text-text'
@@ -236,7 +255,7 @@ export const PortfolioView: React.FC = () => {
           <button
             type="button"
             onClick={() => openQuickTx('buy')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[5px] bg-gold hover:bg-gold/90 text-bg font-semibold text-[12px] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-[5px] bg-gold hover:bg-gold/90 text-bg font-semibold text-[12px] transition-colors cursor-pointer"
           >
             <Plus size={14} />
             <span>Nueva operación</span>
@@ -253,7 +272,7 @@ export const PortfolioView: React.FC = () => {
           </div>
           <div className="text-[22px] font-display font-semibold text-text mt-1 tabular-nums">
             {loadingStore && store.holdings.length === 0 ? (
-              <span className="inline-block h-6 w-28 animate-pulse rounded bg-white/10" />
+              <span className="inline-block h-6 w-28 animate-pulse rounded bg-line/40" />
             ) : (
               maskMoney(fmtPrice(summary.totalValueDisplay, curPrefix))
             )}
@@ -322,7 +341,7 @@ export const PortfolioView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openQuickTx('buy')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-gold text-bg font-semibold text-[12.5px] cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-gold text-bg font-semibold text-[12.5px] cursor-pointer"
               >
                 <Plus size={14} />
                 <span>Agregar primera posición</span>
@@ -333,15 +352,15 @@ export const PortfolioView: React.FC = () => {
               <table className="w-full text-left text-[12.5px] border-collapse">
                 <thead>
                   <tr className="bg-bg2/60 border-b border-line text-dim font-mono text-[10.5px] uppercase">
-                    <th className="p-3">Activo</th>
-                    <th className="p-3 text-right">Cantidad</th>
-                    <th className="p-3 text-right">PPC (USD)</th>
-                    <th className="p-3 text-right">Precio Vivo</th>
-                    <th className="p-3 text-right">Valuación</th>
-                    <th className="p-3 text-right">Peso %</th>
-                    <th className="p-3 text-right">P&amp;L</th>
-                    <th className="hidden md:table-cell p-3 text-center">Tendencia</th>
-                    <th className="p-3 text-right">Acciones</th>
+                    <th className="p-3 whitespace-nowrap">Activo</th>
+                    <th className="p-3 text-right whitespace-nowrap">Cantidad</th>
+                    <th className="p-3 text-right whitespace-nowrap">PPC (USD)</th>
+                    <th className="p-3 text-right whitespace-nowrap">Precio Vivo</th>
+                    <th className="p-3 text-right whitespace-nowrap">Valuación</th>
+                    <th className="p-3 text-right whitespace-nowrap">Peso %</th>
+                    <th className="p-3 text-right whitespace-nowrap">P&amp;L</th>
+                    <th className="hidden md:table-cell p-3 text-center whitespace-nowrap">Tendencia</th>
+                    <th className="p-3 text-right whitespace-nowrap">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -378,29 +397,29 @@ export const PortfolioView: React.FC = () => {
                             </div>
                           </div>
                         </td>
-                        <td className="p-3 text-right font-mono tabular-nums">
+                        <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                           {maskMoney(fmtQty(holding.quantity))}
                         </td>
-                        <td className="p-3 text-right font-mono text-dim tabular-nums">
+                        <td className="p-3 text-right font-mono text-dim tabular-nums whitespace-nowrap">
                           {maskMoney(fmtPrice(holding.avg_buy_price, 'US$ '))}
                         </td>
-                        <td className="p-3 text-right font-mono">
+                        <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                           <PriceCell
                             price={row.unitPriceDisplay}
                             currency={curPrefix}
                             loading={loadingQuotes && row.unitPriceUsd == null}
                           />
                         </td>
-                        <td className="p-3 text-right font-mono font-semibold text-text tabular-nums">
+                        <td className="p-3 text-right font-mono font-semibold text-text tabular-nums whitespace-nowrap">
                           {maskMoney(fmtPrice(row.marketValueDisplay, curPrefix))}
                         </td>
-                        <td className="p-3 text-right font-mono text-gold tabular-nums">
+                        <td className="p-3 text-right font-mono text-gold tabular-nums whitespace-nowrap">
                           {row.weightPct.toFixed(1)}%
                         </td>
-                        <td className="p-3 text-right font-mono">
+                        <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                           <div className="flex flex-col items-end">
                             <ChangeCell change={row.pnlPct} />
-                            <span className="text-[10px] text-dim tabular-nums">
+                            <span className="text-[10px] text-dim tabular-nums whitespace-nowrap">
                               {maskMoney(fmtPrice(row.pnlDisplay, curPrefix))}
                             </span>
                           </div>
@@ -415,14 +434,15 @@ export const PortfolioView: React.FC = () => {
                             />
                           </div>
                         </td>
-                        <td className="p-3 text-right" onClick={(e) => e.stopPropagation()}>
+                        <td className="p-2 sm:p-3 text-right" onClick={(e) => e.stopPropagation()}>
                           <div className="inline-flex items-center gap-1">
                             <button
                               type="button"
                               onClick={() =>
                                 openQuickTx('buy', holding.symbol, holding.asset_type, row.unitPriceUsd)
                               }
-                              className="px-1.5 py-0.5 rounded bg-teal/15 text-teal border border-teal/30 text-[10px] font-mono cursor-pointer"
+                              aria-label={`Registrar operación de ${holding.symbol}`}
+                              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 px-2 sm:px-1.5 py-0.5 rounded bg-teal/15 text-teal border border-teal/30 text-[10px] font-mono inline-flex items-center justify-center cursor-pointer"
                               title="Registrar compra o venta"
                             >
                               +/-
@@ -430,7 +450,8 @@ export const PortfolioView: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => void handleRemoveHolding(holding.id)}
-                              className="p-1 text-dim hover:text-red cursor-pointer"
+                              aria-label={`Eliminar tenencia ${holding.symbol}`}
+                              className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-1 inline-flex items-center justify-center text-dim hover:text-red cursor-pointer"
                               title="Eliminar tenencia"
                             >
                               <Trash2 size={13} />
@@ -555,15 +576,21 @@ export const PortfolioView: React.FC = () => {
         <>
           <div className="fixed inset-0 bg-black/75 z-[85]" onClick={() => setTxModalOpen(false)} />
           <div className="fixed inset-0 z-[86] flex items-center justify-center p-4 pointer-events-none">
-            <div className="pointer-events-auto bg-card border border-line rounded-xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Registrar Operación en Cartera"
+              className="pointer-events-auto bg-card border border-line rounded-xl w-full max-w-md p-5 space-y-4 shadow-2xl"
+            >
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <h3 className="text-[15px] font-display font-semibold text-text">
                   Registrar Operación en Cartera
                 </h3>
                 <button
                   type="button"
+                  aria-label="Cerrar modal"
                   onClick={() => setTxModalOpen(false)}
-                  className="text-dim hover:text-text cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center rounded-md text-dim hover:text-text cursor-pointer"
                 >
                   <X size={16} />
                 </button>
@@ -574,7 +601,7 @@ export const PortfolioView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTxSide('buy')}
-                    className={`py-1.5 rounded cursor-pointer ${
+                    className={`min-h-[40px] sm:min-h-0 py-1.5 rounded cursor-pointer ${
                       txSide === 'buy' ? 'bg-teal text-bg font-semibold' : 'text-dim'
                     }`}
                   >
@@ -583,7 +610,7 @@ export const PortfolioView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setTxSide('sell')}
-                    className={`py-1.5 rounded cursor-pointer ${
+                    className={`min-h-[40px] sm:min-h-0 py-1.5 rounded cursor-pointer ${
                       txSide === 'sell' ? 'bg-red text-white font-semibold' : 'text-dim'
                     }`}
                   >
@@ -663,7 +690,7 @@ export const PortfolioView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full py-2.5 rounded-lg bg-gold hover:bg-gold/90 text-bg font-semibold text-[13px] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="w-full min-h-[44px] sm:min-h-0 py-2.5 rounded-lg bg-gold hover:bg-gold/90 text-bg font-semibold text-[13px] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {submitting ? 'Registrando...' : 'Confirmar operación'}
                 </button>

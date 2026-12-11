@@ -33,6 +33,36 @@ interface HistoryData {
   changePct: number | null;
 }
 
+interface YahooChartQuote {
+  date?: Date | string | number;
+  open?: number | null;
+  close?: number | null;
+}
+
+interface YahooChartResult {
+  quotes?: YahooChartQuote[];
+}
+
+interface YahooQuoteItem {
+  symbol?: string;
+  regularMarketPrice?: number;
+  regularMarketChangePercent?: number;
+  regularMarketVolume?: number;
+  averageDailyVolume3Month?: number;
+  displayName?: string;
+  shortName?: string;
+  longName?: string;
+  currency?: string;
+  marketCap?: number;
+  netAssets?: number;
+  totalAssets?: number;
+  marketState?: string;
+  preMarketPrice?: number;
+  preMarketChangePercent?: number;
+  postMarketPrice?: number;
+  postMarketChangePercent?: number;
+}
+
 const historyCache = new Map<string, { ts: number; data: HistoryData | null }>();
 const CACHE_TTL_MS = 120_000;
 
@@ -89,14 +119,15 @@ async function historyFor(symbol: string, timeframe: string): Promise<HistoryDat
     }
 
     const start = new Date(end.getTime() - 1000 * 60 * 60 * 24 * daysBack);
-    const chart: any = await yahooFinance.chart(symbol, {
+    const chart = (await yahooFinance.chart(symbol, {
       period1: start,
       period2: end,
       interval,
-    });
+    })) as unknown as YahooChartResult;
 
     const rawQuotes = (chart?.quotes ?? []).filter(
-      (q: any) => typeof q?.close === 'number' && Number.isFinite(q.close) && q?.date
+      (q): q is YahooChartQuote & { close: number; date: Date | string | number } =>
+        typeof q?.close === 'number' && Number.isFinite(q.close) && Boolean(q?.date)
     );
 
     if (rawQuotes.length < 2) {
@@ -109,7 +140,7 @@ async function historyFor(symbol: string, timeframe: string): Promise<HistoryDat
     if (timeframe === '24h') {
       const lastDay = toDateString(new Date(rawQuotes[rawQuotes.length - 1].date));
       const sameDayQuotes = rawQuotes.filter(
-        (q: any) => toDateString(new Date(q.date)) === lastDay
+        (q) => toDateString(new Date(q.date)) === lastDay
       );
       sliced = sameDayQuotes.length >= 3 ? sameDayQuotes : rawQuotes.slice(-13);
     } else if (sliceCount) {
@@ -121,12 +152,12 @@ async function historyFor(symbol: string, timeframe: string): Promise<HistoryDat
       return null;
     }
 
-    const series: SeriesPoint[] = sliced.map((q: any) => ({
+    const series: SeriesPoint[] = sliced.map((q) => ({
       time:
         interval === '1d'
           ? toDateString(new Date(q.date))
           : new Date(q.date).toISOString(),
-      value: q.close as number,
+      value: q.close,
     }));
 
     const bars = series.map((p) => p.value);
@@ -174,16 +205,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const quotes: any[] = [];
+    const quotes: YahooQuoteItem[] = [];
     for (const group of chunk(symbols, 50)) {
       try {
-        const res: any = await yahooFinance.quote(group);
+        const res = (await yahooFinance.quote(group)) as unknown as YahooQuoteItem | YahooQuoteItem[];
         quotes.push(...(Array.isArray(res) ? res : [res]));
       } catch {
         for (const sym of group) {
           try {
-            const q: any = await yahooFinance.quote(sym);
-            quotes.push(q);
+            const q = (await yahooFinance.quote(sym)) as unknown as YahooQuoteItem | null;
+            if (q) quotes.push(q);
           } catch {
             // ignore individual failure
           }
@@ -191,7 +222,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    const bySymbol = new Map<string, any>();
+    const bySymbol = new Map<string, YahooQuoteItem>();
     for (const q of quotes) {
       if (q?.symbol) bySymbol.set(q.symbol, q);
     }
@@ -234,10 +265,13 @@ export async function GET(request: NextRequest) {
           : null;
 
       // Prohibido caer en 0.0% falso cuando falta cotización real (ej: ^MERV sin sesión activa o sin precio)
-      const hasValidPrice =
+      const validPrice =
         typeof q.regularMarketPrice === 'number' &&
         Number.isFinite(q.regularMarketPrice) &&
-        q.regularMarketPrice > 0;
+        q.regularMarketPrice > 0
+          ? q.regularMarketPrice
+          : null;
+      const hasValidPrice = validPrice !== null;
 
       const regularChange =
         !hasValidPrice
@@ -255,7 +289,7 @@ export async function GET(request: NextRequest) {
 
       return {
         symbol,
-        price: hasValidPrice ? q.regularMarketPrice : null,
+        price: validPrice,
         change: computedChange,
         volume: typeof q.regularMarketVolume === 'number' ? q.regularMarketVolume : null,
         avgVolume:

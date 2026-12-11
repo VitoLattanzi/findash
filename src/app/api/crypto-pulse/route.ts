@@ -27,10 +27,34 @@ export interface CryptoPulseResponse {
   updatedAt: number;
 }
 
+interface BinanceTopTraderRow {
+  longAccount: string;
+  shortAccount: string;
+  longShortRatio: string;
+}
+
+interface BinanceTakerRatioRow {
+  buySellRatio: string;
+  buyVol: string;
+  sellVol: string;
+}
+
+interface BinancePremiumIndex {
+  lastFundingRate?: string;
+  markPrice?: string;
+}
+
+interface AlternativeFngResponse {
+  data?: Array<{
+    value?: string | number;
+    value_classification?: string;
+  }>;
+}
+
 let cachedPulse: { data: CryptoPulseResponse; ts: number } | null = null;
 const CACHE_TTL_MS = 60_000;
 
-async function fetchJsonWithTimeout(url: string, timeoutMs = 4500): Promise<any> {
+async function fetchJsonWithTimeout<T>(url: string, timeoutMs = 4500): Promise<T | null> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -40,7 +64,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 4500): Promise<any>
       cache: 'no-store',
     });
     if (!res.ok) return null;
-    return await res.json();
+    return (await res.json()) as T;
   } catch {
     return null;
   } finally {
@@ -50,7 +74,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 4500): Promise<any>
 
 async function fetchTopTraderRatio(symbol: 'BTC' | 'ETH' | 'SOL', fallbackLong: number): Promise<TopTraderPosition> {
   const pair = `${symbol}USDT`;
-  const data = await fetchJsonWithTimeout(
+  const data = await fetchJsonWithTimeout<BinanceTopTraderRow[]>(
     `https://fapi.binance.com/futures/data/topLongShortPositionRatio?symbol=${pair}&period=1h&limit=1`
   );
   const row = Array.isArray(data) && data.length > 0 ? data[0] : null;
@@ -86,11 +110,11 @@ export async function GET() {
     fetchTopTraderRatio('BTC', 62.4),
     fetchTopTraderRatio('ETH', 58.7),
     fetchTopTraderRatio('SOL', 64.1),
-    fetchJsonWithTimeout(
+    fetchJsonWithTimeout<BinanceTakerRatioRow[]>(
       'https://fapi.binance.com/futures/data/takerlongshortRatio?symbol=BTCUSDT&period=1h&limit=1'
     ),
-    fetchJsonWithTimeout('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT'),
-    fetchJsonWithTimeout('https://api.alternative.me/fng/?limit=1'),
+    fetchJsonWithTimeout<BinancePremiumIndex>('https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT'),
+    fetchJsonWithTimeout<AlternativeFngResponse>('https://api.alternative.me/fng/?limit=1'),
   ]);
 
   // Taker Buy/Sell Volume Ratio

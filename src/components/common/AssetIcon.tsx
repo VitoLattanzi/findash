@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { AssetType } from '@/types';
 
 // Mapeo exhaustivo de dominios corporativos para las 100 del S&P 500, CEDEARs, ADRs y ETFs
@@ -12,9 +13,6 @@ const DOMAIN_MAP: Record<string, string> = {
   GOOGL: 'google.com',
   GOOG: 'google.com',
   META: 'meta.com',
-  'BRK-B': 'berkshirehathaway.com',
-  'BRK.B': 'berkshirehathaway.com',
-  BRK: 'berkshirehathaway.com',
   AVGO: 'broadcom.com',
   TSLA: 'tesla.com',
   LLY: 'lilly.com',
@@ -50,7 +48,6 @@ const DOMAIN_MAP: Record<string, string> = {
   INTU: 'intuit.com',
   IBM: 'ibm.com',
   CAT: 'caterpillar.com',
-  GE: 'ge.com',
   AMAT: 'appliedmaterials.com',
   VZ: 'verizon.com',
   DIS: 'thewaltdisneycompany.com',
@@ -110,7 +107,7 @@ const DOMAIN_MAP: Record<string, string> = {
   INTC: 'intel.com',
   TSM: 'tsmc.com',
   ASML: 'asml.com',
-  BABA: 'alibabagroup.com',
+  BABA: 'alibaba.com',
   NVO: 'novonordisk.com',
   NU: 'nubank.com.br',
   SHEL: 'shell.com',
@@ -205,6 +202,9 @@ const BRAND_COLORS: Record<string, string> = {
   YPF: 'bg-blue-700 text-white',
   GGAL: 'bg-orange-600 text-white',
   KO: 'bg-red-600 text-white',
+  'BRK-B': 'bg-slate-700 text-white',
+  BRK: 'bg-slate-700 text-white',
+  GE: 'bg-sky-700 text-white',
   BTC: 'bg-amber-500 text-black',
   ETH: 'bg-indigo-600 text-white',
   SOL: 'bg-purple-600 text-white',
@@ -278,6 +278,8 @@ export const AssetIcon = ({
     lg: 'w-8 h-8 text-[13px]',
   }[size];
 
+  const pxSize = { xs: 16, sm: 20, md: 24, lg: 32 }[size];
+
   // 1. Commodities especiales
   if (COMMODITY_ICONS[clean]) {
     const item = COMMODITY_ICONS[clean];
@@ -302,12 +304,14 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title="Bono Soberano Argentino"
       >
-        <img
+        <Image
           src="https://hatscripts.github.io/circle-flags/flags/ar.svg"
           alt="Bandera Argentina"
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
@@ -321,12 +325,14 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title={clean}
       >
-        <img
+        <Image
           src="https://hatscripts.github.io/circle-flags/flags/us.svg"
           alt="EE.UU."
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
@@ -349,32 +355,37 @@ export const AssetIcon = ({
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden border border-line ${dimensions} ${className}`}
         title={clean}
       >
-        <img
+        <Image
           src={`https://hatscripts.github.io/circle-flags/flags/${FX_FLAGS[clean]}.svg`}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-cover"
-          loading="lazy"
         />
       </span>
     );
   }
 
-  // 5. Criptomonedas (CoinCap CDN con fallback onError)
+  // 5. Criptomonedas (CoinCap CDN con exclusión de tokens sin soporte para evitar ERR_BLOCKED_BY_ORB)
   const isCrypto = type === 'crypto' || CRYPTO_LOGOS[clean] != null;
-  if (isCrypto && !imgError) {
+  const unsupportedCoinCap = clean === 'POPCAT' || clean === 'BOME';
+  if (isCrypto && !unsupportedCoinCap && !imgError) {
     const cryptoUrl = `https://assets.coincap.io/assets/icons/${clean.toLowerCase()}@2x.png`;
     return (
       <span
         aria-hidden
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-bg2 border border-line ${dimensions} ${className}`}
       >
-        <img
+        <Image
           src={cryptoUrl}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-contain p-0.5"
-          loading="lazy"
         />
       </span>
     );
@@ -387,14 +398,16 @@ export const AssetIcon = ({
     return (
       <span
         aria-hidden
-        className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-white/5 border border-line/70 p-0.5 ${dimensions} ${className}`}
+        className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-white/95 border border-line/80 p-0.5 ${dimensions} ${className}`}
       >
-        <img
+        <Image
           src={faviconUrl}
           alt={clean}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setImgError(true)}
           className="w-full h-full object-contain rounded-full"
-          loading="lazy"
         />
       </span>
     );

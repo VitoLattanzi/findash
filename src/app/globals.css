@@ -8,6 +8,7 @@
   --text: #e9e7df;
   --dim: #9ba6b8;
   --gold: #d8ad3f;
+  --on-accent: #0c0f14;
   --teal: #4fc7bd;
   --red: #d9685f;
   --sidebar-w: 220px;
@@ -22,6 +23,7 @@
   --color-text: var(--text);
   --color-dim: var(--dim);
   --color-gold: var(--gold);
+  --color-on-accent: var(--on-accent);
   --color-teal: var(--teal);
   --color-red: var(--red);
   --font-sans: var(--font-plex-mono), ui-monospace, monospace;
@@ -264,26 +266,40 @@ body {
 /* ============================================================================
    DENSIDAD & TEMA DINÁMICO POR PERFIL (ThemeContext)
    ============================================================================ */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition-duration: 0ms !important;
+}
+
 html[data-density='compact'] body {
   font-size: 13px;
-  line-height: 1.4;
+  line-height: 1.38;
 }
 
 html[data-density='compact'] table th,
 html[data-density='compact'] table td {
-  padding-top: 0.35rem;
-  padding-bottom: 0.35rem;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+html[data-density='compact'] main .bg-card {
+  padding: 0.75rem;
 }
 
 html[data-density='spacious'] body {
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 html[data-density='spacious'] table th,
 html[data-density='spacious'] table td {
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+html[data-density='spacious'] main .bg-card {
+  padding: 1.35rem;
 }
 
 html[data-theme='light'] {

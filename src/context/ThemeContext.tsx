@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_THEME_CONFIG, ThemeConfig, useAuth } from '@/context/AuthContext';
 
 export interface ThemePresetMeta {
@@ -93,11 +93,19 @@ export const ACCENT_COLORS: Array<{
   hex: string;
 }> = [
   { id: 'gold', name: 'Oro FinDash', hex: '#d8ad3f' },
-  { id: 'emerald', name: 'Esmeralda', hex: '#10b981' },
-  { id: 'blue', name: 'Azul Eléctrico', hex: '#3b82f6' },
-  { id: 'violet', name: 'Violeta', hex: '#8b5cf6' },
+  { id: 'emerald', name: 'Esmeralda', hex: '#34d399' },
+  { id: 'blue', name: 'Azul Eléctrico', hex: '#60a5fa' },
+  { id: 'violet', name: 'Violeta', hex: '#a78bfa' },
   { id: 'amber', name: 'Ámbar', hex: '#f59e0b' },
 ];
+
+const LIGHT_ACCENT_HEX: Record<ThemeConfig['accent'], string> = {
+  gold: '#8a5a00',
+  emerald: '#047857',
+  blue: '#1d4ed8',
+  violet: '#6d28d9',
+  amber: '#b45309',
+};
 
 export const DENSITY_OPTIONS: Array<{
   id: ThemeConfig['density'];
@@ -127,6 +135,7 @@ function applyThemeToDocument(cfg: ThemeConfig) {
   const accent = ACCENT_COLORS.find((a) => a.id === cfg.accent) ?? ACCENT_COLORS[0];
 
   const isLight = Boolean(preset.isLight);
+  const accentHex = isLight ? LIGHT_ACCENT_HEX[accent.id] : accent.hex;
   const up =
     cfg.paletteMode === 'accessible'
       ? isLight
@@ -145,24 +154,39 @@ function applyThemeToDocument(cfg: ThemeConfig) {
         : '#d9685f';
 
   const root = document.documentElement;
+  const themeChanged = root.dataset.theme !== undefined && root.dataset.theme !== cfg.theme;
+  if (themeChanged) {
+    root.classList.add('theme-switching');
+  }
+
   root.style.setProperty('--bg', preset.vars.bg);
   root.style.setProperty('--bg2', preset.vars.bg2);
   root.style.setProperty('--card', preset.vars.card);
   root.style.setProperty('--line', preset.vars.line);
   root.style.setProperty('--text', preset.vars.text);
   root.style.setProperty('--dim', preset.vars.dim);
-  root.style.setProperty('--gold', accent.hex);
+  root.style.setProperty('--gold', accentHex);
+  root.style.setProperty('--on-accent', isLight ? '#ffffff' : '#0c0f14');
   root.style.setProperty('--teal', up);
   root.style.setProperty('--red', down);
   root.style.colorScheme = isLight ? 'light' : 'dark';
   root.dataset.theme = cfg.theme;
   root.dataset.density = cfg.density;
   root.dataset.palette = cfg.paletteMode;
+
+  if (themeChanged && typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  }
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { profile, user, updateProfile } = useAuth();
   const [config, setConfig] = useState<ThemeConfig>(DEFAULT_THEME_CONFIG);
+  const configRef = useRef<ThemeConfig>(DEFAULT_THEME_CONFIG);
 
   // Hidrata primero desde localStorage, luego prevalece el perfil de Supabase cuando está autenticado
   useEffect(() => {
@@ -184,6 +208,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           next = DEFAULT_THEME_CONFIG;
         }
       }
+      configRef.current = next;
       setConfig(next);
       applyThemeToDocument(next);
     });
@@ -194,17 +219,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const setThemeConfig = useCallback(
     (patch: Partial<ThemeConfig>) => {
-      setConfig((prev) => {
-        const next: ThemeConfig = { ...prev, ...patch };
-        applyThemeToDocument(next);
-        try {
-          window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        void updateProfile({ theme_config: next });
-        return next;
-      });
+      const next: ThemeConfig = { ...configRef.current, ...patch };
+      configRef.current = next;
+      setConfig(next);
+      applyThemeToDocument(next);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      void updateProfile({ theme_config: next });
     },
     [updateProfile]
   );
@@ -217,6 +241,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const preset = THEME_PRESETS.find((p) => p.id === config.theme) ?? THEME_PRESETS[0];
     const accent = ACCENT_COLORS.find((a) => a.id === config.accent) ?? ACCENT_COLORS[0];
     const isLight = Boolean(preset.isLight);
+    const accentHex = isLight ? LIGHT_ACCENT_HEX[accent.id] : accent.hex;
     const up =
       config.paletteMode === 'accessible'
         ? isLight
@@ -237,7 +262,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return {
       config,
       isLight,
-      semanticColors: { up, down, accent: accent.hex },
+      semanticColors: { up, down, accent: accentHex },
       setThemeConfig,
       resetTheme,
     };

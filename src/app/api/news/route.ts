@@ -104,11 +104,35 @@ function normalizeTitleFingerprint(title: string): string {
     .join(' ');
 }
 
-async function fetchBinanceOfficialAnnouncements(): Promise<any[]> {
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 3500);
+interface NewsItem {
+  title: string;
+  link: string;
+  pubDate: string;
+  source: string;
+  category: string;
+  sentiment: ReturnType<typeof classifyFinancialSentiment>;
+  isBinance: boolean;
+}
 
+interface BinanceCmsArticle {
+  title?: string;
+  code?: string;
+  releaseDate?: string | number;
+}
+
+interface BinanceCmsResponse {
+  data?: {
+    articles?: BinanceCmsArticle[];
+    catalogs?: Array<{ articles?: BinanceCmsArticle[] }>;
+  };
+}
+
+type RssItemWithSource = Parser.Item & { source?: unknown };
+
+async function fetchBinanceOfficialAnnouncements(): Promise<NewsItem[]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 3500);
+  try {
     const res = await fetch(
       'https://www.binance.com/bapi/composite/v1/public/cms/article/catalog/list/query?catalogId=48&pageNo=1&pageSize=12',
       {
@@ -121,24 +145,27 @@ async function fetchBinanceOfficialAnnouncements(): Promise<any[]> {
         signal: controller.signal,
       }
     );
-    clearTimeout(timeout);
     if (!res.ok) return [];
 
-    const json = await res.json();
+    const json = (await res.json()) as BinanceCmsResponse;
     const articles = json?.data?.articles || json?.data?.catalogs?.[0]?.articles || [];
     if (!Array.isArray(articles)) return [];
 
-    return articles.map((a: any) => ({
-      title: a.title,
-      link: `https://www.binance.com/es/support/announcement/${a.code}`,
-      pubDate: a.releaseDate ? new Date(a.releaseDate).toISOString() : new Date().toISOString(),
-      source: 'Binance Portal',
-      category: 'cripto',
-      sentiment: classifyFinancialSentiment(a.title),
-      isBinance: true,
-    }));
+    return articles
+      .filter((a): a is BinanceCmsArticle & { title: string; code: string } => Boolean(a?.title && a?.code))
+      .map((a) => ({
+        title: a.title,
+        link: `https://www.binance.com/es/support/announcement/${a.code}`,
+        pubDate: a.releaseDate ? new Date(a.releaseDate).toISOString() : new Date().toISOString(),
+        source: 'Binance Portal',
+        category: 'cripto',
+        sentiment: classifyFinancialSentiment(a.title),
+        isBinance: true,
+      }));
   } catch {
     return [];
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -147,8 +174,8 @@ export async function GET(request: NextRequest) {
   const requested = searchParams.get('category') || 'todas';
   const categories = CATEGORIES.includes(requested) ? [requested] : CATEGORIES;
 
-  const rssJobs = categories.flatMap((cat) =>
-    FEEDS[cat].map(async (url) => {
+  const rssJobs: Promise<NewsItem[]>[] = categories.flatMap((cat) =>
+    FEEDS[cat].map(async (url): Promise<NewsItem[]> => {
       try {
         const feed = await parser.parseURL(url);
         return (feed.items ?? [])
@@ -157,9 +184,10 @@ export async function GET(request: NextRequest) {
             const isGoogle = url.includes('news.google.com');
             const parsed = isGoogle ? splitGoogleTitle(item.title as string) : null;
             const title = (parsed?.title ?? (item.title as string)).trim();
+            const itemSource = (item as RssItemWithSource).source;
             const rawSource =
-              (typeof (item as any).source === 'string' && (item as any).source.trim()
-                ? (item as any).source
+              (typeof itemSource === 'string' && itemSource.trim()
+                ? itemSource
                 : parsed?.source) ??
               (typeof item.creator === 'string' ? item.creator : feed.title) ??
               'RSS';
@@ -167,7 +195,7 @@ export async function GET(request: NextRequest) {
             const isBinance =
               cleanSource.toLowerCase().includes('binance') ||
               title.toLowerCase().includes('binance') ||
-              item.link?.includes('binance.com');
+              Boolean(item.link?.includes('binance.com'));
 
             return {
               title,
@@ -188,11 +216,13 @@ export async function GET(request: NextRequest) {
 
   // Si piden 'cripto' o 'todas', consultamos también el portal oficial de Binance
   const shouldFetchBinance = requested === 'cripto' || requested === 'todas';
-  const binanceJob = shouldFetchBinance ? fetchBinanceOfficialAnnouncements() : Promise.resolve([]);
+  const binanceJob: Promise<NewsItem[]> = shouldFetchBinance
+    ? fetchBinanceOfficialAnnouncements()
+    : Promise.resolve([]);
 
   const settled = await Promise.allSettled([...rssJobs, binanceJob]);
   const items = settled
-    .filter((r): r is PromiseFulfilledResult<any[]> => r.status === 'fulfilled')
+    .filter((r): r is PromiseFulfilledResult<NewsItem[]> => r.status === 'fulfilled')
     .flatMap((r) => r.value);
 
   const seenLinks = new Set<string>();

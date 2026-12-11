@@ -396,9 +396,11 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
         </div>
 
         <button
+          type="button"
           onClick={fetchBolsaNews}
           disabled={loading}
-          className="p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors flex-shrink-0"
+          aria-label="Actualizar noticias bursátiles"
+          className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors flex-shrink-0 cursor-pointer"
           title="Actualizar noticias bursátiles"
         >
           <RefreshCw size={13} className={loading ? 'animate-spin text-gold' : ''} />
@@ -406,7 +408,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
       </div>
 
       {/* Píldoras de Filtro: Todo | Habló Fed / Líderes | Balances & Lanzamientos | Mercados */}
-      <div className="flex items-center gap-1.5 py-2.5 border-b border-line/60 overflow-x-auto no-scrollbar">
+      <div className="flex items-center flex-wrap gap-1.5 py-2.5 border-b border-line/60">
         {(
           [
             { key: 'todo', label: 'Todo', icon: <Sparkles size={11} /> },
@@ -419,7 +421,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] text-[11px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] text-[11px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
               filter === tab.key
                 ? 'bg-gold text-bg border-gold font-semibold'
                 : 'bg-bg2 text-dim border-line hover:text-text'
@@ -457,10 +459,11 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {UPCOMING_EARNINGS.map((ev) => (
-                  <div
+                  <button
                     key={ev.symbol}
+                    type="button"
                     onClick={() => onSelectTicker?.(ev.symbol, ev.name)}
-                    className="p-2.5 rounded-[6px] bg-bg2/80 border border-line hover:border-gold/50 transition-all cursor-pointer group"
+                    className="w-full text-left p-2.5 rounded-[6px] bg-bg2/80 border border-line hover:border-gold/50 transition-all cursor-pointer group"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
@@ -470,7 +473,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                             <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
                               {ev.symbol}
                             </span>
-                            <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-gold">
+                            <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-gold whitespace-nowrap shrink-0">
                               {ev.quarter}
                             </span>
                           </div>
@@ -479,7 +482,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                       </div>
 
                       <span
-                        className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border flex-shrink-0 ${
+                        className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border flex-shrink-0 whitespace-nowrap ${
                           ev.timing === 'After-hours'
                             ? 'bg-gold/10 text-gold border-gold/25'
                             : 'bg-teal/10 text-teal border-teal/25'
@@ -489,13 +492,13 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-line/50 text-[10.5px] font-mono">
-                      <span className="text-dim">{ev.dateLabel}</span>
-                      <span className="text-text">
+                    <div className="flex items-center justify-between gap-2 flex-wrap mt-2 pt-1.5 border-t border-line/50 text-[10.5px] font-mono tabular-nums">
+                      <span className="text-dim whitespace-nowrap">{ev.dateLabel}</span>
+                      <span className="text-text whitespace-nowrap">
                         BPA Est: <b className="text-gold">{ev.epsEst}</b> · <span className="text-dim">{ev.revEst}</span>
                       </span>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -515,10 +518,11 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                   const surprisePct = ((ev.epsActual - ev.epsEst) / Math.abs(ev.epsEst)) * 100;
 
                   return (
-                    <div
+                    <button
                       key={ev.symbol}
+                      type="button"
                       onClick={() => onSelectTicker?.(ev.symbol, ev.name)}
-                      className="p-2.5 rounded-[6px] bg-bg2/60 border border-line hover:border-gold/40 transition-all cursor-pointer group"
+                      className="w-full text-left p-2.5 rounded-[6px] bg-bg2/60 border border-line hover:border-gold/40 transition-all cursor-pointer group"
                     >
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2 min-w-0">
@@ -529,19 +533,19 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                                 {ev.symbol}
                               </span>
                               <span className="text-[11px] text-dim">{ev.name}</span>
-                              <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-dim">
+                              <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-dim whitespace-nowrap shrink-0">
                                 {ev.quarter}
                               </span>
                             </div>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 font-mono text-[10.5px]">
+                        <div className="flex items-center gap-2 font-mono tabular-nums text-[10.5px]">
                           <span className="text-dim">
                             BPA: <b className="text-text">{fmtPrice(ev.epsActual)}</b> vs {fmtPrice(ev.epsEst)}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold border ${
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold border whitespace-nowrap ${
                               ev.beat
                                 ? 'bg-teal/15 text-teal border-teal/30'
                                 : 'bg-red/15 text-red border-red/30'
@@ -556,7 +560,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
                       <p className="text-[11.5px] text-dim mt-1.5 leading-snug pl-0.5">
                         {ev.guidanceSummary}
                       </p>
-                    </div>
+                    </button>
                   );
                 })}
               </div>

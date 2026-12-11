@@ -10,7 +10,7 @@ import {
 } from '@/lib/argentina';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { AssetLogo } from '@/components/common/AssetLogo';
-import { ModularGrid, ModularLayoutItem } from '@/components/common/ModularGrid';
+import { ModularGrid, ModularBreakpoint, ModularLayoutItem } from '@/components/common/ModularGrid';
 import { PriceCell, ChangeCell } from '@/components/common/PriceCell';
 import { Sparkline } from '@/components/common/Sparkline';
 import { TimeframeControl } from '@/components/common/TimeframeHeader';
@@ -42,6 +42,25 @@ const AR_MACRO_DEFAULT_LAYOUT: ModularLayoutItem[] = [
   { i: 'ar-riesgo', x: 10, y: 0, w: 2, h: 3, minW: 2, minH: 3 },
 ];
 
+const AR_MACRO_DEFAULT_LAYOUTS: Partial<Record<ModularBreakpoint, ModularLayoutItem[]>> = {
+  xs: [
+    { i: 'ar-blue', x: 0, y: 0, w: 2, h: 3, minW: 2, minH: 3 },
+    { i: 'ar-mep', x: 2, y: 0, w: 2, h: 3, minW: 2, minH: 3 },
+    { i: 'ar-ccl', x: 0, y: 3, w: 2, h: 3, minW: 2, minH: 3 },
+    { i: 'ar-oficial', x: 2, y: 3, w: 2, h: 3, minW: 2, minH: 3 },
+    { i: 'ar-brecha', x: 0, y: 6, w: 2, h: 3, minW: 2, minH: 3 },
+    { i: 'ar-riesgo', x: 2, y: 6, w: 2, h: 3, minW: 2, minH: 3 },
+  ],
+  xxs: [
+    { i: 'ar-blue', x: 0, y: 0, w: 1, h: 3, minW: 1, minH: 3 },
+    { i: 'ar-mep', x: 1, y: 0, w: 1, h: 3, minW: 1, minH: 3 },
+    { i: 'ar-ccl', x: 0, y: 3, w: 1, h: 3, minW: 1, minH: 3 },
+    { i: 'ar-oficial', x: 1, y: 3, w: 1, h: 3, minW: 1, minH: 3 },
+    { i: 'ar-brecha', x: 0, y: 6, w: 1, h: 3, minW: 1, minH: 3 },
+    { i: 'ar-riesgo', x: 1, y: 6, w: 1, h: 3, minW: 1, minH: 3 },
+  ],
+};
+
 const AR_CEDEARS_DEFAULT_LAYOUT: ModularLayoutItem[] = [
   { i: 'cedears-table', x: 0, y: 0, w: 12, h: 15, minW: 6, minH: 8 },
 ];
@@ -65,6 +84,17 @@ const AR_CALC_DEFAULT_LAYOUT: ModularLayoutItem[] = [
   { i: 'calc-cedear', x: 0, y: 0, w: 6, h: 12, minW: 4, minH: 9 },
   { i: 'calc-mep', x: 6, y: 0, w: 6, h: 12, minW: 4, minH: 9 },
 ];
+
+const AR_CALC_DEFAULT_LAYOUTS: Partial<Record<ModularBreakpoint, ModularLayoutItem[]>> = {
+  xs: [
+    { i: 'calc-cedear', x: 0, y: 0, w: 4, h: 16, minW: 4, minH: 13 },
+    { i: 'calc-mep', x: 0, y: 16, w: 4, h: 16, minW: 4, minH: 13 },
+  ],
+  xxs: [
+    { i: 'calc-cedear', x: 0, y: 0, w: 2, h: 16, minW: 2, minH: 13 },
+    { i: 'calc-mep', x: 0, y: 16, w: 2, h: 16, minW: 2, minH: 13 },
+  ],
+};
 
 export const ArgentinaView = () => {
   const [tab, setTab] = useState<TabMode>('cedears');
@@ -234,7 +264,14 @@ export const ArgentinaView = () => {
       </div>
 
       {/* Panel Superior Modular: Dólares y Riesgo País */}
-      <ModularGrid layoutId="argentina-macro" defaultLayout={AR_MACRO_DEFAULT_LAYOUT} rowHeight={30} margin={[10, 10]} showToolbar={false}>
+      <ModularGrid
+        layoutId="argentina-macro"
+        defaultLayout={AR_MACRO_DEFAULT_LAYOUT}
+        defaultLayouts={AR_MACRO_DEFAULT_LAYOUTS}
+        rowHeight={30}
+        margin={[10, 10]}
+        showToolbar={false}
+      >
         <div key="ar-blue" className="w-full h-full">
           <div className="bg-card border border-line p-3 rounded-[6px] w-full h-full flex flex-col justify-between">
             <div className="draggable-handle text-[11px] text-dim flex items-center justify-between">
@@ -296,15 +333,15 @@ export const ArgentinaView = () => {
         </div>
 
         <div key="ar-brecha" className="w-full h-full">
-          <div className="bg-card border border-line p-3 rounded-[6px] w-full h-full flex flex-col justify-between">
-            <div className="draggable-handle text-[11px] text-dim flex items-center justify-between">
-              <span>Brecha Cambiaria</span>
-              <span className="text-[9px] text-dim">MEP vs BNA</span>
+          <div className="bg-card border border-line p-2.5 sm:p-3 rounded-[6px] w-full h-full flex flex-col justify-between">
+            <div className="draggable-handle text-[10.5px] sm:text-[11px] text-dim flex items-center justify-between gap-1">
+              <span className="whitespace-nowrap truncate">Brecha Cambiaria</span>
+              <span className="text-[9px] text-dim whitespace-nowrap flex-shrink-0">MEP/BNA</span>
             </div>
             <div className="text-[17px] font-mono font-semibold mt-1 text-teal">
               <ChangeCell change={brechaMep} loading={!arIndicators} />
             </div>
-            <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums">
+            <div className="text-[10px] text-dim mt-0.5 font-mono tabular-nums whitespace-nowrap truncate">
               CCL vs Of: {fmtPct(brechaCcl)}
             </div>
           </div>
@@ -320,7 +357,7 @@ export const ArgentinaView = () => {
               {riskCountry != null ? (
                 `${riskCountry.toLocaleString('es-AR')} pb`
               ) : (
-                <span className="inline-block h-4 w-16 animate-pulse rounded bg-white/10 align-middle" />
+                <span className="inline-block h-4 w-16 animate-pulse rounded bg-line/40 align-middle" />
               )}
             </div>
             <div className="text-[10px] text-dim mt-0.5">
@@ -331,21 +368,23 @@ export const ArgentinaView = () => {
       </ModularGrid>
 
       {/* Selector de sub-pestañas */}
-      <div className="flex border-b border-line gap-2">
+      <div className="flex border-b border-line gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar max-w-full">
         <button
+          type="button"
           onClick={() => setTab('cedears')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-[13px] border-b-2 font-medium transition-colors ${
+          className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-2 text-[12px] sm:text-[13px] border-b-2 font-medium transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${
             tab === 'cedears' ? 'border-gold text-gold' : 'border-transparent text-dim hover:text-text'
           }`}
         >
           <TrendingUp size={15} />
           <span>CEDEARs &amp; Ratios</span>
-          <span className="text-[10px] bg-bg2 px-1.5 py-0.2 rounded font-mono text-dim">{CEDEARS_LIST.length}</span>
+          <span className="text-[10px] bg-bg2 px-1.5 py-0.2 rounded font-mono text-dim tabular-nums">{CEDEARS_LIST.length}</span>
         </button>
 
         <button
+          type="button"
           onClick={() => setTab('bonos')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-[13px] border-b-2 font-medium transition-colors ${
+          className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-2 text-[12px] sm:text-[13px] border-b-2 font-medium transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${
             tab === 'bonos' ? 'border-gold text-gold' : 'border-transparent text-dim hover:text-text'
           }`}
         >
@@ -354,8 +393,9 @@ export const ArgentinaView = () => {
         </button>
 
         <button
+          type="button"
           onClick={() => setTab('calculadora')}
-          className={`flex items-center gap-1.5 px-3 py-2 text-[13px] border-b-2 font-medium transition-colors ${
+          className={`flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 sm:px-3 py-2 text-[12px] sm:text-[13px] border-b-2 font-medium transition-colors whitespace-nowrap flex-shrink-0 cursor-pointer ${
             tab === 'calculadora' ? 'border-gold text-gold' : 'border-transparent text-dim hover:text-text'
           }`}
         >
@@ -380,9 +420,10 @@ export const ArgentinaView = () => {
                 ] as const
               ).map((cat) => (
                 <button
+                  type="button"
                   key={cat.key}
                   onClick={() => setCategoryFilter(cat.key)}
-                  className={`text-[11.5px] px-2.5 py-1 rounded-[4px] border transition-colors ${
+                  className={`min-h-[40px] sm:min-h-0 text-[11.5px] px-3 sm:px-2.5 py-1 rounded-[4px] border transition-colors cursor-pointer ${
                     categoryFilter === cat.key
                       ? 'bg-card border-gold text-gold font-medium'
                       : 'bg-bg2 border-line text-dim hover:text-text'
@@ -393,14 +434,15 @@ export const ArgentinaView = () => {
               ))}
             </div>
 
-            <div className="relative min-w-[200px]">
+            <div className="relative w-full sm:w-64">
               <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-dim" />
               <input
                 type="text"
-                placeholder="Buscar CEDEAR (ej: SPY, NVDA)..."
+                aria-label="Buscar CEDEAR"
+                placeholder="Buscar CEDEAR (SPY, NVDA)..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full bg-card border border-line rounded-[5px] pl-8 pr-3 py-1.5 text-[16px] sm:text-[12.5px] focus:outline-none focus:border-gold"
+                className="w-full min-h-[40px] sm:min-h-0 bg-card border border-line rounded-[5px] pl-8 pr-3 py-1.5 text-[16px] sm:text-[12.5px] focus:outline-none focus:border-gold"
               />
             </div>
           </div>
@@ -423,7 +465,7 @@ export const ArgentinaView = () => {
                   <tr className="bg-bg2 text-dim border-b border-line text-[11px] uppercase tracking-wider">
                     <th
                       onClick={() => toggleSort('ticker')}
-                      className={`p-3 cursor-pointer select-none hover:text-text ${
+                      className={`p-3 cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.field === 'ticker' ? 'text-gold' : ''
                       }`}
                     >
@@ -431,16 +473,16 @@ export const ArgentinaView = () => {
                     </th>
                     <th
                       onClick={() => toggleSort('name')}
-                      className={`p-3 cursor-pointer select-none hover:text-text ${
+                      className={`p-3 cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.field === 'name' ? 'text-gold' : ''
                       }`}
                     >
                       Nombre <span className="text-[9px] ml-0.5">{sortArrow('name')}</span>
                     </th>
-                    <th className="p-3 text-center">Ratio BYMA</th>
+                    <th className="p-3 text-center whitespace-nowrap">Ratio BYMA</th>
                     <th
                       onClick={() => toggleSort('usd')}
-                      className={`p-3 text-right cursor-pointer select-none hover:text-text ${
+                      className={`p-3 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.field === 'usd' ? 'text-gold' : ''
                       }`}
                     >
@@ -448,13 +490,13 @@ export const ArgentinaView = () => {
                     </th>
                     <th
                       onClick={() => toggleSort('ars')}
-                      className={`p-3 text-right cursor-pointer select-none hover:text-text ${
+                      className={`p-3 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.field === 'ars' ? 'text-gold' : ''
                       }`}
                     >
                       Teórico ARS (CCL) <span className="text-[9px] ml-0.5">{sortArrow('ars')}</span>
                     </th>
-                    <th className="p-3 text-right">
+                    <th className="p-3 text-right whitespace-nowrap">
                       <TimeframeControl
                         timeframe={timeframe}
                         onTimeframeChange={setTimeframe}
@@ -467,13 +509,13 @@ export const ArgentinaView = () => {
                     </th>
                     <th
                       onClick={() => toggleSort('volume')}
-                      className={`p-3 text-right cursor-pointer select-none hover:text-text hidden lg:table-cell ${
+                      className={`p-3 text-right cursor-pointer select-none hover:text-text hidden lg:table-cell whitespace-nowrap ${
                         sort.field === 'volume' ? 'text-gold' : ''
                       }`}
                     >
                       Volumen <span className="text-[9px] ml-0.5">{sortArrow('volume')}</span>
                     </th>
-                    <th className="p-3 text-center">Gráfico</th>
+                    <th className="p-3 text-center whitespace-nowrap">Gráfico</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -489,7 +531,7 @@ export const ArgentinaView = () => {
                     return (
                       <tr
                         key={item.ticker}
-                        className="hover:bg-[#1a2030] transition-colors cursor-pointer"
+                        className="hover:bg-bg2 transition-colors cursor-pointer"
                         onClick={() => openCedearChart(item)}
                       >
                         <td className="p-3 font-mono font-semibold text-text">
@@ -499,32 +541,33 @@ export const ArgentinaView = () => {
                           </div>
                         </td>
                         <td className="p-3 text-dim truncate max-w-[180px]">{item.name}</td>
-                        <td className="p-3 text-center font-mono text-[11.5px]">
+                        <td className="p-3 text-center font-mono text-[11.5px] tabular-nums whitespace-nowrap">
                           <span className="bg-bg2 border border-line px-1.5 py-0.5 rounded text-gold">
                             {item.ratio}:1
                           </span>
                         </td>
-                        <td className="p-3 text-right font-mono">
+                        <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                           <PriceCell price={usdPrice} currency="$" loading={loadingQuotes && usdPrice == null} />
                         </td>
-                        <td className="p-3 text-right font-mono font-semibold text-teal">
+                        <td className="p-3 text-right font-mono font-semibold text-teal tabular-nums whitespace-nowrap">
                           <PriceCell price={arsPrice} currency="$" loading={loadingQuotes && arsPrice == null} />
                         </td>
-                        <td className="p-3 text-right font-mono">
+                        <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                           <ChangeCell change={change} loading={loadingQuotes && change == null} />
                         </td>
-                        <td className="p-3 text-right font-mono text-dim text-[11.5px] hidden lg:table-cell tabular-nums">
+                        <td className="p-3 text-right font-mono text-dim text-[11.5px] hidden lg:table-cell tabular-nums whitespace-nowrap">
                           {fmtCompact(q?.volume)}
                         </td>
-                        <td className="p-3 text-center">
+                        <td className="p-2 sm:p-3 text-center">
                           <div className="flex items-center justify-center gap-2">
                             <Sparkline data={q?.bars ?? []} change={change ?? 0} width={68} height={22} />
                             <button
+                              type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 openCedearChart(item);
                               }}
-                              className="text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2 py-0.5 rounded text-dim hover:text-gold transition-colors"
+                              className="min-h-[40px] sm:min-h-0 inline-flex items-center text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2.5 sm:px-2 py-0.5 rounded text-dim hover:text-gold transition-colors cursor-pointer"
                               title="Ver gráfico en panel lateral"
                             >
                               Vela
@@ -534,7 +577,7 @@ export const ArgentinaView = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={(e) => e.stopPropagation()}
-                              className="text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2 py-0.5 rounded text-dim hover:text-gold transition-colors inline-flex items-center gap-0.5 font-mono"
+                              className="min-h-[40px] sm:min-h-0 inline-flex items-center justify-center gap-0.5 text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2.5 sm:px-2 py-0.5 rounded text-dim hover:text-gold transition-colors font-mono"
                               title={`Ver ${item.ticker} en TradingView`}
                             >
                               <span>TV</span>
@@ -552,11 +595,11 @@ export const ArgentinaView = () => {
           </div>
           </ModularGrid>
 
-          <div className="text-[11px] text-dim flex items-center justify-between px-1">
-            <span>
-              💡 <b>¿Cómo se calcula el precio en pesos?</b> <code>(Precio USD / Ratio) × Dólar CCL actual ({fmtPrice(cclPrice || null)})</code>.
+          <div className="text-[11px] text-dim flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 pb-2">
+            <span className="leading-relaxed">
+              💡 <b>¿Cómo se calcula el precio en pesos?</b> <code className="tabular-nums">(Precio USD / Ratio) × Dólar CCL actual ({fmtPrice(cclPrice || null)})</code>.
             </span>
-            <span>Hacé click en cualquier fila para ver el gráfico técnico.</span>
+            <span className="flex-shrink-0">Hacé click en cualquier fila para ver el gráfico técnico.</span>
           </div>
         </div>
       )}
@@ -607,19 +650,19 @@ export const ArgentinaView = () => {
                 <table className="w-full text-left text-[12.5px] border-collapse">
                   <thead className="sticky top-0 z-10">
                     <tr className="bg-bg2 text-dim border-b border-line text-[11px] uppercase tracking-wider">
-                      <th className="p-3">Bono</th>
-                      <th className="p-3">Legislación</th>
-                      <th className="p-3">Vencimiento</th>
-                      <th className="p-3 text-center">Cupón</th>
-                      <th className="p-3 text-right">Paridad Ref.</th>
-                      <th className="p-3 text-right">TIR Estimada</th>
-                      <th className="p-3">Uso Principal en la City</th>
-                      <th className="p-3 text-center">Gráfico</th>
+                      <th className="p-3 whitespace-nowrap">Bono</th>
+                      <th className="p-3 whitespace-nowrap">Legislación</th>
+                      <th className="p-3 whitespace-nowrap">Vencimiento</th>
+                      <th className="p-3 text-center whitespace-nowrap">Cupón</th>
+                      <th className="p-3 text-right whitespace-nowrap">Paridad Ref.</th>
+                      <th className="p-3 text-right whitespace-nowrap">TIR Estimada</th>
+                      <th className="p-3 whitespace-nowrap">Uso Principal en la City</th>
+                      <th className="p-3 text-center whitespace-nowrap">Gráfico</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
                     {BONOS_SOBERANOS.map((b) => (
-                      <tr key={b.ticker} className="hover:bg-[#1a2030] transition-colors">
+                      <tr key={b.ticker} className="hover:bg-bg2 transition-colors">
                         <td className="p-3 font-mono font-bold text-gold">
                           <div className="flex items-center gap-2">
                             <AssetLogo symbol={b.ticker} type="stock" size={22} />
@@ -637,17 +680,17 @@ export const ArgentinaView = () => {
                             {b.legislation}
                           </span>
                         </td>
-                        <td className="p-3 font-mono text-dim text-[11.5px]">{b.maturity}</td>
-                        <td className="p-3 text-center font-mono text-[11.5px] text-dim">{b.coupon}</td>
-                        <td className="p-3 text-right font-mono font-semibold text-text">{b.paridadRef}%</td>
-                        <td className="p-3 text-right font-mono font-semibold text-teal">{b.tirRef}%</td>
+                        <td className="p-3 font-mono text-dim text-[11.5px] tabular-nums whitespace-nowrap">{b.maturity}</td>
+                        <td className="p-3 text-center font-mono text-[11.5px] text-dim tabular-nums whitespace-nowrap">{b.coupon}</td>
+                        <td className="p-3 text-right font-mono font-semibold text-text tabular-nums whitespace-nowrap">{b.paridadRef}%</td>
+                        <td className="p-3 text-right font-mono font-semibold text-teal tabular-nums whitespace-nowrap">{b.tirRef}%</td>
                         <td className="p-3 text-dim text-[12px]">{b.useCase}</td>
-                        <td className="p-3 text-center">
+                        <td className="p-2 sm:p-3 text-center">
                           <a
                             href={getTradingViewUrl(b.ticker)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2 py-0.5 rounded text-dim hover:text-gold transition-colors inline-flex items-center gap-1 font-mono"
+                            className="min-h-[40px] sm:min-h-0 text-[11px] bg-bg2 hover:bg-card border border-line hover:border-gold px-2.5 sm:px-2 py-0.5 rounded text-dim hover:text-gold transition-colors inline-flex items-center justify-center gap-1 font-mono"
                             title={`Abrir ${b.ticker} en TradingView`}
                           >
                             <span>TV</span>
@@ -687,10 +730,10 @@ export const ArgentinaView = () => {
 
       {/* PESTAÑA 3: CALCULADORAS DEL INVERSOR ARGENTINO */}
       {tab === 'calculadora' && (
-        <ModularGrid layoutId="argentina-calc" defaultLayout={AR_CALC_DEFAULT_LAYOUT} rowHeight={32}>
+        <ModularGrid layoutId="argentina-calc" defaultLayout={AR_CALC_DEFAULT_LAYOUT} defaultLayouts={AR_CALC_DEFAULT_LAYOUTS} rowHeight={32}>
           {/* Calculadora de CEDEARs */}
           <div key="calc-cedear" className="w-full h-full">
-            <div className="bg-card border border-line p-5 rounded-[6px] w-full h-full flex flex-col space-y-4 overflow-y-auto">
+            <div className="bg-card border border-line p-4 sm:p-5 rounded-[6px] w-full h-full flex flex-col space-y-3.5 sm:space-y-4 overflow-y-auto">
               <div className="draggable-handle flex items-center gap-2 border-b border-line pb-3 flex-shrink-0">
                 <Calculator className="text-gold" size={18} />
                 <div>
@@ -704,7 +747,7 @@ export const ArgentinaView = () => {
               <select
                 value={calcTicker}
                 onChange={(e) => setCalcTicker(e.target.value)}
-                className="w-full bg-bg2 border border-line rounded-[5px] p-2 text-[16px] sm:text-[13px] text-text focus:outline-none focus:border-gold"
+                className="w-full min-h-[42px] sm:min-h-0 bg-bg2 border border-line rounded-[5px] p-2 text-[16px] sm:text-[13px] text-text focus:outline-none focus:border-gold"
               >
                 {CEDEARS_LIST.map((c) => (
                   <option key={c.ticker} value={c.ticker}>
@@ -722,7 +765,7 @@ export const ArgentinaView = () => {
                   type="number"
                   value={calcArsAmount}
                   onChange={(e) => setCalcArsAmount(e.target.value)}
-                  className="w-full bg-bg2 border border-line rounded-[5px] pl-7 pr-3 py-2 text-[16px] sm:text-[13.5px] font-mono focus:outline-none focus:border-gold"
+                  className="w-full min-h-[42px] sm:min-h-0 bg-bg2 border border-line rounded-[5px] pl-7 pr-3 py-2 text-[16px] sm:text-[13.5px] font-mono tabular-nums focus:outline-none focus:border-gold"
                 />
               </div>
             </div>
@@ -764,7 +807,7 @@ export const ArgentinaView = () => {
 
           {/* Calculadora de Dólar MEP */}
           <div key="calc-mep" className="w-full h-full">
-            <div className="bg-card border border-line p-5 rounded-[6px] w-full h-full flex flex-col space-y-4 overflow-y-auto">
+            <div className="bg-card border border-line p-4 sm:p-5 rounded-[6px] w-full h-full flex flex-col space-y-3.5 sm:space-y-4 overflow-y-auto">
               <div className="draggable-handle flex items-center gap-2 border-b border-line pb-3 flex-shrink-0">
                 <ArrowRightLeft className="text-teal" size={18} />
                 <div>
@@ -781,7 +824,7 @@ export const ArgentinaView = () => {
                   type="number"
                   value={mepPesosInput}
                   onChange={(e) => setMepPesosInput(e.target.value)}
-                  className="w-full bg-bg2 border border-line rounded-[5px] pl-7 pr-3 py-2 text-[16px] sm:text-[13.5px] font-mono focus:outline-none focus:border-gold"
+                  className="w-full min-h-[42px] sm:min-h-0 bg-bg2 border border-line rounded-[5px] pl-7 pr-3 py-2 text-[16px] sm:text-[13.5px] font-mono tabular-nums focus:outline-none focus:border-gold"
                 />
               </div>
             </div>

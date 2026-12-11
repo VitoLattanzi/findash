@@ -67,11 +67,11 @@ export const AssetList = ({
     <div>
       {/* Encabezado de Ordenamiento y Selector de Rango (%) */}
       <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-line text-[11px] font-medium text-dim uppercase tracking-wider px-1">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <button
             type="button"
             onClick={() => toggleSort('name')}
-            className={`hover:text-text transition-colors ${
+            className={`inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-text transition-colors cursor-pointer ${
               sort.key === 'name' ? 'text-gold font-semibold' : ''
             }`}
           >
@@ -80,7 +80,7 @@ export const AssetList = ({
           <button
             type="button"
             onClick={() => toggleSort('price')}
-            className={`hover:text-text transition-colors ${
+            className={`inline-flex items-center min-h-[40px] sm:min-h-0 hover:text-text transition-colors cursor-pointer ${
               sort.key === 'price' ? 'text-gold font-semibold' : ''
             }`}
           >
@@ -121,7 +121,7 @@ export const AssetList = ({
               key={a.symbol ?? a.name}
               className={
                 view === 'list'
-                  ? 'group flex items-center justify-between gap-3 py-2.5 border-b border-line last:border-none hover:bg-[#1a2030] px-1 cursor-pointer'
+                  ? 'group flex items-center justify-between gap-3 py-2.5 border-b border-line last:border-none hover:bg-bg2 px-1 cursor-pointer'
                   : 'group bg-bg2 border border-line rounded-[5px] p-3 cursor-pointer hover:border-gold'
               }
               onClick={() => onAssetClick(a)}
@@ -142,23 +142,25 @@ export const AssetList = ({
               </div>
 
               {view === 'list' && (
-                <div className="w-[90px] h-[30px] flex-shrink-0 hidden sm:block">
-                  <Sparkline data={a.bars} change={a.change ?? 0} width={90} height={30} />
+                <div className="w-[72px] h-[28px] flex-shrink-0 hidden xl:block">
+                  <Sparkline data={a.bars} change={a.change ?? 0} width={72} height={28} />
                 </div>
               )}
 
-              <div className="w-[82px] text-right text-[12px]">
+              <div className="w-[76px] text-right text-[12px] flex-shrink-0">
                 <ChangeCell change={a.change} loading={loading || isPending} />
               </div>
 
               {onRemove && (
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onRemove(a);
                   }}
                   title="Quitar del dashboard"
-                  className="text-dim hover:text-red opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity px-1"
+                  aria-label={`Quitar ${a.name} del dashboard`}
+                  className="text-dim hover:text-red opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 px-1 flex items-center justify-center flex-shrink-0 cursor-pointer"
                 >
                   ✕
                 </button>

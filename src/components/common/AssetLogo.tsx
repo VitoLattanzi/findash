@@ -1,8 +1,14 @@
 'use client';
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { AssetIcon } from '@/components/common/AssetIcon';
 import { CountryFlag } from '@/components/common/CountryFlag';
 import { AssetType } from '@/types';
+
+function isValidImageSrc(url: string): boolean {
+  const u = url.trim();
+  return /^https?:\/\//i.test(u) || u.startsWith('/') || u.startsWith('data:image/');
+}
 
 export interface AssetLogoProps {
   symbol?: string;
@@ -47,25 +53,29 @@ export const AssetLogo = ({
     lg: 'w-8 h-8 text-[13px]',
   }[normalizedSize];
 
+  const pxSize = { xs: 16, sm: 20, md: 24, lg: 32 }[normalizedSize];
+
   // Si se pasa una URL directa (`src`), la envolvemos con fallback seguro a iniciales
-  if (src && !failed) {
+  if (src && isValidImageSrc(src) && !failed) {
     return (
       <span
         aria-hidden
         className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-bg2 border border-line ${dimensions} ${className}`}
       >
-        <img
-          src={src}
+        <Image
+          src={src.trim()}
           alt={symbol || name || 'Logo'}
+          width={pxSize}
+          height={pxSize}
+          unoptimized
           onError={() => setFailed(true)}
           className="w-full h-full object-contain rounded-full"
-          loading="lazy"
         />
       </span>
     );
   }
 
-  if (src && failed) {
+  if (src && (failed || !isValidImageSrc(src))) {
     const clean = (symbol || name || '—').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3) || '—';
     return (
       <span

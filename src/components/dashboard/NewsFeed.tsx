@@ -72,7 +72,8 @@ export const NewsFeed = () => {
             type="button"
             onClick={() => void loadNews(category)}
             disabled={loading}
-            className="p-1.5 rounded bg-bg2 hover:bg-card border border-line text-dim hover:text-text transition-colors disabled:opacity-50 cursor-pointer"
+            aria-label="Actualizar noticias"
+            className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded bg-bg2 hover:bg-card border border-line text-dim hover:text-text transition-colors disabled:opacity-50 cursor-pointer"
             title="Actualizar noticias"
           >
             <RefreshCw size={13} className={loading ? 'animate-spin text-gold' : ''} />
@@ -80,23 +81,33 @@ export const NewsFeed = () => {
         </div>
       </div>
       <div className="bg-card border border-line rounded-[6px] p-4">
-        <div className="mb-4">
-          {['todas', 'macro', 'politica', 'fintech', 'ia', 'cripto'].map((cat) => (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {(
+            [
+              { key: 'todas', label: 'TODAS' },
+              { key: 'macro', label: 'MACRO' },
+              { key: 'politica', label: 'POLÍTICA' },
+              { key: 'fintech', label: 'FINTECH' },
+              { key: 'ia', label: 'IA' },
+              { key: 'cripto', label: 'CRIPTO' },
+            ] as const
+          ).map((cat) => (
             <button
-              key={cat}
-              onClick={() => setCategory(cat)}
-              className={`inline-block bg-bg2 border border-line text-[11.5px] p-[3px_8px] rounded-[4px] cursor-pointer mr-2 mb-1.5 ${
-                category === cat ? 'text-gold border-gold' : 'text-dim'
+              type="button"
+              key={cat.key}
+              onClick={() => setCategory(cat.key)}
+              className={`min-h-[40px] min-w-[40px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center bg-bg2 border text-[11.5px] px-3 sm:px-2 py-1 rounded-[4px] cursor-pointer transition-colors ${
+                category === cat.key ? 'text-gold border-gold font-semibold' : 'text-dim border-line hover:text-text'
               }`}
             >
-              {cat.toUpperCase()}
+              {cat.label}
             </button>
           ))}
         </div>
         {loading ? (
           <div className="space-y-2 py-1">
             {[0, 1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-10 rounded bg-white/5 animate-pulse" />
+              <div key={i} className="h-10 rounded bg-line/40 animate-pulse" />
             ))}
           </div>
         ) : error ? (

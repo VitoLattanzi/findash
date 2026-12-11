@@ -1,5 +1,13 @@
 import { NextResponse } from 'next/server';
 
+interface FngApiResponse {
+  data?: Array<{
+    value?: string | number;
+    value_classification?: string;
+    timestamp?: string | number;
+  }>;
+}
+
 export async function GET() {
   try {
     const res = await fetch('https://api.alternative.me/fng/?limit=1', {
@@ -7,7 +15,7 @@ export async function GET() {
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) throw new Error('bad status');
-    const json: any = await res.json();
+    const json = (await res.json()) as FngApiResponse;
     const item = json?.data?.[0];
     const value = Number(item?.value);
     if (!Number.isFinite(value)) throw new Error('bad payload');
