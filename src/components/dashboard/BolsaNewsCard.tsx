@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Newspaper,
   ExternalLink,
@@ -57,33 +57,6 @@ export interface LatestEarningsEvent {
 // Calendario de Próximos Balances & Eventos (Inspiración Quartr)
 const UPCOMING_EARNINGS: UpcomingEarningsEvent[] = [
   {
-    symbol: 'CRM',
-    name: 'Salesforce Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '03 Dic · 16:05 ET',
-    timing: 'After-hours',
-    epsEst: '$2,44',
-    revEst: '$9,35B',
-  },
-  {
-    symbol: 'AVGO',
-    name: 'Broadcom Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '10 Dic · 16:15 ET',
-    timing: 'After-hours',
-    epsEst: '$1,39',
-    revEst: '$14,0B',
-  },
-  {
-    symbol: 'ORCL',
-    name: 'Oracle Corp.',
-    quarter: 'Q4 2026',
-    dateLabel: '09 Dic · 16:05 ET',
-    timing: 'After-hours',
-    epsEst: '$1,48',
-    revEst: '$14,1B',
-  },
-  {
     symbol: 'ADBE',
     name: 'Adobe Inc.',
     quarter: 'Q4 2026',
@@ -102,6 +75,24 @@ const UPCOMING_EARNINGS: UpcomingEarningsEvent[] = [
     revEst: '$62,1B',
   },
   {
+    symbol: 'CRM',
+    name: 'Salesforce Inc.',
+    quarter: 'Q4 2026',
+    dateLabel: '17 Dic · 16:05 ET',
+    timing: 'After-hours',
+    epsEst: '$2,44',
+    revEst: '$9,35B',
+  },
+  {
+    symbol: 'ORCL',
+    name: 'Oracle Corp.',
+    quarter: 'Q4 2026',
+    dateLabel: '18 Dic · 16:05 ET',
+    timing: 'After-hours',
+    epsEst: '$1,48',
+    revEst: '$14,1B',
+  },
+  {
     symbol: 'NKE',
     name: 'NIKE Inc.',
     quarter: 'Q4 2026',
@@ -109,6 +100,15 @@ const UPCOMING_EARNINGS: UpcomingEarningsEvent[] = [
     timing: 'After-hours',
     epsEst: '$0,63',
     revEst: '$12,1B',
+  },
+  {
+    symbol: 'AVGO',
+    name: 'Broadcom Inc.',
+    quarter: 'Q4 2026',
+    dateLabel: '22 Dic · 16:15 ET',
+    timing: 'After-hours',
+    epsEst: '$1,39',
+    revEst: '$14,0B',
   },
 ];
 
@@ -218,7 +218,7 @@ function cleanSourceLabel(raw: string): string {
 function classifyNewsItem(item: RawNewsItem): EnrichedNewsItem {
   const t = item.title.toLowerCase();
   const cleanSource = cleanSourceLabel(item.source);
-  const sentiment = classifyFinancialSentiment(item.title);
+  const sentiment = item.sentiment ?? classifyFinancialSentiment(item.title);
 
   for (const sp of SPEAKER_KEYWORDS) {
     if (sp.match.some((kw) => t.includes(kw))) {
@@ -253,37 +253,6 @@ function classifyNewsItem(item: RawNewsItem): EnrichedNewsItem {
   };
 }
 
-const FALLBACK_BOLSA_NEWS: RawNewsItem[] = [
-  {
-    title: 'Jerome Powell señala que la Reserva Federal evaluará datos de inflación antes de próximos recortes de tasas',
-    link: 'https://www.federalreserve.gov',
-    pubDate: '',
-    source: 'Wall Street Wire',
-    sentiment: 'neutral',
-  },
-  {
-    title: 'Nvidia presenta nueva arquitectura de chips para centros de datos de IA y supera expectativas de ingresos',
-    link: 'https://www.cnbc.com',
-    pubDate: '',
-    source: 'MarketWatch',
-    sentiment: 'positivo',
-  },
-  {
-    title: 'El S&P 500 y el Nasdaq operan con firmeza impulsados por balances del sector tecnológico y consumo',
-    link: 'https://finance.yahoo.com',
-    pubDate: '',
-    source: 'Yahoo Finance',
-    sentiment: 'positivo',
-  },
-  {
-    title: 'Oro y petróleo registran alta volatilidad tras declaraciones sobre tasas del Tesoro de EE.UU. a 10 años',
-    link: 'https://www.bloomberg.com',
-    pubDate: '',
-    source: 'Bloomberg',
-    sentiment: 'neutral',
-  },
-];
-
 interface BolsaNewsCardProps {
   onSelectTicker?: (symbol: string, name: string) => void;
 }
@@ -291,33 +260,46 @@ interface BolsaNewsCardProps {
 export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
   const [news, setNews] = useState<RawNewsItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [filter, setFilter] = useState<EventFilter>('todo');
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
   const [nowTick, setNowTick] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const fetchBolsaNews = async () => {
+  const fetchBolsaNews = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetch('/api/news?category=bolsa');
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
-          setNews(data.slice(0, 24));
-        } else {
-          setNews(FALLBACK_BOLSA_NEWS);
-        }
+      const res = await fetch('/api/news?category=bolsa', { signal: controller.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (controller.signal.aborted) return;
+
+      if (Array.isArray(data)) {
+        setNews(data.slice(0, 24));
+        const headerTs = Date.parse(res.headers.get('X-News-Updated-At') ?? '');
+        const ts = Number.isFinite(headerTs) ? headerTs : Date.now();
+        setLastFetchedAt(ts);
+        setNowTick(Date.now());
       } else {
-        setNews(FALLBACK_BOLSA_NEWS);
+        setNews([]);
+        setError('No se pudieron cargar las noticias bursátiles.');
       }
-      const now = Date.now();
-      setLastFetchedAt(now);
-      setNowTick(now);
-    } catch {
-      setNews(FALLBACK_BOLSA_NEWS);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (!controller.signal.aborted) {
+        setError('No se pudieron cargar las noticias bursátiles.');
+      }
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -331,9 +313,10 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
     const timer = setInterval(() => setNowTick(Date.now()), 60_000);
     return () => {
       cancelled = true;
+      abortRef.current?.abort();
       clearInterval(timer);
     };
-  }, []);
+  }, [fetchBolsaNews]);
 
   const enriched = useMemo(() => news.map(classifyNewsItem), [news]);
 
@@ -397,7 +380,7 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
         <button
           type="button"
-          onClick={fetchBolsaNews}
+          onClick={() => void fetchBolsaNews()}
           disabled={loading}
           aria-label="Actualizar noticias bursátiles"
           className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors flex-shrink-0 cursor-pointer"
@@ -608,16 +591,39 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
               />
             ))}
           </div>
-        ) : filteredNews.length === 0 ? (
-          <div className="py-12 text-center text-dim text-[12px] space-y-2">
-            <p>No hay titulares recientes en esta categoría.</p>
+        ) : error && news.length === 0 ? (
+          <div className="py-12 text-center space-y-2.5">
+            <p className="text-red text-[12.5px]">{error}</p>
             <button
               type="button"
-              onClick={() => setFilter('todo')}
-              className="text-gold underline text-[11.5px] font-mono"
+              onClick={() => void fetchBolsaNews()}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
             >
-              Ver todas las noticias ({counts.todo})
+              Reintentar
             </button>
+          </div>
+        ) : filteredNews.length === 0 ? (
+          <div className="py-12 text-center text-dim text-[12px] space-y-2.5">
+            <p>No hay titulares recientes en esta categoría.</p>
+            <div className="flex items-center justify-center gap-2 flex-wrap">
+              {counts.todo > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => setFilter('todo')}
+                  className="min-h-[40px] sm:min-h-0 px-3 py-1 rounded bg-bg2 border border-line text-gold text-[11.5px] font-mono cursor-pointer"
+                >
+                  Ver todas las noticias ({counts.todo})
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void fetchBolsaNews()}
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
+                >
+                  Reintentar
+                </button>
+              )}
+            </div>
           </div>
         ) : (
           <div className="divide-y divide-line/40">

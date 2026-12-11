@@ -509,23 +509,23 @@ export const CryptoView = () => {
 
       {/* Grilla Modular Redimensionable: Heatmap, Altcoins, Memes, Noticias y Ballenas */}
       <ModularGrid layoutId="crypto" defaultLayout={CRYPTO_DEFAULT_LAYOUT} rowHeight={32}>
-        <div key="crypto-heatmap" className="w-full h-full">
+        <div key="crypto-heatmap" className="w-full h-full overflow-hidden">
           <TradingViewCryptoHeatmap />
         </div>
 
-        <div key="crypto-altcoins" className="w-full h-full">
+        <div key="crypto-altcoins" className="w-full h-full overflow-hidden">
           {renderPanel('Altcoins & Capa 1', 'activas', 'altcoin', <Layers size={14} />, altRows)}
         </div>
 
-        <div key="crypto-memecoins" className="w-full h-full">
+        <div key="crypto-memecoins" className="w-full h-full overflow-hidden">
           {renderPanel('Meme Coins Líderes', 'activas', 'memecoin', <Flame size={14} />, memeRows)}
         </div>
 
-        <div key="crypto-news" className="w-full h-full">
+        <div key="crypto-news" className="w-full h-full overflow-hidden">
           <CryptoNewsCard />
         </div>
 
-        <div key="crypto-whales" className="w-full h-full">
+        <div key="crypto-whales" className="w-full h-full overflow-hidden">
           <WhaleTracker />
         </div>
       </ModularGrid>

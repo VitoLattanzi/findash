@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Clock, RefreshCw } from 'lucide-react';
 import { SentimentChip } from '@/components/common/SentimentChip';
 
@@ -19,27 +19,42 @@ export const NewsFeed = () => {
   const [category, setCategory] = useState('todas');
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const loadNews = useCallback(async (cat: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/news?category=${encodeURIComponent(cat)}`);
+      const res = await fetch(`/api/news?category=${encodeURIComponent(cat)}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
+      if (controller.signal.aborted) return;
+
       if (Array.isArray(data)) {
         setNews(data);
-        const ts = Date.now();
+        const headerTs = Date.parse(res.headers.get('X-News-Updated-At') ?? '');
+        const ts = Number.isFinite(headerTs) ? headerTs : Date.now();
         setLastFetchedAt(ts);
-        setNowMs(ts);
+        setNowMs(Date.now());
       } else {
         setNews([]);
-        setError(data?.error || 'No se pudieron cargar las noticias.');
+        setError('No se pudieron cargar las noticias.');
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      if (controller.signal.aborted) return;
       setNews([]);
       setError('No se pudieron cargar las noticias.');
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -51,6 +66,7 @@ export const NewsFeed = () => {
     const timer = setInterval(() => setNowMs(Date.now()), 60_000);
     return () => {
       cancelled = true;
+      abortRef.current?.abort();
       clearInterval(timer);
     };
   }, [category, loadNews]);
@@ -111,9 +127,27 @@ export const NewsFeed = () => {
             ))}
           </div>
         ) : error ? (
-          <div className="text-red text-[12.5px]">{error}</div>
+          <div className="py-6 text-center space-y-2.5">
+            <p className="text-red text-[12.5px]">{error}</p>
+            <button
+              type="button"
+              onClick={() => void loadNews(category)}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
         ) : news.length === 0 ? (
-          <div className="text-dim text-[12.5px]">Sin noticias en esta categoría.</div>
+          <div className="py-6 text-center space-y-2.5">
+            <p className="text-dim text-[12.5px]">Sin noticias recientes en esta categoría.</p>
+            <button
+              type="button"
+              onClick={() => void loadNews(category)}
+              className="min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-[12px] font-mono text-gold hover:text-text transition-colors cursor-pointer"
+            >
+              Reintentar
+            </button>
+          </div>
         ) : (
           <div className="flex flex-col">
             {news.slice(0, 15).map((n, i) => (
@@ -122,7 +156,7 @@ export const NewsFeed = () => {
                   <a href={n.link} target="_blank" rel="noopener noreferrer" className="hover:text-gold block font-medium">
                     {n.title}
                   </a>
-                  <SentimentChip title={n.title} />
+                  <SentimentChip sentiment={n.sentiment} title={n.title} />
                 </div>
                 <span className="text-gold text-[11px] block mt-[2px]">
                   {n.source}

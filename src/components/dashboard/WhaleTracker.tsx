@@ -300,7 +300,7 @@ export const WhaleTracker = () => {
   };
 
   return (
-    <div className="bg-card border border-line rounded-xl p-4 flex flex-col w-full h-full shadow-sm overflow-y-auto md:overflow-hidden">
+    <div className="bg-card border border-line rounded-xl p-4 flex flex-col w-full h-full shadow-sm overflow-y-auto overflow-x-hidden md:overflow-hidden min-w-0">
       {/* Header con Filtro de Umbral Ampliado ($50k | $100k | $250k | $500k) */}
       <div className="draggable-handle flex items-center justify-between pb-3 border-b border-line gap-2 flex-wrap">
         <div className="flex items-center gap-2">
@@ -382,15 +382,15 @@ export const WhaleTracker = () => {
         </div>
 
         {/* Fila de 3 Indicadores Rápidos */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 min-w-0">
           {/* 1. Posicionamiento de Ballenas (Top Trader Long/Short Ratio) */}
-          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[10px] font-mono uppercase text-dim">
+          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-1 flex-wrap mb-1">
+              <span className="text-[10px] font-mono uppercase text-dim truncate">
                 🐋 Top Traders ({posSymbol})
               </span>
               <span
-                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border ${
+                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border whitespace-nowrap ${
                   isAccumulatingLongs
                     ? 'bg-teal/15 text-teal border-teal/30'
                     : 'bg-red/15 text-red border-red/30'
@@ -400,7 +400,7 @@ export const WhaleTracker = () => {
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between font-mono tabular-nums text-[12px] font-bold my-0.5">
+            <div className="flex items-baseline justify-between flex-wrap gap-1 font-mono tabular-nums text-[12px] font-bold my-0.5">
               <span className="text-teal">{longPct}% Long</span>
               <span className="text-dim text-[10px]">vs</span>
               <span className="text-red">{shortPct}% Short</span>
@@ -419,13 +419,13 @@ export const WhaleTracker = () => {
           </div>
 
           {/* 2. Presión Real de Mercado (Taker Buy/Sell Volume 1h) */}
-          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[10px] font-mono uppercase text-dim flex items-center gap-1">
+          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-1 flex-wrap mb-1">
+              <span className="text-[10px] font-mono uppercase text-dim flex items-center gap-1 whitespace-nowrap">
                 <Zap size={10} className="text-gold" /> Presión Taker 1h
               </span>
               <span
-                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border ${
+                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border whitespace-nowrap ${
                   takerTone === 'bull'
                     ? 'bg-teal/15 text-teal border-teal/30'
                     : takerTone === 'bear'
@@ -441,7 +441,7 @@ export const WhaleTracker = () => {
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between my-0.5">
+            <div className="flex items-baseline justify-between flex-wrap gap-1 my-0.5">
               <span className="font-mono tabular-nums font-bold text-[13px] text-text">
                 Ratio {takerRatio.toFixed(2)}x
               </span>
@@ -460,13 +460,13 @@ export const WhaleTracker = () => {
           </div>
 
           {/* 3. Sentimiento & Fondeo (Fear & Greed + Funding Rate) */}
-          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between">
-            <div className="flex items-center justify-between gap-1 mb-1">
-              <span className="text-[10px] font-mono uppercase text-dim flex items-center gap-1">
+          <div className="bg-bg2/90 border border-line rounded-[6px] p-2.5 flex flex-col justify-between min-w-0 overflow-hidden">
+            <div className="flex items-center justify-between gap-1 flex-wrap mb-1">
+              <span className="text-[10px] font-mono uppercase text-dim flex items-center gap-1 whitespace-nowrap">
                 <Gauge size={10} className="text-gold" /> Sentimiento &amp; Fondeo
               </span>
               <span
-                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border ${
+                className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.2 rounded border whitespace-nowrap ${
                   fngVal >= 60
                     ? 'bg-teal/15 text-teal border-teal/30'
                     : fngVal <= 40
@@ -478,7 +478,7 @@ export const WhaleTracker = () => {
               </span>
             </div>
 
-            <div className="flex items-baseline justify-between font-mono tabular-nums my-0.5">
+            <div className="flex items-baseline justify-between flex-wrap gap-1 font-mono tabular-nums my-0.5">
               <span className="text-[13px] font-bold text-text">
                 F&amp;G: <b className="text-gold">{fngVal}</b>/100
               </span>
