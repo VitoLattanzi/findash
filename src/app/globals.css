@@ -28,6 +28,7 @@
   --color-red: var(--red);
   --font-sans: var(--font-plex-mono), ui-monospace, monospace;
   --font-display: var(--font-fraunces), Georgia, serif;
+  --font-editorial: var(--font-editorial), Georgia, "Times New Roman", serif;
   --animate-scroll: scroll 32s linear infinite;
 }
 
@@ -308,4 +309,42 @@ html[data-theme='light'] {
 
 html[data-theme='light'] * {
   scrollbar-color: #cbd5e1 transparent;
+}
+
+/* ============================================================================
+   DIARIO FINANCIERO (NewsFeed Editorial Edition — Scoped to .news-edition)
+   ============================================================================ */
+.font-editorial {
+  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+.news-edition h1,
+.news-edition h2,
+.news-edition h3,
+.news-edition h4 {
+  font-family: var(--font-editorial), Georgia, "Times New Roman", serif;
+}
+
+.news-masthead-rule {
+  border-top: 2px solid var(--text);
+  padding-top: 3px;
+}
+
+.news-masthead-rule-inner {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme='light'] .news-masthead-rule {
+  border-top-color: #111827;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
