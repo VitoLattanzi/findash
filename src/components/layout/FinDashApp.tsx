@@ -115,7 +115,7 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
               Datos con fines informativos y educativos; pueden presentar demoras. No constituye asesoramiento financiero.
             </p>
             <span className="font-mono text-[10px] text-dim/80">
-              FinDash v1.9.3 · Wall St · Cripto · BYMA
+              FinDash v1.9.4 · Wall St · Cripto · BYMA
             </span>
           </footer>
         </main>

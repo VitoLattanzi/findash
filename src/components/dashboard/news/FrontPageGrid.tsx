@@ -78,7 +78,7 @@ export const FrontPageGrid = ({
                 </h2>
 
                 {lead.summary && (
-                  <p className="mt-2.5 text-[14px] sm:text-[15px] leading-[1.52] text-dim line-clamp-3 font-editorial">
+                  <p className="mt-2.5 text-[14px] sm:text-[15px] leading-[1.52] text-dim line-clamp-3 font-editorial break-words">
                     {lead.summary}
                   </p>
                 )}
@@ -114,7 +114,7 @@ export const FrontPageGrid = ({
                 </h2>
 
                 {lead.summary && (
-                  <p className="mt-3 text-[15px] sm:text-[16px] leading-[1.55] text-text/85 font-editorial">
+                  <p className="mt-3 text-[15px] sm:text-[16px] leading-[1.55] text-text/85 font-editorial break-words">
                     {lead.summary}
                   </p>
                 )}
@@ -213,7 +213,7 @@ export const FrontPageGrid = ({
                   {item.title}
                 </h4>
                 {item.summary && (
-                  <p className="mt-1.5 text-[12.5px] leading-[1.45] text-dim line-clamp-2 font-editorial">
+                  <p className="mt-1.5 text-[12.5px] leading-[1.45] text-dim line-clamp-2 font-editorial break-words">
                     {item.summary}
                   </p>
                 )}

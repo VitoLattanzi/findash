@@ -187,6 +187,9 @@ function truncateAtWordBoundary(text: string, maxLen = 220): string {
 }
 
 function extractSummary(block: string, cleanTitle: string, isGoogle: boolean): string | undefined {
+  // Google News RSS <description> solo contiene enlaces <a> al propio titular/fuente, nunca bajadas editoriales reales.
+  if (isGoogle) return undefined;
+
   const raw =
     extractRawTag(block, 'description') ||
     extractRawTag(block, 'summary') ||
@@ -194,26 +197,22 @@ function extractSummary(block: string, cleanTitle: string, isGoogle: boolean): s
     extractRawTag(block, 'content');
   if (!raw) return undefined;
 
-  const unwrapped = raw
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
-    .replace(/<(script|style|ol|ul)\b[\s\S]*?<\/\1>/gi, ' ');
-  const text = decodeHtmlEntities(unwrapped.replace(/<[^>]+>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim();
+  let cleaned = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1');
+  for (let pass = 0; pass < 2; pass++) {
+    cleaned = decodeHtmlEntities(cleaned)
+      .replace(/<(script|style|ol|ul)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/<[^>]*$/g, ' ');
+  }
+
+  const text = cleaned.replace(/\s+/g, ' ').trim();
 
   if (text.length < 35) return undefined;
+  if (/^https?:\/\//i.test(text)) return undefined;
 
   const normText = text.toLowerCase();
   const normTitle = cleanTitle.toLowerCase();
-  if (isGoogle) {
-    const titlePrefix = normTitle.slice(0, Math.min(36, normTitle.length));
-    if (titlePrefix && normText.startsWith(titlePrefix)) {
-      return undefined;
-    }
-    if (normText.includes(normTitle) && text.length < cleanTitle.length + 50) {
-      return undefined;
-    }
-  } else if (normText === normTitle || (normText.startsWith(normTitle) && text.length < cleanTitle.length + 30)) {
+  if (normText === normTitle || (normText.startsWith(normTitle) && text.length < cleanTitle.length + 30)) {
     return undefined;
   }
 

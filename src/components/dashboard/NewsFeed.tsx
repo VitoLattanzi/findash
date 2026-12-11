@@ -48,12 +48,16 @@ export const NewsFeed = () => {
 
     try {
       const mainReq = fetch(`/api/news?category=${encodeURIComponent(sec)}&limit=90`, {
+        cache: 'no-store',
         signal: controller.signal,
       });
 
       const movesReq =
         sec === 'todas'
-          ? fetch('/api/news?category=movimientos&limit=16', { signal: controller.signal })
+          ? fetch('/api/news?category=movimientos&limit=16', {
+              cache: 'no-store',
+              signal: controller.signal,
+            })
           : Promise.resolve(null);
 
       const [mainRes, movesRes] = await Promise.all([mainReq, movesReq]);

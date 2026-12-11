@@ -164,7 +164,7 @@ export const NewsMasthead = ({
               type="button"
               onClick={() => onSelectSection(sec.key)}
               aria-current={isActive ? 'page' : undefined}
-              className={`min-h-[42px] sm:min-h-[38px] px-3 py-2 text-[11px] font-mono tracking-[0.11em] uppercase whitespace-nowrap flex-shrink-0 border-b-2 transition-colors cursor-pointer ${
+              className={`min-h-[42px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 px-3 py-2 text-[11px] font-mono tracking-[0.11em] uppercase whitespace-nowrap flex-shrink-0 border-b-2 transition-colors cursor-pointer ${
                 isActive
                   ? 'border-gold text-text font-semibold'
                   : 'border-transparent text-dim hover:text-text hover:border-line'
