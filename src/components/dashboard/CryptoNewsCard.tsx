@@ -113,7 +113,7 @@ export const CryptoNewsCard = () => {
   );
 
   return (
-    <div className="bg-card border border-line rounded-xl p-4 flex flex-col w-full h-full shadow-sm">
+    <div className="bg-card border border-line rounded-xl p-4 flex flex-col w-full h-full shadow-sm overflow-hidden min-w-0">
       {/* Header */}
       <div className="draggable-handle flex items-center justify-between pb-3 border-b border-line gap-2 flex-wrap">
         <div className="flex items-center gap-2">

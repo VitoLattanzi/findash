@@ -6,6 +6,12 @@ import {
   normalizeTitleFingerprint,
 } from '@/lib/rss';
 
+const DEFAULT_LIMIT = 80;
+const MAX_LIMIT = 120;
+
+const SPORTS_EXCLUDE_ES = '-fútbol -selección -medalla -deportes -tenis -básquet';
+const SPORTS_EXCLUDE_EN = '-sports -football -soccer -olympics -medal';
+
 const gnewsEs = (q: string) =>
   `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=es-419&gl=AR&ceid=AR:es-419`;
 
@@ -14,39 +20,40 @@ const gnewsEn = (q: string) =>
 
 const FEEDS: Record<string, string[]> = {
   macro: [
-    gnewsEs('economía OR inflación OR dólar OR BCRA Argentina'),
+    gnewsEs(`(economía OR inflación OR dólar OR BCRA) Argentina (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
     'https://www.ambito.com/rss/economia.xml',
     'https://www.infobae.com/arc/outboundfeeds/rss/category/economia/',
   ],
   politica: [
-    gnewsEs('política OR congreso OR gobierno Argentina'),
+    gnewsEs(`(política OR congreso OR gobierno) Argentina ${SPORTS_EXCLUDE_ES}`),
     'https://www.ambito.com/rss/politica.xml',
   ],
   fintech: [
-    gnewsEs('fintech OR billeteras digitales OR pagos digitales Argentina'),
+    gnewsEs(`(fintech OR billeteras digitales OR pagos digitales) Argentina ${SPORTS_EXCLUDE_ES}`),
     'https://www.iproup.com/rss/home',
   ],
   ia: [
-    gnewsEs('inteligencia artificial OR OpenAI OR Nvidia'),
-    gnewsEn('artificial intelligence OR OpenAI OR Nvidia AI'),
+    gnewsEs(`inteligencia artificial OR OpenAI OR Nvidia ${SPORTS_EXCLUDE_ES}`),
+    gnewsEn(`artificial intelligence OR OpenAI OR Nvidia AI ${SPORTS_EXCLUDE_EN}`),
   ],
   cripto: [
-    gnewsEs('Bitcoin OR Ethereum OR Binance criptomonedas'),
-    gnewsEn('Bitcoin OR Ethereum OR Binance crypto market'),
+    gnewsEs(`Bitcoin OR Ethereum OR Binance criptomonedas ${SPORTS_EXCLUDE_ES}`),
+    gnewsEn(`Bitcoin OR Ethereum OR Binance crypto market ${SPORTS_EXCLUDE_EN}`),
     'https://cointelegraph.com/rss/tag/binance',
     'https://cointelegraph.com/rss/tag/bitcoin',
   ],
   bolsa: [
-    gnewsEs('Wall Street OR S&P 500 OR Nasdaq acciones mercados'),
-    gnewsEs('Jerome Powell OR Reserva Federal OR Fed tasas interés'),
-    gnewsEs('(balance OR resultados OR ganancias) (Apple OR Nvidia OR Microsoft OR Tesla OR Wall Street)'),
-    gnewsEs('(oro OR petróleo OR commodities OR ADRs OR YPF OR MercadoLibre)'),
-    gnewsEn('(S&P 500 OR Nasdaq OR Wall Street OR Federal Reserve) stocks'),
+    gnewsEs(`(Wall Street OR S&P 500 OR Nasdaq) (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEs(`(Jerome Powell OR Reserva Federal OR Fed OR BCE OR Lagarde OR BCRA) (tasas OR inflación OR declaraciones OR discurso OR política monetaria) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEn(`(Jerome Powell OR Federal Reserve OR ECB OR Lagarde) (rates OR inflation OR speech OR policy) ${SPORTS_EXCLUDE_EN}`),
+    gnewsEs(`(balance OR resultados OR ganancias) (Apple OR Nvidia OR Microsoft OR Tesla OR Wall Street) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEs(`(oro OR petróleo OR commodities OR ADRs OR YPF OR MercadoLibre) (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEn(`(S&P 500 OR Nasdaq OR Wall Street OR Federal Reserve) stocks ${SPORTS_EXCLUDE_EN}`),
     'https://www.ambito.com/rss/finanzas.xml',
   ],
   commodities: [
-    gnewsEs('(oro OR petróleo OR soja OR cobre OR gas natural) cotización mercados'),
-    gnewsEn('gold OR crude oil OR commodities futures market'),
+    gnewsEs(`(oro OR petróleo OR soja OR cobre OR gas natural) (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEn(`(gold OR crude oil OR copper OR soybeans) (cotización OR precio OR price OR futures market) ${SPORTS_EXCLUDE_EN}`),
   ],
 };
 
@@ -78,7 +85,122 @@ const FILLER_PATTERNS = [
   'horóscopo',
   'feriado',
   'pronóstico del tiempo',
+  'selección argentina',
+  'mundial femenino',
+  'medalla de oro',
+  'copa del mundo',
+  'copa américa',
+  'copa libertadores',
+  'champions league',
+  'liga profesional',
+  'fútbol',
+  'tenis',
+  'básquet',
+  'juegos olímpicos',
 ];
+
+const SPEAKER_MATCHERS = [
+  'powell',
+  'reserva federal',
+  'fed ',
+  'fomc',
+  'bce',
+  'lagarde',
+  'bcra',
+  'trump',
+  'aranceles',
+  'musk',
+  'huang',
+  'buffett',
+  'caputo',
+  'milei',
+  'ceo',
+  'declaró',
+  'advirtió',
+  'discurso',
+];
+
+const BALANCE_MATCHERS = [
+  'balance',
+  'trimestral',
+  'resultados',
+  'ganancias',
+  'ingresos',
+  'guidance',
+  'eps',
+  'bpa',
+  'ipo',
+  'dividendo',
+  'earnings',
+];
+
+function compareByDateDesc(a: NewsItem, b: NewsItem): number {
+  const ta = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+  const tb = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+  return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
+}
+
+function curateBolsaItems(sorted: NewsItem[]): NewsItem[] {
+  const speakers: NewsItem[] = [];
+  const balances: NewsItem[] = [];
+  const markets: NewsItem[] = [];
+
+  for (const item of sorted) {
+    const t = item.title.toLowerCase();
+    if (SPEAKER_MATCHERS.some((kw) => t.includes(kw))) {
+      speakers.push(item);
+    } else if (BALANCE_MATCHERS.some((kw) => t.includes(kw))) {
+      balances.push(item);
+    } else {
+      markets.push(item);
+    }
+  }
+
+  const head: NewsItem[] = [
+    ...speakers.slice(0, 6),
+    ...balances.slice(0, 6),
+  ];
+  const headSet = new Set(head);
+  for (const item of [...markets, ...speakers.slice(6), ...balances.slice(6)]) {
+    if (head.length >= 24) break;
+    if (!headSet.has(item)) {
+      head.push(item);
+      headSet.add(item);
+    }
+  }
+  head.sort(compareByDateDesc);
+
+  const rest = sorted.filter((item) => !headSet.has(item));
+  return [...head, ...rest].slice(0, MAX_LIMIT);
+}
+
+function balanceAllCategories(sorted: NewsItem[]): NewsItem[] {
+  const picked: NewsItem[] = [];
+  const pickedSet = new Set<NewsItem>();
+  const minPerCategory = 10;
+
+  for (const cat of CORE_CATEGORIES) {
+    let taken = 0;
+    for (const item of sorted) {
+      if (item.category === cat && !pickedSet.has(item)) {
+        picked.push(item);
+        pickedSet.add(item);
+        taken++;
+        if (taken >= minPerCategory) break;
+      }
+    }
+  }
+
+  for (const item of sorted) {
+    if (picked.length >= MAX_LIMIT) break;
+    if (!pickedSet.has(item)) {
+      picked.push(item);
+      pickedSet.add(item);
+    }
+  }
+
+  return picked.sort(compareByDateDesc);
+}
 
 function isFillerHeadline(title: string): boolean {
   const t = title.toLowerCase();
@@ -234,6 +356,10 @@ export async function GET(request: NextRequest) {
   const rawCategory = (searchParams.get('category') || 'todas').trim().toLowerCase();
   const countryParam = (searchParams.get('country') || '').trim();
   const queryParam = (searchParams.get('q') || '').trim();
+  const rawLimit = Number(searchParams.get('limit') ?? DEFAULT_LIMIT);
+  const limit = Number.isFinite(rawLimit)
+    ? Math.max(1, Math.min(Math.floor(rawLimit), MAX_LIMIT))
+    : DEFAULT_LIMIT;
 
   const normalizedCat = CATEGORY_ALIASES[rawCategory] ?? 'todas';
   const cacheKey = countryParam
@@ -246,13 +372,19 @@ export async function GET(request: NextRequest) {
 
   if (countryParam) {
     jobs.push(
-      fetchFeedCategory(gnewsEs(`${countryParam} economía finanzas mercados`), 'pais'),
-      fetchFeedCategory(gnewsEn(`${countryParam} economy markets business`), 'pais')
+      fetchFeedCategory(
+        gnewsEs(`${countryParam} (economía OR finanzas OR mercados OR precio) ${SPORTS_EXCLUDE_ES}`),
+        'pais'
+      ),
+      fetchFeedCategory(
+        gnewsEn(`${countryParam} (economy OR markets OR business OR price) ${SPORTS_EXCLUDE_EN}`),
+        'pais'
+      )
     );
   } else if (queryParam) {
     jobs.push(
-      fetchFeedCategory(gnewsEs(queryParam), 'busqueda'),
-      fetchFeedCategory(gnewsEn(queryParam), 'busqueda')
+      fetchFeedCategory(gnewsEs(`${queryParam} ${SPORTS_EXCLUDE_ES}`), 'busqueda'),
+      fetchFeedCategory(gnewsEn(`${queryParam} ${SPORTS_EXCLUDE_EN}`), 'busqueda')
     );
   } else {
     const categories =
@@ -290,16 +422,19 @@ export async function GET(request: NextRequest) {
     return true;
   });
 
-  unique.sort((a, b) => {
-    const ta = a.pubDate ? new Date(a.pubDate).getTime() : 0;
-    const tb = b.pubDate ? new Date(b.pubDate).getTime() : 0;
-    return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
-  });
+  unique.sort(compareByDateDesc);
 
-  if (unique.length > 0) {
+  const curated =
+    !countryParam && !queryParam && normalizedCat === 'bolsa'
+      ? curateBolsaItems(unique)
+      : !countryParam && !queryParam && normalizedCat === 'todas'
+        ? balanceAllCategories(unique)
+        : unique.slice(0, MAX_LIMIT);
+
+  if (curated.length > 0) {
     const updatedAt = new Date().toISOString();
-    setLastGoodBatch(cacheKey, unique, updatedAt);
-    return NextResponse.json(unique, {
+    setLastGoodBatch(cacheKey, curated, updatedAt);
+    return NextResponse.json(curated.slice(0, limit), {
       headers: {
         'X-News-Updated-At': updatedAt,
         'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=300',
@@ -309,7 +444,7 @@ export async function GET(request: NextRequest) {
 
   const fallback = lastGoodCache.get(cacheKey);
   if (fallback && fallback.items.length > 0) {
-    return NextResponse.json(fallback.items, {
+    return NextResponse.json(fallback.items.slice(0, limit), {
       headers: {
         'X-News-Updated-At': fallback.updatedAt,
         'X-News-Cache': 'last-good-fallback',
