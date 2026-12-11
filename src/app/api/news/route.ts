@@ -1,45 +1,73 @@
-import { NextRequest, NextResponse } from 'next/server';
-import Parser from 'rss-parser';
-import { classifyFinancialSentiment } from '@/components/common/SentimentChip';
+import { NextRequest, NextResponse, connection } from 'next/server';
+import { classifyFinancialSentiment } from '@/lib/sentiment';
+import {
+  canonicalizeUrl,
+  fetchRssFeed,
+  normalizeTitleFingerprint,
+} from '@/lib/rss';
 
-const parser = new Parser({
-  timeout: 8000,
-  headers: {
-    'User-Agent':
-      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-    Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
-  },
-  customFields: {
-    item: ['source'],
-  },
-});
-
-const gnews = (q: string) =>
+const gnewsEs = (q: string) =>
   `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=es-419&gl=AR&ceid=AR:es-419`;
 
+const gnewsEn = (q: string) =>
+  `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=en-US&gl=US&ceid=US:en`;
+
 const FEEDS: Record<string, string[]> = {
-  macro: [gnews('economía Argentina'), 'https://www.ambito.com/rss/economia.xml'],
-  politica: [gnews('política Argentina'), 'https://www.ambito.com/rss/politica.xml'],
-  fintech: [gnews('fintech Argentina'), 'https://www.ipro-up.com/rss'],
-  ia: [gnews('inteligencia artificial')],
+  macro: [
+    gnewsEs('economía OR inflación OR dólar OR BCRA Argentina'),
+    'https://www.ambito.com/rss/economia.xml',
+    'https://www.infobae.com/arc/outboundfeeds/rss/category/economia/',
+  ],
+  politica: [
+    gnewsEs('política OR congreso OR gobierno Argentina'),
+    'https://www.ambito.com/rss/politica.xml',
+  ],
+  fintech: [
+    gnewsEs('fintech OR billeteras digitales OR pagos digitales Argentina'),
+    'https://www.iproup.com/rss/home',
+  ],
+  ia: [
+    gnewsEs('inteligencia artificial OR OpenAI OR Nvidia'),
+    gnewsEn('artificial intelligence OR OpenAI OR Nvidia AI'),
+  ],
   cripto: [
-    gnews('Binance portal noticias criptomonedas'),
-    gnews('bitcoin criptomonedas'),
+    gnewsEs('Bitcoin OR Ethereum OR Binance criptomonedas'),
+    gnewsEn('Bitcoin OR Ethereum OR Binance crypto market'),
     'https://cointelegraph.com/rss/tag/binance',
     'https://cointelegraph.com/rss/tag/bitcoin',
   ],
   bolsa: [
-    gnews('Wall Street S&P 500 Nasdaq acciones mercados'),
-    gnews('Jerome Powell Reserva Federal Fed tasas interés declaraciones'),
-    gnews('balance trimestral ganancias ingresos acciones Apple Nvidia Microsoft Tesla'),
-    gnews('oro petróleo commodities ADRs acciones argentinas YPF MercadoLibre'),
+    gnewsEs('Wall Street OR S&P 500 OR Nasdaq acciones mercados'),
+    gnewsEs('Jerome Powell OR Reserva Federal OR Fed tasas interés'),
+    gnewsEs('(balance OR resultados OR ganancias) (Apple OR Nvidia OR Microsoft OR Tesla OR Wall Street)'),
+    gnewsEs('(oro OR petróleo OR commodities OR ADRs OR YPF OR MercadoLibre)'),
+    gnewsEn('(S&P 500 OR Nasdaq OR Wall Street OR Federal Reserve) stocks'),
     'https://www.ambito.com/rss/finanzas.xml',
+  ],
+  commodities: [
+    gnewsEs('(oro OR petróleo OR soja OR cobre OR gas natural) cotización mercados'),
+    gnewsEn('gold OR crude oil OR commodities futures market'),
   ],
 };
 
-const CATEGORIES = Object.keys(FEEDS);
+const CORE_CATEGORIES = ['macro', 'politica', 'fintech', 'ia', 'cripto', 'bolsa'] as const;
 
-// Patrones de relleno diario genérico que debemos descartar del feed
+const CATEGORY_ALIASES: Record<string, string> = {
+  todas: 'todas',
+  general: 'todas',
+  global: 'todas',
+  economia: 'macro',
+  argentina: 'macro',
+  macro: 'macro',
+  politica: 'politica',
+  fintech: 'fintech',
+  ia: 'ia',
+  cripto: 'cripto',
+  bolsa: 'bolsa',
+  wallst: 'bolsa',
+  commodities: 'commodities',
+};
+
 const FILLER_PATTERNS = [
   'minuto a minuto',
   'finanzas al día',
@@ -57,14 +85,6 @@ function isFillerHeadline(title: string): boolean {
   return FILLER_PATTERNS.some((p) => t.includes(p));
 }
 
-function splitGoogleTitle(title: string): { title: string; source: string } {
-  const idx = title.lastIndexOf(' - ');
-  if (idx > 20) {
-    return { title: title.slice(0, idx).trim(), source: title.slice(idx + 3).trim() };
-  }
-  return { title: title.trim(), source: 'Google News' };
-}
-
 function normalizeSourceName(rawSource: string, feedUrl: string): string {
   const s = (rawSource || '').trim();
   const lower = s.toLowerCase();
@@ -78,33 +98,26 @@ function normalizeSourceName(rawSource: string, feedUrl: string): string {
   ) {
     return 'Ámbito';
   }
-  if (feedUrl.includes('ipro-up.com') || lower.includes('iproup')) {
+  if (feedUrl.includes('infobae.com') || lower.includes('infobae')) {
+    return 'Infobae';
+  }
+  if (feedUrl.includes('iproup.com') || lower.includes('iproup')) {
     return 'iProUP';
   }
   if (feedUrl.includes('cointelegraph.com') || lower.includes('cointelegraph')) {
     return 'Cointelegraph';
   }
-  // Evita "Finanzas · Finanzas" si el origen viene duplicado con separadores
-  const parts = s.split(/[·•|-]/).map((p) => p.trim()).filter(Boolean);
+  const parts = s
+    .split(/[·•|-]/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length >= 2 && parts[0].toLowerCase() === parts[1].toLowerCase()) {
     return parts[0];
   }
   return s || 'Mercados';
 }
 
-function normalizeTitleFingerprint(title: string): string {
-  return title
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .split(/\s+/)
-    .filter((w) => w.length > 3)
-    .slice(0, 7)
-    .join(' ');
-}
-
-interface NewsItem {
+export interface NewsItem {
   title: string;
   link: string;
   pubDate: string;
@@ -112,6 +125,7 @@ interface NewsItem {
   category: string;
   sentiment: ReturnType<typeof classifyFinancialSentiment>;
   isBinance: boolean;
+  imageUrl?: string;
 }
 
 interface BinanceCmsArticle {
@@ -127,20 +141,35 @@ interface BinanceCmsResponse {
   };
 }
 
-type RssItemWithSource = Parser.Item & { source?: unknown };
+interface CachedNewsBatch {
+  items: NewsItem[];
+  updatedAt: string;
+}
+
+const lastGoodCache = new Map<string, CachedNewsBatch>();
+
+function setLastGoodBatch(key: string, items: NewsItem[], updatedAt: string) {
+  if (items.length === 0) return;
+  if (lastGoodCache.size >= 50 && !lastGoodCache.has(key)) {
+    const oldest = lastGoodCache.keys().next().value;
+    if (oldest) lastGoodCache.delete(oldest);
+  }
+  lastGoodCache.set(key, { items, updatedAt });
+}
 
 async function fetchBinanceOfficialAnnouncements(): Promise<NewsItem[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
+  const timeout = setTimeout(() => controller.abort(), 4000);
   try {
     const res = await fetch(
       'https://www.binance.com/bapi/composite/v1/public/cms/article/catalog/list/query?catalogId=48&pageNo=1&pageSize=12',
       {
+        cache: 'no-store',
         headers: {
           'User-Agent':
-            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
           Accept: 'application/json, text/plain, */*',
-          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
+          'Accept-Language': 'es-419,es;q=0.9,en;q=0.8',
         },
         signal: controller.signal,
       }
@@ -154,7 +183,7 @@ async function fetchBinanceOfficialAnnouncements(): Promise<NewsItem[]> {
     return articles
       .filter((a): a is BinanceCmsArticle & { title: string; code: string } => Boolean(a?.title && a?.code))
       .map((a) => ({
-        title: a.title,
+        title: a.title.trim(),
         link: `https://www.binance.com/es/support/announcement/${a.code}`,
         pubDate: a.releaseDate ? new Date(a.releaseDate).toISOString() : new Date().toISOString(),
         source: 'Binance Portal',
@@ -169,78 +198,130 @@ async function fetchBinanceOfficialAnnouncements(): Promise<NewsItem[]> {
   }
 }
 
+async function fetchFeedCategory(url: string, category: string): Promise<NewsItem[]> {
+  try {
+    const feed = await fetchRssFeed(url, 6000);
+    return feed.items
+      .filter((item) => item.title && item.link)
+      .map((item) => {
+        const cleanSource = normalizeSourceName(item.source || feed.feedTitle, url);
+        const isBinance =
+          cleanSource.toLowerCase().includes('binance') ||
+          item.title.toLowerCase().includes('binance') ||
+          item.link.includes('binance.com');
+
+        return {
+          title: item.title,
+          link: item.link,
+          pubDate: item.pubDate,
+          source: isBinance ? 'Binance News' : cleanSource,
+          category,
+          sentiment: classifyFinancialSentiment(item.title),
+          isBinance,
+          ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
+        };
+      })
+      .filter((item) => !isFillerHeadline(item.title));
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(request: NextRequest) {
+  await connection();
+
   const { searchParams } = new URL(request.url);
-  const requested = searchParams.get('category') || 'todas';
-  const categories = CATEGORIES.includes(requested) ? [requested] : CATEGORIES;
+  const rawCategory = (searchParams.get('category') || 'todas').trim().toLowerCase();
+  const countryParam = (searchParams.get('country') || '').trim();
+  const queryParam = (searchParams.get('q') || '').trim();
 
-  const rssJobs: Promise<NewsItem[]>[] = categories.flatMap((cat) =>
-    FEEDS[cat].map(async (url): Promise<NewsItem[]> => {
-      try {
-        const feed = await parser.parseURL(url);
-        return (feed.items ?? [])
-          .filter((item) => item.title && item.link)
-          .map((item) => {
-            const isGoogle = url.includes('news.google.com');
-            const parsed = isGoogle ? splitGoogleTitle(item.title as string) : null;
-            const title = (parsed?.title ?? (item.title as string)).trim();
-            const itemSource = (item as RssItemWithSource).source;
-            const rawSource =
-              (typeof itemSource === 'string' && itemSource.trim()
-                ? itemSource
-                : parsed?.source) ??
-              (typeof item.creator === 'string' ? item.creator : feed.title) ??
-              'RSS';
-            const cleanSource = normalizeSourceName(rawSource, url);
-            const isBinance =
-              cleanSource.toLowerCase().includes('binance') ||
-              title.toLowerCase().includes('binance') ||
-              Boolean(item.link?.includes('binance.com'));
+  const normalizedCat = CATEGORY_ALIASES[rawCategory] ?? 'todas';
+  const cacheKey = countryParam
+    ? `country:${countryParam.toLowerCase()}`
+    : queryParam
+      ? `q:${queryParam.toLowerCase()}`
+      : `cat:${normalizedCat}`;
 
-            return {
-              title,
-              link: item.link as string,
-              pubDate: item.pubDate ?? item.isoDate ?? '',
-              source: isBinance ? 'Binance News' : cleanSource,
-              category: cat,
-              sentiment: classifyFinancialSentiment(title),
-              isBinance,
-            };
-          })
-          .filter((item) => !isFillerHeadline(item.title));
-      } catch {
-        return [];
+  const jobs: Promise<NewsItem[]>[] = [];
+
+  if (countryParam) {
+    jobs.push(
+      fetchFeedCategory(gnewsEs(`${countryParam} economía finanzas mercados`), 'pais'),
+      fetchFeedCategory(gnewsEn(`${countryParam} economy markets business`), 'pais')
+    );
+  } else if (queryParam) {
+    jobs.push(
+      fetchFeedCategory(gnewsEs(queryParam), 'busqueda'),
+      fetchFeedCategory(gnewsEn(queryParam), 'busqueda')
+    );
+  } else {
+    const categories =
+      normalizedCat !== 'todas' && FEEDS[normalizedCat] ? [normalizedCat] : [...CORE_CATEGORIES];
+
+    for (const cat of categories) {
+      for (const url of FEEDS[cat]) {
+        jobs.push(fetchFeedCategory(url, cat));
       }
-    })
-  );
+    }
 
-  // Si piden 'cripto' o 'todas', consultamos también el portal oficial de Binance
-  const shouldFetchBinance = requested === 'cripto' || requested === 'todas';
-  const binanceJob: Promise<NewsItem[]> = shouldFetchBinance
-    ? fetchBinanceOfficialAnnouncements()
-    : Promise.resolve([]);
+    if (normalizedCat === 'cripto' || normalizedCat === 'todas') {
+      jobs.push(fetchBinanceOfficialAnnouncements());
+    }
+  }
 
-  const settled = await Promise.allSettled([...rssJobs, binanceJob]);
-  const items = settled
+  const settled = await Promise.allSettled(jobs);
+  const rawItems = settled
     .filter((r): r is PromiseFulfilledResult<NewsItem[]> => r.status === 'fulfilled')
     .flatMap((r) => r.value);
 
   const seenLinks = new Set<string>();
   const seenFingerprints = new Set<string>();
 
-  const unique = items.filter((n: { link: string; title: string }) => {
-    if (!n?.link || !n?.title || seenLinks.has(n.link)) return false;
-    const fp = normalizeTitleFingerprint(n.title);
+  const unique = rawItems.filter((item) => {
+    if (!item.link || !item.title) return false;
+    const canon = canonicalizeUrl(item.link);
+    if (!canon || seenLinks.has(canon)) return false;
+
+    const fp = normalizeTitleFingerprint(item.title);
     if (fp.length > 10 && seenFingerprints.has(fp)) return false;
-    seenLinks.add(n.link);
+
+    seenLinks.add(canon);
     if (fp.length > 10) seenFingerprints.add(fp);
     return true;
   });
 
-  unique.sort(
-    (a: { pubDate: string }, b: { pubDate: string }) =>
-      new Date(b.pubDate || 0).getTime() - new Date(a.pubDate || 0).getTime()
-  );
+  unique.sort((a, b) => {
+    const ta = a.pubDate ? new Date(a.pubDate).getTime() : 0;
+    const tb = b.pubDate ? new Date(b.pubDate).getTime() : 0;
+    return (Number.isFinite(tb) ? tb : 0) - (Number.isFinite(ta) ? ta : 0);
+  });
 
-  return NextResponse.json(unique);
+  if (unique.length > 0) {
+    const updatedAt = new Date().toISOString();
+    setLastGoodBatch(cacheKey, unique, updatedAt);
+    return NextResponse.json(unique, {
+      headers: {
+        'X-News-Updated-At': updatedAt,
+        'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=300',
+      },
+    });
+  }
+
+  const fallback = lastGoodCache.get(cacheKey);
+  if (fallback && fallback.items.length > 0) {
+    return NextResponse.json(fallback.items, {
+      headers: {
+        'X-News-Updated-At': fallback.updatedAt,
+        'X-News-Cache': 'last-good-fallback',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
+  return NextResponse.json([], {
+    headers: {
+      'X-News-Updated-At': new Date().toISOString(),
+      'Cache-Control': 'no-store',
+    },
+  });
 }

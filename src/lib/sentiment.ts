@@ -125,3 +125,10 @@ export function classify(text: string): Sentiment {
   if (s < 0) return 'neg';
   return 'neu';
 }
+
+export function classifyFinancialSentiment(title: string): 'positivo' | 'negativo' | 'neutral' {
+  const s = classify(title);
+  if (s === 'pos') return 'positivo';
+  if (s === 'neg') return 'negativo';
+  return 'neutral';
+}
