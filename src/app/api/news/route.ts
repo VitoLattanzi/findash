@@ -5,6 +5,11 @@ import {
   fetchRssFeed,
   normalizeTitleFingerprint,
 } from '@/lib/rss';
+import {
+  DealTag,
+  enrichTopOgImages,
+  scoreAndClusterNews,
+} from '@/lib/newsEdition';
 
 const DEFAULT_LIMIT = 80;
 const MAX_LIMIT = 120;
@@ -20,9 +25,21 @@ const gnewsEn = (q: string) =>
 
 const FEEDS: Record<string, string[]> = {
   macro: [
-    gnewsEs(`(economía OR inflación OR dólar OR BCRA) Argentina (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEs(
+      `(Reserva Federal OR BCE OR FMI OR inflación global OR tasas de interés OR bonos) (economía OR mercados) ${SPORTS_EXCLUDE_ES}`
+    ),
+    gnewsEn(
+      `(Federal Reserve OR ECB OR IMF OR inflation OR interest rates OR treasury yields) (economy OR markets) ${SPORTS_EXCLUDE_EN}`
+    ),
+    'https://www.ambito.com/rss/economia.xml',
+  ],
+  argentina: [
+    gnewsEs(
+      `(economía OR inflación OR dólar OR BCRA OR Merval OR CEDEARs) Argentina (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`
+    ),
     'https://www.ambito.com/rss/economia.xml',
     'https://www.infobae.com/arc/outboundfeeds/rss/category/economia/',
+    'https://www.lanacion.com.ar/arc/outboundfeeds/rss/category/economia/',
   ],
   politica: [
     gnewsEs(`(política OR congreso OR gobierno) Argentina ${SPORTS_EXCLUDE_ES}`),
@@ -51,27 +68,54 @@ const FEEDS: Record<string, string[]> = {
     gnewsEn(`(S&P 500 OR Nasdaq OR Wall Street OR Federal Reserve) stocks ${SPORTS_EXCLUDE_EN}`),
     'https://www.ambito.com/rss/finanzas.xml',
   ],
+  movimientos: [
+    gnewsEs(`(BCRA compra reservas OR BCRA vende OR banco central oro OR MULC) ${SPORTS_EXCLUDE_ES}`),
+    gnewsEs(
+      `(BlackRock OR Berkshire Hathaway OR JPMorgan OR Goldman Sachs OR fusión OR adquisición OR recompra) (acciones OR fondo OR ETF OR banco) ${SPORTS_EXCLUDE_ES}`
+    ),
+    gnewsEn(
+      `(BlackRock OR Berkshire Hathaway OR Vanguard OR JPMorgan OR Goldman Sachs) (buys OR sells OR stake OR ETF inflow OR acquisition OR merger OR buyback) ${SPORTS_EXCLUDE_EN}`
+    ),
+    gnewsEn(
+      `(central bank buys gold OR ETF inflow record OR corporate share buyback OR billion acquisition) ${SPORTS_EXCLUDE_EN}`
+    ),
+  ],
   commodities: [
     gnewsEs(`(oro OR petróleo OR soja OR cobre OR gas natural) (cotización OR precio OR mercados) ${SPORTS_EXCLUDE_ES}`),
     gnewsEn(`(gold OR crude oil OR copper OR soybeans) (cotización OR precio OR price OR futures market) ${SPORTS_EXCLUDE_EN}`),
   ],
 };
 
-const CORE_CATEGORIES = ['macro', 'politica', 'fintech', 'ia', 'cripto', 'bolsa'] as const;
+const CORE_CATEGORIES = [
+  'macro',
+  'argentina',
+  'bolsa',
+  'politica',
+  'cripto',
+  'ia',
+  'fintech',
+  'movimientos',
+] as const;
 
 const CATEGORY_ALIASES: Record<string, string> = {
   todas: 'todas',
+  portada: 'todas',
   general: 'todas',
   global: 'todas',
   economia: 'macro',
-  argentina: 'macro',
   macro: 'macro',
+  argentina: 'argentina',
   politica: 'politica',
   fintech: 'fintech',
   ia: 'ia',
   cripto: 'cripto',
   bolsa: 'bolsa',
   wallst: 'bolsa',
+  movimientos: 'movimientos',
+  bancos: 'movimientos',
+  fondos: 'movimientos',
+  ma: 'movimientos',
+  institucional: 'movimientos',
   commodities: 'commodities',
 };
 
@@ -177,7 +221,7 @@ function curateBolsaItems(sorted: NewsItem[]): NewsItem[] {
 function balanceAllCategories(sorted: NewsItem[]): NewsItem[] {
   const picked: NewsItem[] = [];
   const pickedSet = new Set<NewsItem>();
-  const minPerCategory = 10;
+  const minPerCategory = 8;
 
   for (const cat of CORE_CATEGORIES) {
     let taken = 0;
@@ -223,6 +267,9 @@ function normalizeSourceName(rawSource: string, feedUrl: string): string {
   if (feedUrl.includes('infobae.com') || lower.includes('infobae')) {
     return 'Infobae';
   }
+  if (feedUrl.includes('lanacion.com.ar') || lower.includes('la nación') || lower.includes('la nacion')) {
+    return 'La Nación';
+  }
   if (feedUrl.includes('iproup.com') || lower.includes('iproup')) {
     return 'iProUP';
   }
@@ -247,7 +294,12 @@ export interface NewsItem {
   category: string;
   sentiment: ReturnType<typeof classifyFinancialSentiment>;
   isBinance: boolean;
+  summary?: string;
   imageUrl?: string;
+  importanceScore?: number;
+  clusterCount?: number;
+  dealTag?: DealTag;
+  dealAmount?: string;
 }
 
 interface BinanceCmsArticle {
@@ -340,6 +392,7 @@ async function fetchFeedCategory(url: string, category: string): Promise<NewsIte
           category,
           sentiment: classifyFinancialSentiment(item.title),
           isBinance,
+          ...(item.summary ? { summary: item.summary } : {}),
           ...(item.imageUrl ? { imageUrl: item.imageUrl } : {}),
         };
       })
@@ -432,9 +485,14 @@ export async function GET(request: NextRequest) {
         : unique.slice(0, MAX_LIMIT);
 
   if (curated.length > 0) {
+    const scored = scoreAndClusterNews(curated);
+    if (!countryParam && !queryParam) {
+      await enrichTopOgImages(scored, 6, 2500);
+    }
+
     const updatedAt = new Date().toISOString();
-    setLastGoodBatch(cacheKey, curated, updatedAt);
-    return NextResponse.json(curated.slice(0, limit), {
+    setLastGoodBatch(cacheKey, scored, updatedAt);
+    return NextResponse.json(scored.slice(0, limit), {
       headers: {
         'X-News-Updated-At': updatedAt,
         'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=300',

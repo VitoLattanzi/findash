@@ -15,10 +15,38 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.9.4',
+    date: 'Diciembre 2026',
+    title: 'Diario Financiero FinDash, Ranking Multi-Medio & Suplemento Bancos, Fondos & M&A',
+    isLatest: true,
+    highlight:
+      'Rediseño completo de Noticias en formato Diario Financiero con tipografía editorial Newsreader, Primera Plana asimétrica gobernada por importancia y consenso multi-medio, suplemento dedicado de Grandes Movimientos (Bancos, Fondos, ETFs & M&A) y enriquecimiento de fotos og:image con clic directo.',
+    items: [
+      {
+        type: 'nuevo',
+        title: 'Edición Financiera en Noticias (NewsFeed Editorial)',
+        description:
+          'Cabecera con doble filete, Pulso de Portada, grilla 12 cols con Último Momento, Tapa Central (o Edición Especial automática sin foto), En Segunda Línea, Destacadas y Crónica del Día en 2 columnas con enlace directo al medio original.',
+      },
+      {
+        type: 'nuevo',
+        title: 'Motor de Relevancia Multi-Medio & Suplemento Bancos, Fondos & M&A',
+        description:
+          'Nuevo scoring en src/lib/newsEdition.ts por consenso entre medios (clusterCount), impacto macro/geopolítico Tier-1 y categoría movimientos con etiquetas COMPRA, VENTA, M&A, BANCO CENTRAL, FLUJO ETF y RECOMPRA + montos extraídos.',
+      },
+      {
+        type: 'mejora',
+        title: 'Resolución de Imágenes, Bajadas Limpias & QA Multi-Tema',
+        description:
+          'Extracción mejorada de medios y og:image en paralelo (timeout 2.5s + caché TTL 30m) con next/image unoptimized y fallback limpio sin cajas vacías en Desktop 1440px y Mobile 390px (Classic y Light Pro).',
+      },
+    ],
+  },
+  {
     version: 'v1.9.3',
     date: 'Diciembre 2026',
     title: 'Reconstrucción Integral de Noticias, Parser RSS/Atom & Sentimiento Financiero ES/EN',
-    isLatest: true,
+    isLatest: false,
     highlight:
       'Fix completo de la tubería de noticias: desacoplado el motor de sentimiento del cliente, nuevo parser XML/RSS 2.0/Atom robusto en src/lib/rss.ts, feeds verificados con Google News ES/EN y last-good-cache, frases compuestas ES/EN y botones Reintentar con AbortController.',
     items: [

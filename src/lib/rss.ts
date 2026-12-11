@@ -3,6 +3,7 @@ export interface ParsedRssItem {
   link: string;
   pubDate: string;
   source: string;
+  summary?: string;
   imageUrl?: string;
 }
 
@@ -115,30 +116,107 @@ function extractLink(block: string): string {
   return '';
 }
 
+const REJECTED_IMAGE_PATTERNS = [
+  'news.google.com',
+  'gstatic.com',
+  '1x1',
+  'pixel',
+  'spacer',
+  'tracker',
+  'favicon',
+  'gravatar',
+  'doubleclick',
+  'feedburner',
+  'lh3.googleusercontent.com/J6_coFbogxhRI9iM864NL_liGXvsQp2AupsKei7z0cNNfDvGUmWUy20nuUhkREQyrpY4bEeIBuc',
+];
+
+export function isValidArticleImageUrl(rawUrl: string): boolean {
+  const url = rawUrl.trim();
+  if (!/^https?:\/\//i.test(url)) return false;
+  const lower = url.toLowerCase();
+  if (lower.endsWith('.ico') || lower.includes('.ico?') || lower.endsWith('.svg') || lower.includes('.svg?')) {
+    return false;
+  }
+  return !REJECTED_IMAGE_PATTERNS.some((pattern) => lower.includes(pattern.toLowerCase()));
+}
+
+function hasSmallImageDimensions(tag: string): boolean {
+  const w = parseInt(extractAttr(tag, 'width'), 10);
+  const h = parseInt(extractAttr(tag, 'height'), 10);
+  if (Number.isFinite(w) && w > 0 && w < 120) return true;
+  if (Number.isFinite(h) && h > 0 && h < 120) return true;
+  return false;
+}
+
 function extractImageUrl(block: string): string | undefined {
   const mediaMatches = block.match(/<media:(?:content|thumbnail)\b[^>]*>/gi) ?? [];
   for (const tag of mediaMatches) {
+    if (hasSmallImageDimensions(tag)) continue;
     const url = extractAttr(tag, 'url');
-    if (/^https?:\/\//i.test(url)) return url;
+    if (isValidArticleImageUrl(url)) return url;
   }
 
   const enclosures = block.match(/<enclosure\b[^>]*>/gi) ?? [];
   for (const tag of enclosures) {
+    if (hasSmallImageDimensions(tag)) continue;
     const type = extractAttr(tag, 'type').toLowerCase();
     const url = extractAttr(tag, 'url');
-    if (/^https?:\/\//i.test(url) && (!type || type.startsWith('image/'))) {
+    if (isValidArticleImageUrl(url) && (!type || type.startsWith('image/'))) {
       return url;
     }
   }
 
   const rawContent = `${extractRawTag(block, 'content:encoded')} ${extractRawTag(block, 'description')}`;
-  const imgMatch = /<img\b[^>]*src\s*=\s*(?:"([^"]+)"|'([^']+)')/i.exec(
-    rawContent.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1')
-  );
-  const imgSrc = imgMatch ? decodeHtmlEntities((imgMatch[1] ?? imgMatch[2] ?? '').trim()) : '';
-  if (/^https?:\/\//i.test(imgSrc)) return imgSrc;
+  const unwrapped = rawContent.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1');
+  const imgTags = unwrapped.match(/<img\b[^>]*>/gi) ?? [];
+  for (const imgTag of imgTags) {
+    if (hasSmallImageDimensions(imgTag)) continue;
+    const imgSrc = extractAttr(imgTag, 'src');
+    if (isValidArticleImageUrl(imgSrc)) return imgSrc;
+  }
 
   return undefined;
+}
+
+function truncateAtWordBoundary(text: string, maxLen = 220): string {
+  if (text.length <= maxLen) return text;
+  const sliced = text.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const cut = lastSpace > 120 ? sliced.slice(0, lastSpace) : sliced;
+  return `${cut.replace(/[.,;:!?-]+$/, '').trim()}…`;
+}
+
+function extractSummary(block: string, cleanTitle: string, isGoogle: boolean): string | undefined {
+  // Google News RSS <description> solo contiene enlaces <a> al propio titular/fuente, nunca bajadas editoriales reales.
+  if (isGoogle) return undefined;
+
+  const raw =
+    extractRawTag(block, 'description') ||
+    extractRawTag(block, 'summary') ||
+    extractRawTag(block, 'content:encoded') ||
+    extractRawTag(block, 'content');
+  if (!raw) return undefined;
+
+  let cleaned = raw.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/gi, '$1');
+  for (let pass = 0; pass < 2; pass++) {
+    cleaned = decodeHtmlEntities(cleaned)
+      .replace(/<(script|style|ol|ul)\b[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/<[^>]*$/g, ' ');
+  }
+
+  const text = cleaned.replace(/\s+/g, ' ').trim();
+
+  if (text.length < 35) return undefined;
+  if (/^https?:\/\//i.test(text)) return undefined;
+
+  const normText = text.toLowerCase();
+  const normTitle = cleanTitle.toLowerCase();
+  if (normText === normTitle || (normText.startsWith(normTitle) && text.length < cleanTitle.length + 30)) {
+    return undefined;
+  }
+
+  return truncateAtWordBoundary(text, 220);
 }
 
 export function normalizePubDate(rawDate: string): string {
@@ -240,12 +318,14 @@ export function parseRssXml(xml: string, feedUrl = ''): ParsedRssFeed {
       extractRawTag(block, 'updated');
     const pubDate = normalizePubDate(rawDate);
     const imageUrl = extractImageUrl(block);
+    const summary = extractSummary(block, title, isGoogle);
 
     items.push({
       title,
       link,
       pubDate,
       source,
+      ...(summary ? { summary } : {}),
       ...(imageUrl ? { imageUrl } : {}),
     });
   }
