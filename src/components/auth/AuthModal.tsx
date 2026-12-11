@@ -141,8 +141,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className={`py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                  tab === 'login' ? 'bg-gold text-bg font-semibold' : 'text-dim hover:text-text'
+                className={`min-h-[40px] sm:min-h-0 py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  tab === 'login' ? 'bg-gold text-on-accent font-semibold' : 'text-dim hover:text-text'
                 }`}
               >
                 <LogIn size={12} />
@@ -155,8 +155,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className={`py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                  tab === 'register' ? 'bg-gold text-bg font-semibold' : 'text-dim hover:text-text'
+                className={`min-h-[40px] sm:min-h-0 py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  tab === 'register' ? 'bg-gold text-on-accent font-semibold' : 'text-dim hover:text-text'
                 }`}
               >
                 <UserPlus size={12} />
@@ -169,8 +169,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   setErrorMsg(null);
                   setSuccessMsg(null);
                 }}
-                className={`py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                  tab === 'reset' ? 'bg-gold text-bg font-semibold' : 'text-dim hover:text-text'
+                className={`min-h-[40px] sm:min-h-0 py-1.5 rounded-md flex items-center justify-center gap-1 transition-colors cursor-pointer ${
+                  tab === 'reset' ? 'bg-gold text-on-accent font-semibold' : 'text-dim hover:text-text'
                 }`}
               >
                 <KeyRound size={12} />
@@ -229,7 +229,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-gold transition-colors cursor-pointer"
+                      className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center absolute right-0.5 sm:right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-gold transition-colors cursor-pointer"
                     >
                       {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                     </button>
@@ -253,7 +253,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-2.5 rounded-lg bg-gold hover:bg-gold/90 text-bg font-semibold text-[13px] transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-[40px] sm:min-h-0 py-2.5 rounded-lg bg-gold hover:bg-gold/90 text-on-accent font-semibold text-[13px] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {submitting
                   ? 'Procesando...'

@@ -4,6 +4,7 @@ import { LayoutGrid, Maximize2, Minimize2, X, RotateCcw } from 'lucide-react';
 import { AssetIcon } from '@/components/common/AssetIcon';
 import { AssetLogo } from '@/components/common/AssetLogo';
 import { CryptoIcon } from '@/components/common/CryptoIcon';
+import { useTheme } from '@/context/ThemeContext';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { AssetType } from '@/types';
 
@@ -113,11 +114,29 @@ const lerpColor = (a: string, b: string, t: number) => {
 
 const FULL_SCALE = 5; // ±5% = color pleno
 
-export function heatColor(change: number): { bg: string; border: string } {
+export function heatColor(
+  change: number,
+  isAccessible = false,
+  isLight = false
+): { bg: string; border: string; isNeutral?: boolean } {
   if (!Number.isFinite(change) || Math.abs(change) < 0.05) {
-    return { bg: '#161b25', border: '#262d3b' };
+    return isLight
+      ? { bg: '#e2e8f0', border: '#cbd5e1', isNeutral: true }
+      : { bg: '#161b25', border: '#262d3b', isNeutral: true };
   }
   const t = Math.min(Math.abs(change) / FULL_SCALE, 1);
+  if (isAccessible) {
+    if (change > 0) {
+      return {
+        bg: lerpColor('#1e3a5f', '#2563eb', t),
+        border: change >= 3 ? '#60a5fa' : 'rgba(59,130,246,0.45)',
+      };
+    }
+    return {
+      bg: lerpColor('#4a2511', '#ea580c', t),
+      border: change <= -3 ? '#fb923c' : 'rgba(249,115,22,0.45)',
+    };
+  }
   if (change > 0) {
     return {
       bg: lerpColor('#1b4341', '#2b9e93', t),
@@ -145,6 +164,8 @@ export function MarketHeatmap<T extends HeatmapItem>({
   title = 'Mapa de Calor',
   heightClassName = 'h-[380px] md:h-[460px]',
 }: MarketHeatmapProps<T>) {
+  const { config, isLight } = useTheme();
+  const isAccessible = config.paletteMode === 'accessible';
   const [sizeBy, setSizeBy] = useState<HeatmapSizeBy>(defaultSizeBy);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -431,7 +452,8 @@ export function MarketHeatmap<T extends HeatmapItem>({
           >
             {rects.map((r, idx) => {
               const { item } = weighted[idx];
-              const { bg, border } = heatColor(item.change);
+              const { bg, border, isNeutral } = heatColor(item.change, isAccessible, isLight);
+              const useDarkText = Boolean(isNeutral && isLight);
               const w = Math.max(r.w - GAP, 0);
               const h = Math.max(r.h - GAP, 0);
               const minSide = Math.min(w, h);
@@ -486,7 +508,9 @@ export function MarketHeatmap<T extends HeatmapItem>({
                     ))}
                   {showTicker && (
                     <span
-                      className="font-bold text-white leading-none truncate max-w-full px-1 pointer-events-none"
+                      className={`font-bold leading-none truncate max-w-full px-1 pointer-events-none ${
+                        useDarkText ? 'text-text' : 'text-white'
+                      }`}
                       style={{ fontSize: tickerSize }}
                     >
                       {item.symbol.replace(/\.BA$/, '').replace(/=F$/, '')}
@@ -494,7 +518,9 @@ export function MarketHeatmap<T extends HeatmapItem>({
                   )}
                   {showPct && (
                     <span
-                      className="font-mono text-white/85 leading-none mt-1 pointer-events-none"
+                      className={`font-mono leading-none mt-1 pointer-events-none ${
+                        useDarkText ? 'text-dim' : 'text-white/85'
+                      }`}
                       style={{ fontSize: pctSize }}
                     >
                       {formatPercent(item.change)}
@@ -509,15 +535,19 @@ export function MarketHeatmap<T extends HeatmapItem>({
         {/* Leyenda térmica + Botón de Pantalla Completa abajo a la derecha */}
         <div className="flex items-center justify-between gap-2 mt-3 text-[10px] font-mono text-dim flex-shrink-0 flex-wrap">
           <div className="flex items-center gap-1.5 flex-wrap">
-            {[-5, -3, -1, 0, 1, 3, 5].map((v) => (
-              <span
-                key={v}
-                className="px-2 py-0.5 rounded-[3px] text-white/90"
-                style={{ background: heatColor(v).bg }}
-              >
-                {v > 0 ? `+${v}%` : `${v}%`}
-              </span>
-            ))}
+            {[-5, -3, -1, 0, 1, 3, 5].map((v) => {
+              const tone = heatColor(v, isAccessible, isLight);
+              const neutralLight = Boolean(tone.isNeutral && isLight);
+              return (
+                <span
+                  key={v}
+                  className={`px-2 py-0.5 rounded-[3px] ${neutralLight ? 'text-text border border-line' : 'text-white/95'}`}
+                  style={{ background: tone.bg }}
+                >
+                  {v > 0 ? `+${v}%` : `${v}%`}
+                </span>
+              );
+            })}
           </div>
 
           <button

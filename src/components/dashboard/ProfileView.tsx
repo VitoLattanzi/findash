@@ -175,7 +175,7 @@ export const ProfileView: React.FC = () => {
             <button
               type="button"
               onClick={() => setAuthModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-gold hover:bg-gold/90 text-bg font-semibold text-[12.5px] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-gold hover:bg-gold/90 text-on-accent font-semibold text-[12.5px] transition-colors cursor-pointer"
             >
               <LogIn size={14} />
               <span>Iniciar sesión / Registro</span>
@@ -184,7 +184,7 @@ export const ProfileView: React.FC = () => {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-bg2 hover:bg-red/15 border border-line hover:border-red/40 text-dim hover:text-red text-[12.5px] font-mono transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg bg-bg2 hover:bg-red/15 border border-line hover:border-red/40 text-dim hover:text-red text-[12.5px] font-mono transition-colors cursor-pointer"
             >
               <LogOut size={14} />
               <span>Cerrar sesión</span>
@@ -323,7 +323,7 @@ export const ProfileView: React.FC = () => {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-gold hover:bg-gold/90 text-bg font-semibold text-[12.5px] transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-gold hover:bg-gold/90 text-on-accent font-semibold text-[12.5px] transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Save size={14} />
             <span>{saving ? 'Guardando...' : 'Guardar preferencias'}</span>
@@ -346,7 +346,7 @@ export const ProfileView: React.FC = () => {
           <button
             type="button"
             onClick={resetTheme}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] bg-bg2 hover:bg-card border border-line text-[11px] font-mono text-dim hover:text-gold transition-colors cursor-pointer"
           >
             <RotateCcw size={12} />
             <span>Tema por defecto</span>
@@ -374,15 +374,15 @@ export const ProfileView: React.FC = () => {
                 >
                   <div className="flex items-center gap-1.5 mb-2">
                     <span
-                      className="w-4 h-4 rounded border border-white/15"
+                      className="w-4 h-4 rounded border border-text/25"
                       style={{ backgroundColor: preset.vars.bg }}
                     />
                     <span
-                      className="w-4 h-4 rounded border border-white/15"
+                      className="w-4 h-4 rounded border border-text/25"
                       style={{ backgroundColor: preset.vars.card }}
                     />
                     <span
-                      className="w-4 h-4 rounded border border-white/15"
+                      className="w-4 h-4 rounded border border-text/25"
                       style={{ backgroundColor: preset.vars.text }}
                     />
                   </div>
@@ -408,7 +408,7 @@ export const ProfileView: React.FC = () => {
                     key={acc.id}
                     type="button"
                     onClick={() => setThemeConfig({ accent: acc.id })}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
                       active
                         ? 'border-gold bg-bg2 text-text font-semibold'
                         : 'border-line bg-bg2/60 text-dim hover:text-text'
@@ -436,9 +436,9 @@ export const ProfileView: React.FC = () => {
                     type="button"
                     title={den.desc}
                     onClick={() => setThemeConfig({ density: den.id })}
-                    className={`px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                    className={`min-h-[40px] sm:min-h-0 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
                       active
-                        ? 'border-gold bg-gold text-bg font-semibold'
+                        ? 'border-gold bg-gold text-on-accent font-semibold'
                         : 'border-line bg-bg2/60 text-dim hover:text-text'
                     }`}
                   >
@@ -458,7 +458,7 @@ export const ProfileView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setThemeConfig({ paletteMode: 'standard' })}
-                className={`flex-1 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                className={`flex-1 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
                   themeConfig.paletteMode === 'standard'
                     ? 'border-gold bg-bg2 text-text font-semibold'
                     : 'border-line bg-bg2/60 text-dim hover:text-text'
@@ -469,7 +469,7 @@ export const ProfileView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setThemeConfig({ paletteMode: 'accessible' })}
-                className={`flex-1 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
+                className={`flex-1 min-h-[40px] sm:min-h-0 px-2.5 py-1.5 rounded-[5px] border text-[11.5px] font-mono transition-colors cursor-pointer ${
                   themeConfig.paletteMode === 'accessible'
                     ? 'border-gold bg-bg2 text-text font-semibold'
                     : 'border-line bg-bg2/60 text-dim hover:text-text'

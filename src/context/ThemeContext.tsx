@@ -93,9 +93,9 @@ export const ACCENT_COLORS: Array<{
   hex: string;
 }> = [
   { id: 'gold', name: 'Oro FinDash', hex: '#d8ad3f' },
-  { id: 'emerald', name: 'Esmeralda', hex: '#10b981' },
-  { id: 'blue', name: 'Azul Eléctrico', hex: '#3b82f6' },
-  { id: 'violet', name: 'Violeta', hex: '#8b5cf6' },
+  { id: 'emerald', name: 'Esmeralda', hex: '#34d399' },
+  { id: 'blue', name: 'Azul Eléctrico', hex: '#60a5fa' },
+  { id: 'violet', name: 'Violeta', hex: '#a78bfa' },
   { id: 'amber', name: 'Ámbar', hex: '#f59e0b' },
 ];
 
@@ -154,6 +154,11 @@ function applyThemeToDocument(cfg: ThemeConfig) {
         : '#d9685f';
 
   const root = document.documentElement;
+  const themeChanged = root.dataset.theme !== undefined && root.dataset.theme !== cfg.theme;
+  if (themeChanged) {
+    root.classList.add('theme-switching');
+  }
+
   root.style.setProperty('--bg', preset.vars.bg);
   root.style.setProperty('--bg2', preset.vars.bg2);
   root.style.setProperty('--card', preset.vars.card);
@@ -161,12 +166,21 @@ function applyThemeToDocument(cfg: ThemeConfig) {
   root.style.setProperty('--text', preset.vars.text);
   root.style.setProperty('--dim', preset.vars.dim);
   root.style.setProperty('--gold', accentHex);
+  root.style.setProperty('--on-accent', isLight ? '#ffffff' : '#0c0f14');
   root.style.setProperty('--teal', up);
   root.style.setProperty('--red', down);
   root.style.colorScheme = isLight ? 'light' : 'dark';
   root.dataset.theme = cfg.theme;
   root.dataset.density = cfg.density;
   root.dataset.palette = cfg.paletteMode;
+
+  if (themeChanged && typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  }
 }
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
