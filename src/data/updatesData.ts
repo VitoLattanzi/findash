@@ -15,10 +15,38 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.9.3',
+    date: 'Diciembre 2026',
+    title: 'Reconstrucción Integral de Noticias, Parser RSS/Atom & Sentimiento Financiero ES/EN',
+    isLatest: true,
+    highlight:
+      'Fix completo de la tubería de noticias: desacoplado el motor de sentimiento del cliente, nuevo parser XML/RSS 2.0/Atom robusto en src/lib/rss.ts, feeds verificados con Google News ES/EN y last-good-cache, frases compuestas ES/EN y botones Reintentar con AbortController.',
+    items: [
+      {
+        type: 'fix',
+        title: 'Parser RSS/Atom Propio & Feeds Resilientes (/api/news y /api/country-news)',
+        description:
+          'Desacoplamiento de SentimentChip (use client) hacia src/lib/sentiment.ts, soporte CDATA multilínea, entidades HTML/numéricas y Atom, respaldo Google News ES/EN, Infobae Economía, iProUP /rss/home y last-good-cache sin cachear respuestas vacías.',
+      },
+      {
+        type: 'mejora',
+        title: 'Motor de Sentimiento Financiero Bilingüe (ES/EN)',
+        description:
+          'Reglas compuestas de inversión semántica (inflación, riesgo país, déficit, cepo, reservas), supresión de falsos positivos ante amenazas/rechazos y límites estrictos de palabra validados en 20 titulares reales.',
+      },
+      {
+        type: 'mejora',
+        title: 'Sincronización UI con AbortController, Reintentar y Frescura Real',
+        description:
+          'Actualización de NewsFeed, BolsaNewsCard, CryptoNewsCard, CountryView/CountryNewsCard y DashboardView con AbortController, lectura de X-News-Updated-At, botones Reintentar táctiles y calendario Quartr vigente.',
+      },
+    ],
+  },
+  {
     version: 'v1.9.2',
     date: 'Diciembre 2026',
     title: 'Pulido Visual, Responsive Mobile-First & Contraste Multi-Tema',
-    isLatest: true,
+    isLatest: false,
     highlight:
       'Auditoría visual completa en vivo sobre todas las vistas, temas y resoluciones (Desktop, Laptop, Tablet y Mobile 390px): 0 overflows horizontales, objetivos táctiles >= 40px y contraste WCAG AA calibrado.',
     items: [
