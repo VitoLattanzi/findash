@@ -1,4 +1,4 @@
-# FinDash — Master Specification & Roadmap (v1.9.1)
+# FinDash — Master Specification & Roadmap (v1.9.2)
 
 ## 1. Identidad Visual y UI/UX (Estricto)
 - **Regla de Oro:** Respetar la paleta oscura: `--bg: #0c0f14`, `--bg2: #12161e`, `--card: #161b25`, `--line: #262d3b`, `--gold: #d8ad3f`, `--teal: #4fc7bd`, `--red: #d9685f`.
@@ -123,3 +123,4 @@
 - [x] **Esquema SQL, RLS y Supabase SSR:** Migración idempotente `supabase/migrations/001_findash_v1_9.sql` (7 tablas con índices FK, triggers `set_updated_at`/`handle_new_user` y políticas RLS sin recursión), helpers SSR + `src/proxy.ts` (Next.js 16), `AuthContext` con Modo Invitado y migración automática local, `AuthModal`, `ProfileView` y `/perfil`.
 - [x] **Motor de Temas, Modo Privacidad, Ticker Editable & Alertas:** `ThemeContext` (5 temas, 5 acentos, 3 densidades, paleta accesible verde/rojo vs azul/naranja), `PersonalizationContext` (Modo Privacidad `$ •••••`, Ticker superior editable y alertas de precio/brecha en vivo) y catálogo `+ Agregar / Ocultar Widgets` con `MacroPulseWidget` estilo Koyfin en el Dashboard.
 - [x] **Auditoría Técnica & Mantenimiento (`v1.9.1`):** Protocolo del Agente Auditor en `AGENTS.md`, `npx eslint src` en `0` errores y `0` warnings (sin `eslint-disable` ni `as any`), tipado estricto en `/api/*` y `PriceChart.tsx`, estabilización de hooks con `AbortController` (`useSeriesData.ts`, `useQuotes.ts`, `CountryView.tsx`), migración a `next/image` y contraste `Light Pro` unificado.
+- [x] **Pulido Visual UI/UX & Inspector Visual QA (`v1.9.2`):** Protocolo Dúo UI/UX + Inspector Visual QA en `AGENTS.md`, auditoría en vivo (`1440×900`, `1280×720`, `768×1024`, `390×844` en `Classic`, `OLED`, `Amber`, `Slate` y `Light Pro`), `0` overflows horizontales en mobile, objetivos táctiles `>= 40px`, contraste WCAG AA con `--on-accent`, paleta accesible en treemaps, corrección `squarify` y SSR hydration en Cartera (`docs/UI_QA_REPORT_v1_9_2.md`).

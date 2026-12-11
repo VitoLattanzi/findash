@@ -103,7 +103,7 @@ export const AcademyView = () => {
             title="Ver últimas novedades y notas de versión de FinDash"
           >
             <Sparkles size={13} className="text-gold" />
-            <span>Novedades v1.9.1</span>
+            <span>Novedades v1.9.2</span>
           </button>
 
           <div className="relative w-full sm:w-64">
