@@ -307,9 +307,10 @@ export const CountryView = () => {
             ] as const
           ).map(([key, label]) => (
             <button
+              type="button"
               key={key}
               onClick={() => setView(key)}
-              className={`px-[14px] py-[7px] text-[12.5px] ${view === key ? 'bg-gold text-bg' : 'bg-bg2 text-dim'}`}
+              className={`min-h-[40px] sm:min-h-0 px-[14px] py-[7px] text-[12.5px] cursor-pointer transition-colors ${view === key ? 'bg-gold text-bg font-semibold' : 'bg-bg2 text-dim hover:text-text'}`}
             >
               {label}
             </button>
@@ -322,50 +323,59 @@ export const CountryView = () => {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && addCountry()}
-          placeholder="Agregar país o ETF (ej: Brasil / EWZ) y Enter"
-          className="flex-1 bg-bg2 border border-line text-text p-[8px_10px] rounded-[5px] text-[16px] sm:text-[13px]"
+          aria-label="Agregar país o ETF"
+          placeholder="País o ETF (ej: EWZ)..."
+          className="flex-1 min-h-[40px] sm:min-h-0 bg-bg2 border border-line text-text p-[8px_10px] rounded-[5px] text-[16px] sm:text-[13px] focus:outline-none focus:border-gold"
         />
-        <button onClick={addCountry} className="bg-gold text-bg p-[8px_14px] rounded-[5px] font-semibold text-[13px]">
+        <button
+          type="button"
+          onClick={addCountry}
+          className="min-h-[40px] sm:min-h-0 bg-gold text-bg p-[8px_14px] rounded-[5px] font-semibold text-[13px] cursor-pointer hover:bg-gold/90 transition-colors"
+        >
           Agregar
         </button>
       </div>
 
-      {/* Barra de ordenamiento y temporalidad */}
-      <div className="bg-card border border-line rounded-[6px] px-3 py-2 mb-3 flex items-center justify-between flex-wrap gap-3 text-[11px] font-mono uppercase tracking-wider text-dim">
-        <div className="flex items-center gap-4">
-          <button
-            type="button"
-            onClick={() => toggleSort('name')}
-            className={`hover:text-text transition-colors ${sort.field === 'name' ? 'text-gold font-semibold' : ''}`}
-          >
-            ACTIVO / PAÍS <span className="text-[9px] ml-0.5">{sortArrow('name')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleSort('price')}
-            className={`hover:text-text transition-colors ${sort.field === 'price' ? 'text-gold font-semibold' : ''}`}
-          >
-            PRECIO <span className="text-[9px] ml-0.5">{sortArrow('price')}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => toggleSort('volume')}
-            className={`hover:text-text transition-colors ${sort.field === 'volume' ? 'text-gold font-semibold' : ''}`}
-          >
-            VOLUMEN <span className="text-[9px] ml-0.5">{sortArrow('volume')}</span>
-          </button>
-        </div>
+      {/* Barra de ordenamiento y temporalidad (solo relevante en vista Cards) */}
+      {view === 'card' && (
+        <div className="bg-card border border-line rounded-[6px] px-3 py-2 mb-3 flex items-center justify-between flex-wrap gap-x-4 gap-y-2 text-[11px] font-mono uppercase tracking-wider text-dim">
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
+            <button
+              type="button"
+              onClick={() => toggleSort('name')}
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center hover:text-text transition-colors cursor-pointer whitespace-nowrap ${sort.field === 'name' ? 'text-gold font-semibold' : ''}`}
+            >
+              ACTIVO / PAÍS <span className="text-[9px] ml-0.5">{sortArrow('name')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleSort('price')}
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center hover:text-text transition-colors cursor-pointer whitespace-nowrap ${sort.field === 'price' ? 'text-gold font-semibold' : ''}`}
+            >
+              PRECIO <span className="text-[9px] ml-0.5">{sortArrow('price')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleSort('volume')}
+              className={`min-h-[40px] sm:min-h-0 inline-flex items-center hover:text-text transition-colors cursor-pointer whitespace-nowrap ${sort.field === 'volume' ? 'text-gold font-semibold' : ''}`}
+            >
+              VOLUMEN <span className="text-[9px] ml-0.5">{sortArrow('volume')}</span>
+            </button>
+          </div>
 
-        <TimeframeControl
-          timeframe={timeframe}
-          onTimeframeChange={setTimeframe}
-          sortActive={sort.field === 'change'}
-          sortDir={sort.dir}
-          onSortClick={() => toggleSort('change')}
-          align="right"
-          mode="stock"
-        />
-      </div>
+          <div className="flex items-center flex-shrink-0">
+            <TimeframeControl
+              timeframe={timeframe}
+              onTimeframeChange={setTimeframe}
+              sortActive={sort.field === 'change'}
+              sortDir={sort.dir}
+              onSortClick={() => toggleSort('change')}
+              align="right"
+              mode="stock"
+            />
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <div className="grid gap-3 grid-cols-1 xl:grid-cols-2">
@@ -381,6 +391,7 @@ export const CountryView = () => {
               id: `${c.name}-${c.etf}`,
               symbol: c.etf,
               name: c.name,
+              country: c.name,
               type: 'stock' as const,
               price: quotes[c.etf]?.price ?? 0,
               change: quotes[c.etf]?.change ?? 0,
@@ -406,22 +417,22 @@ export const CountryView = () => {
               <tr className="bg-bg2 text-dim border-b border-line text-[11px] uppercase tracking-wider">
                 <th
                   onClick={() => toggleSort('name')}
-                  className={`p-3 cursor-pointer select-none hover:text-text ${
+                  className={`p-3 cursor-pointer select-none hover:text-text whitespace-nowrap ${
                     sort.field === 'name' ? 'text-gold' : ''
                   }`}
                 >
                   Activo / País <span className="text-[9px] ml-0.5">{sortArrow('name')}</span>
                 </th>
-                <th className="p-3">ETF</th>
+                <th className="p-3 whitespace-nowrap">ETF</th>
                 <th
                   onClick={() => toggleSort('price')}
-                  className={`p-3 text-right cursor-pointer select-none hover:text-text ${
+                  className={`p-3 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                     sort.field === 'price' ? 'text-gold' : ''
                   }`}
                 >
                   Precio (USD) <span className="text-[9px] ml-0.5">{sortArrow('price')}</span>
                 </th>
-                <th className="p-3 text-right">
+                <th className="p-3 text-right whitespace-nowrap">
                   <TimeframeControl
                     timeframe={timeframe}
                     onTimeframeChange={setTimeframe}
@@ -434,14 +445,14 @@ export const CountryView = () => {
                 </th>
                 <th
                   onClick={() => toggleSort('volume')}
-                  className={`p-3 text-right cursor-pointer select-none hover:text-text hidden md:table-cell ${
+                  className={`p-3 text-right cursor-pointer select-none hover:text-text hidden md:table-cell whitespace-nowrap ${
                     sort.field === 'volume' ? 'text-gold' : ''
                   }`}
                 >
                   Volumen <span className="text-[9px] ml-0.5">{sortArrow('volume')}</span>
                 </th>
-                <th className="p-3 text-right">Gráfico</th>
-                <th className="p-3 text-center w-10">Quitar</th>
+                <th className="p-3 text-right whitespace-nowrap">Gráfico</th>
+                <th className="p-3 text-center w-12 whitespace-nowrap">Quitar</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -470,13 +481,13 @@ export const CountryView = () => {
                       </div>
                     </td>
                     <td className="p-3 font-mono text-gold font-semibold">{c.etf}</td>
-                    <td className="p-3 text-right font-mono">
+                    <td className="p-3 text-right font-mono tabular-nums whitespace-nowrap">
                       <PriceCell price={q?.price} currency="$" loading={loading && q?.price == null} />
                     </td>
-                    <td className="p-3 text-right font-mono font-medium">
+                    <td className="p-3 text-right font-mono font-medium tabular-nums whitespace-nowrap">
                       <ChangeCell change={q?.price == null ? null : change} loading={loading && q?.price == null} />
                     </td>
-                    <td className="p-3 text-right font-mono text-dim hidden md:table-cell tabular-nums">
+                    <td className="p-3 text-right font-mono text-dim hidden md:table-cell tabular-nums whitespace-nowrap">
                       {fmtCompact(q?.volume)}
                     </td>
                     <td className="p-3 text-right">
@@ -484,13 +495,15 @@ export const CountryView = () => {
                         <Sparkline data={q?.bars ?? []} change={change ?? 0} width={76} height={22} />
                       </div>
                     </td>
-                    <td className="p-3 text-center">
+                    <td className="p-2 sm:p-3 text-center">
                       <button
+                        type="button"
+                        aria-label={`Quitar ${c.name}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           removeCountryByEtf(c.etf);
                         }}
-                        className="text-dim hover:text-red"
+                        className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center text-dim hover:text-red cursor-pointer"
                       >
                         <X size={14} />
                       </button>
@@ -552,11 +565,12 @@ export const CountryView = () => {
                     </div>
                   </div>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       removeCountryByEtf(c.etf);
                     }}
-                    className="text-dim hover:text-red flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                    className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center text-dim hover:text-red flex-shrink-0 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
                     aria-label={`Quitar ${c.name}`}
                   >
                     <X size={15} />

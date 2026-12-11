@@ -269,8 +269,11 @@ function buildBreakpointLayout(
     if (!stackVertical) {
       let candidate: LayoutItem = { ...item, x: safeX, y: safeY, w: safeW };
       while (placed.some((p) => collides(p, candidate))) {
-        safeX = 0;
-        safeY += 1;
+        safeX += 1;
+        if (safeX + safeW > cols) {
+          safeX = 0;
+          safeY += 1;
+        }
         candidate = { ...candidate, x: safeX, y: safeY };
       }
     }

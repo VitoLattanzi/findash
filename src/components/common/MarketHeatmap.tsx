@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGrid, Maximize2, Minimize2, X, RotateCcw } from 'lucide-react';
 import { AssetIcon } from '@/components/common/AssetIcon';
+import { AssetLogo } from '@/components/common/AssetLogo';
 import { CryptoIcon } from '@/components/common/CryptoIcon';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { AssetType } from '@/types';
@@ -12,6 +13,7 @@ export interface HeatmapItem {
   id: string;
   symbol: string;
   name?: string;
+  country?: string;
   type: AssetType;
   price: number;
   change: number;
@@ -464,6 +466,15 @@ export function MarketHeatmap<T extends HeatmapItem>({
                   {showIcon &&
                     (item.type === 'crypto' ? (
                       <CryptoIcon symbol={item.symbol} size={iconPx} className="mb-1 pointer-events-none" />
+                    ) : item.country ? (
+                      <AssetLogo
+                        country={item.country}
+                        symbol={item.symbol}
+                        name={item.name}
+                        type="stock"
+                        size={iconPx >= 28 ? 'lg' : 'md'}
+                        className="mb-1 pointer-events-none"
+                      />
                     ) : (
                       <AssetIcon
                         symbol={item.symbol}

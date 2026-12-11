@@ -36,9 +36,9 @@ export const CountryNewsCard = ({ title, items, color, isLoading }: Props) => {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className={`block text-[11.5px] leading-snug text-text/90 ${hoverColor} line-clamp-2`}
+                className={`min-h-[40px] sm:min-h-0 flex items-center py-1 sm:py-0 text-[11.5px] leading-snug text-text/90 ${hoverColor}`}
               >
-                {n.title}
+                <span className="line-clamp-2">{n.title}</span>
               </a>
               <span className="text-[9.5px] text-dim">
                 {n.source}
