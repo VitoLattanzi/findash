@@ -294,7 +294,7 @@ export const Ticker = ({ onOpenSearch }: { onOpenSearch?: () => void }) => {
 
   return (
     <>
-      <div className="sticky top-0 z-30 bg-bg2 border-b border-line overflow-hidden whitespace-nowrap min-h-[40px] md:min-h-0 md:h-9 flex items-center justify-between">
+      <div className="sticky top-0 z-40 [transform:translateZ(0)] bg-bg2 border-b border-line overflow-hidden whitespace-nowrap min-h-[40px] md:min-h-0 md:h-9 flex items-center justify-between">
         <div className="overflow-hidden flex-1 relative [mask-image:linear-gradient(to_right,black_0,black_calc(100%-24px),transparent_100%)]">
           {items.length === 0 ? (
             <div className="inline-flex items-center gap-4 px-4 py-2">

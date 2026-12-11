@@ -119,9 +119,11 @@ export const CryptoNewsCard = () => {
         </div>
 
         <button
+          type="button"
           onClick={fetchNews}
           disabled={refreshing}
-          className="p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors disabled:opacity-50"
+          aria-label="Actualizar noticias cripto"
+          className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors disabled:opacity-50 cursor-pointer"
           title="Actualizar titulares"
         >
           <RefreshCw size={13} className={refreshing ? 'animate-spin text-gold' : ''} />
@@ -129,10 +131,11 @@ export const CryptoNewsCard = () => {
       </div>
 
       {/* Filtro de Pestañas: Todas / Binance Portal / Medios */}
-      <div className="flex items-center gap-1.5 py-2.5 border-b border-line/60">
+      <div className="flex items-center flex-wrap gap-1.5 py-2.5 border-b border-line/60">
         <button
+          type="button"
           onClick={() => setFilterSource('todas')}
-          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors ${
+          className={`min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-lg text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
             filterSource === 'todas'
               ? 'bg-gold text-bg font-semibold'
               : 'bg-bg2 text-dim hover:text-text border border-line'
@@ -141,19 +144,21 @@ export const CryptoNewsCard = () => {
           Todas ({news.length})
         </button>
         <button
+          type="button"
           onClick={() => setFilterSource('binance')}
-          className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors ${
+          className={`min-h-[40px] sm:min-h-0 flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
             filterSource === 'binance'
-              ? 'bg-[#F0B90B] text-black font-semibold'
-              : 'bg-bg2 text-[#F0B90B]/90 hover:text-[#F0B90B] border border-[#F0B90B]/30'
+              ? 'bg-gold text-bg font-semibold'
+              : 'bg-bg2 text-gold hover:text-text border border-gold/35'
           }`}
         >
           <span>◆</span>
           <span>Binance Portal ({binanceCount})</span>
         </button>
         <button
+          type="button"
           onClick={() => setFilterSource('medios')}
-          className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition-colors ${
+          className={`min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-lg text-[11px] font-mono whitespace-nowrap transition-colors cursor-pointer ${
             filterSource === 'medios'
               ? 'bg-gold text-bg font-semibold'
               : 'bg-bg2 text-dim hover:text-text border border-line'
@@ -187,7 +192,7 @@ export const CryptoNewsCard = () => {
                 <div className="flex items-center justify-between text-[11px] text-dim">
                   <div className="flex items-center gap-1.5">
                     {isBinanceArticle ? (
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#F0B90B]/15 text-[#F0B90B] border border-[#F0B90B]/30 font-semibold text-[10.5px]">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-gold/15 text-gold border border-gold/30 font-semibold text-[10.5px]">
                         <span>◆</span> Binance Portal
                       </span>
                     ) : (
@@ -230,11 +235,11 @@ export const CryptoNewsCard = () => {
       </div>
 
       <div className="pt-2.5 mt-auto border-t border-line text-[10.5px] text-dim flex items-center justify-between">
-        <span className="flex items-center gap-1 text-[#F0B90B]">
+        <span className="flex items-center gap-1 text-gold">
           <Sparkles size={11} />
-          <span>Binance News & Announcements</span>
+          <span>Binance News &amp; Announcements</span>
         </span>
-        <span className="font-mono">{filteredNews.length} articulos</span>
+        <span className="font-mono tabular-nums">{filteredNews.length} artículos</span>
       </div>
     </div>
   );

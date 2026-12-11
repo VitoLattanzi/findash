@@ -13,9 +13,6 @@ const DOMAIN_MAP: Record<string, string> = {
   GOOGL: 'google.com',
   GOOG: 'google.com',
   META: 'meta.com',
-  'BRK-B': 'berkshirehathaway.com',
-  'BRK.B': 'berkshirehathaway.com',
-  BRK: 'berkshirehathaway.com',
   AVGO: 'broadcom.com',
   TSLA: 'tesla.com',
   LLY: 'lilly.com',
@@ -111,7 +108,7 @@ const DOMAIN_MAP: Record<string, string> = {
   INTC: 'intel.com',
   TSM: 'tsmc.com',
   ASML: 'asml.com',
-  BABA: 'alibabagroup.com',
+  BABA: 'alibaba.com',
   NVO: 'novonordisk.com',
   NU: 'nubank.com.br',
   SHEL: 'shell.com',
@@ -206,6 +203,8 @@ const BRAND_COLORS: Record<string, string> = {
   YPF: 'bg-blue-700 text-white',
   GGAL: 'bg-orange-600 text-white',
   KO: 'bg-red-600 text-white',
+  'BRK-B': 'bg-slate-700 text-white',
+  BRK: 'bg-slate-700 text-white',
   BTC: 'bg-amber-500 text-black',
   ETH: 'bg-indigo-600 text-white',
   SOL: 'bg-purple-600 text-white',
@@ -369,9 +368,10 @@ export const AssetIcon = ({
     );
   }
 
-  // 5. Criptomonedas (CoinCap CDN con fallback onError)
+  // 5. Criptomonedas (CoinCap CDN con exclusión de tokens sin soporte para evitar ERR_BLOCKED_BY_ORB)
   const isCrypto = type === 'crypto' || CRYPTO_LOGOS[clean] != null;
-  if (isCrypto && !imgError) {
+  const unsupportedCoinCap = clean === 'POPCAT' || clean === 'BOME';
+  if (isCrypto && !unsupportedCoinCap && !imgError) {
     const cryptoUrl = `https://assets.coincap.io/assets/icons/${clean.toLowerCase()}@2x.png`;
     return (
       <span
@@ -398,7 +398,7 @@ export const AssetIcon = ({
     return (
       <span
         aria-hidden
-        className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-white/5 border border-line/70 p-0.5 ${dimensions} ${className}`}
+        className={`inline-flex items-center justify-center rounded-full flex-shrink-0 select-none overflow-hidden bg-white/95 border border-line/80 p-0.5 ${dimensions} ${className}`}
       >
         <Image
           src={faviconUrl}

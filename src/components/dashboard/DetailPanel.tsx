@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   ExternalLink,
@@ -258,16 +259,16 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
   const totalCashDebtSum = totalCash + totalDebt;
   const cashPercent = totalCashDebtSum > 0 ? (totalCash / totalCashDebtSum) * 100 : 50;
 
-  return (
+  const panelContent = (
     <>
       {/* Backdrop oscuro translúcido con desenfoque */}
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[60] transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[110] [transform:translateZ(0)] transition-opacity"
         onClick={onClose}
       />
 
       {/* Contenedor: Modal Card Central (Desktop) / Pantalla Nueva Completa (Mobile) */}
-      <div className="fixed inset-0 z-[61] flex items-center justify-center p-0 sm:p-4 md:p-6 pointer-events-none">
+      <div className="fixed inset-0 z-[111] [transform:translateZ(0)] flex items-center justify-center p-0 sm:p-4 md:p-6 pointer-events-none">
         <div
           style={{
             transform: dragOffset > 0 ? `translateX(${dragOffset}px)` : undefined,
@@ -987,4 +988,7 @@ export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
       </div>
     </>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(panelContent, document.body);
 };

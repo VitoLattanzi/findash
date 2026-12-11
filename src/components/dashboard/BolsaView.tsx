@@ -108,8 +108,8 @@ const SECTOR_GROUPS: Array<{
 const BOLSA_DEFAULT_LAYOUT: ModularLayoutItem[] = [
   { i: 'bolsa-heatmap', x: 0, y: 0, w: 6, h: 15, minW: 4, minH: 10 },
   { i: 'bolsa-sp500', x: 6, y: 0, w: 6, h: 15, minW: 4, minH: 9 },
-  { i: 'bolsa-regional', x: 0, y: 15, w: 7, h: 13, minW: 4, minH: 8 },
-  { i: 'bolsa-news', x: 7, y: 15, w: 5, h: 13, minW: 4, minH: 8 },
+  { i: 'bolsa-regional', x: 0, y: 15, w: 7, h: 15, minW: 4, minH: 9 },
+  { i: 'bolsa-news', x: 7, y: 15, w: 5, h: 15, minW: 4, minH: 9 },
 ];
 
 // 1. Columna "Oro & Materias Primas" (Commodities)
@@ -478,7 +478,7 @@ export const BolsaView = () => {
               type="button"
               onClick={() => openTickerInDetail('^VIX', 'Índice Volatilidad VIX')}
               title="Termómetro de Miedo y Volatilidad de Wall Street (CBOE VIX)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 min-h-[40px] sm:min-h-0 px-2.5 py-0.5 rounded text-[11px] font-mono border transition-colors cursor-pointer ${
                 vixStatus ? vixStatus.tone : 'bg-bg2 border-line text-dim'
               }`}
             >
@@ -493,7 +493,7 @@ export const BolsaView = () => {
                   <span className="opacity-85">· {vixStatus.label}</span>
                 </>
               ) : (
-                <span className="inline-block h-3.5 w-20 animate-pulse rounded bg-white/10" />
+                <span className="inline-block h-3.5 w-20 animate-pulse rounded bg-line/40" />
               )}
             </button>
           </div>
@@ -508,15 +508,18 @@ export const BolsaView = () => {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Filtrar o buscar cualquier acción mundial (ej: NVDA, TSM, YPF)..."
-            className="bg-bg2 border border-line text-text pl-9 pr-8 py-1.5 rounded-lg text-[16px] sm:text-[12.5px] w-full focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
+            aria-label="Buscar acción o ticker mundial"
+            placeholder="Buscar acción o ticker (NVDA, YPF)..."
+            className="bg-bg2 border border-line text-text pl-9 pr-10 py-1.5 rounded-lg text-[16px] sm:text-[12.5px] w-full min-h-[40px] sm:min-h-0 focus:outline-none focus:border-gold transition-colors placeholder-dim/60"
           />
           {isSearchingGlobal ? (
             <Loader2 size={13} className="absolute right-3 top-1/2 -translate-y-1/2 text-gold animate-spin" />
           ) : search ? (
             <button
+              type="button"
               onClick={() => setSearch('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-dim hover:text-text"
+              aria-label="Limpiar búsqueda"
+              className="absolute right-1 sm:right-2.5 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center text-dim hover:text-text cursor-pointer"
             >
               <X size={14} />
             </button>
@@ -540,9 +543,9 @@ export const BolsaView = () => {
                 <div className="w-6 h-6 rounded-md bg-gold/15 text-gold border border-gold/30 flex items-center justify-center">
                   <Layers size={14} />
                 </div>
-                <h3 className="text-[13.5px] font-semibold text-text flex items-center gap-2">
+                <h3 className="text-[13.5px] font-semibold text-text flex items-center gap-2 flex-wrap">
                   <span>Principales Acciones &amp; Conjuntos</span>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim">
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-bg2 border border-line text-dim whitespace-nowrap shrink-0 tabular-nums">
                     {`${sp500Rows.length} activos`}
                   </span>
                 </h3>
@@ -558,7 +561,7 @@ export const BolsaView = () => {
                   key={g.key}
                   type="button"
                   onClick={() => setSectorGroup(g.key)}
-                  className={`px-2.5 py-1 rounded-[5px] text-[11px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 px-2.5 py-1 rounded-[5px] text-[11px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
                     sectorGroup === g.key
                       ? 'bg-gold text-bg border-gold font-semibold'
                       : 'bg-bg2 text-dim border-line hover:text-text'
@@ -584,7 +587,7 @@ export const BolsaView = () => {
                   key={pf.key}
                   type="button"
                   onClick={() => handlePerfFilterChange(pf.key)}
-                  className={`px-2 py-0.5 rounded-[4px] text-[10.5px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 px-2.5 sm:px-2 py-0.5 rounded-[4px] text-[10.5px] font-mono whitespace-nowrap border transition-colors cursor-pointer ${
                     perfFilter === pf.key
                       ? 'bg-teal/15 text-teal border-teal/40 font-semibold'
                       : 'bg-bg/60 text-dim border-line/70 hover:text-text'
@@ -597,12 +600,12 @@ export const BolsaView = () => {
 
             {/* Tabla Scrolleable de Principales Acciones (Cero "$0,00" inicial con <PriceCell/> y <ChangeCell/>) */}
             <div className="flex-1 overflow-y-auto overflow-x-auto pr-0.5 min-h-0">
-              <table className="w-full text-left text-[12px] border-collapse min-w-[340px]">
+              <table className="w-full text-left text-[12px] border-collapse min-w-0 sm:min-w-[340px]">
                 <thead className="sticky top-0 bg-card z-20">
                   <tr className="border-b border-line text-dim font-medium text-[10.5px] uppercase tracking-wider">
                     <th
                       onClick={() => toggleSort('symbol')}
-                      className={`py-2 px-2 cursor-pointer select-none hover:text-text ${
+                      className={`py-2 px-1.5 sm:px-2 cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.key === 'symbol' ? 'text-gold' : ''
                       }`}
                     >
@@ -610,13 +613,13 @@ export const BolsaView = () => {
                     </th>
                     <th
                       onClick={() => toggleSort('price')}
-                      className={`py-2 px-2 text-right cursor-pointer select-none hover:text-text ${
+                      className={`py-2 px-1.5 sm:px-2 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.key === 'price' ? 'text-gold' : ''
                       }`}
                     >
                       Precio <span className="text-[9px] ml-0.5">{sortArrow('price')}</span>
                     </th>
-                    <th className="py-2 px-2 text-right">
+                    <th className="py-2 px-1.5 sm:px-2 text-right whitespace-nowrap">
                       <TimeframeControl
                         timeframe={timeframe}
                         onTimeframeChange={setTimeframe}
@@ -629,14 +632,14 @@ export const BolsaView = () => {
                     </th>
                     <th
                       onClick={() => toggleSort('volume')}
-                      className={`hidden sm:table-cell py-2 px-2 text-right cursor-pointer select-none hover:text-text ${
+                      className={`hidden sm:table-cell py-2 px-2 text-right cursor-pointer select-none hover:text-text whitespace-nowrap ${
                         sort.key === 'volume' ? 'text-gold' : ''
                       }`}
                     >
                       Volumen <span className="text-[9px] ml-0.5">{sortArrow('volume')}</span>
                     </th>
-                    <th className="hidden md:table-cell py-2 px-2 text-center">Gráfico</th>
-                    <th className="py-2 px-1 text-center w-7">★</th>
+                    <th className="hidden md:table-cell py-2 px-2 text-center whitespace-nowrap">Gráfico</th>
+                    <th className="py-2 px-1 text-center w-9 sm:w-7 whitespace-nowrap">★</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line/40">
@@ -665,8 +668,8 @@ export const BolsaView = () => {
                           }
                           className="cursor-pointer hover:bg-bg2/70 transition-colors group"
                         >
-                          <td className="py-2 px-2">
-                            <div className="flex items-center gap-2">
+                          <td className="py-2 px-1.5 sm:px-2">
+                            <div className="flex items-center gap-1.5 sm:gap-2">
                               <AssetLogo
                                 symbol={q.symbol}
                                 name={q.name ?? undefined}
@@ -677,24 +680,24 @@ export const BolsaView = () => {
                                 <div className="font-mono font-bold text-text group-hover:text-gold transition-colors leading-tight">
                                   {q.symbol}
                                 </div>
-                                <span className="text-[10.5px] text-dim block truncate max-w-[125px]">
+                                <span className="text-[10.5px] text-dim block truncate max-w-[92px] sm:max-w-[125px]">
                                   {q.name || '—'}
                                 </span>
                               </div>
                             </div>
                           </td>
 
-                          <td className="py-2 px-2 text-right font-medium text-text">
+                          <td className="py-2 px-1.5 sm:px-2 text-right font-medium text-text tabular-nums whitespace-nowrap">
                             <PriceCell price={q.price} loading={isInitialLoading} />
                           </td>
 
-                          <td className="py-2 px-2 text-right">
+                          <td className="py-2 px-1.5 sm:px-2 text-right tabular-nums whitespace-nowrap">
                             <ChangeCell change={q.change} loading={isInitialLoading} />
                           </td>
 
-                          <td className="hidden sm:table-cell py-2 px-2 text-right font-mono text-dim text-[11px] tabular-nums">
+                          <td className="hidden sm:table-cell py-2 px-2 text-right font-mono text-dim text-[11px] tabular-nums whitespace-nowrap">
                             {isInitialLoading && q.volume == null ? (
-                              <span className="inline-block h-3.5 w-10 animate-pulse rounded bg-white/10" />
+                              <span className="inline-block h-3.5 w-10 animate-pulse rounded bg-line/40" />
                             ) : (
                               fmtCompact(q.volume)
                             )}
@@ -712,15 +715,17 @@ export const BolsaView = () => {
                           </td>
 
                           <td
-                            className="py-2 px-1 text-center"
+                            className="py-1 sm:py-2 px-0.5 sm:px-1 text-center"
                             onClick={(e) => {
                               e.stopPropagation();
                               toggleFavorite(q.symbol, q.name || q.symbol);
                             }}
                           >
                             <button
+                              type="button"
+                              aria-label={isFav ? `Quitar ${q.symbol} de favoritas` : `Agregar ${q.symbol} a favoritas`}
                               title={isFav ? 'Quitar de Mis Favoritas' : 'Agregar a Mis Favoritas'}
-                              className={`text-[14px] transition-transform active:scale-125 ${
+                              className={`min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center text-[14px] transition-transform active:scale-125 cursor-pointer ${
                                 isFav ? 'text-gold' : 'text-dim hover:text-text'
                               }`}
                             >
@@ -764,8 +769,8 @@ export const BolsaView = () => {
                             }
                             className="cursor-pointer hover:bg-bg2/80 transition-colors bg-card/40"
                           >
-                            <td className="py-2 px-2">
-                              <div className="flex items-center gap-2">
+                            <td className="py-2 px-1.5 sm:px-2">
+                              <div className="flex items-center gap-1.5 sm:gap-2">
                                 <AssetLogo symbol={r.symbol} name={r.name} type="stock" size="sm" />
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-1">
@@ -776,29 +781,31 @@ export const BolsaView = () => {
                                       </span>
                                     )}
                                   </div>
-                                  <span className="text-[10px] text-dim block truncate max-w-[120px]">
+                                  <span className="text-[10px] text-dim block truncate max-w-[90px] sm:max-w-[120px]">
                                     {r.name}
                                   </span>
                                 </div>
                               </div>
                             </td>
-                            <td className="py-2 px-2 text-right font-medium">
+                            <td className="py-2 px-1.5 sm:px-2 text-right font-medium tabular-nums whitespace-nowrap">
                               <PriceCell price={r.price} />
                             </td>
-                            <td className="py-2 px-2 text-right">
+                            <td className="py-2 px-1.5 sm:px-2 text-right tabular-nums whitespace-nowrap">
                               <ChangeCell change={r.change} />
                             </td>
-                            <td className="hidden sm:table-cell py-2 px-2 text-right text-dim">—</td>
+                            <td className="hidden sm:table-cell py-2 px-2 text-right text-dim tabular-nums">—</td>
                             <td className="hidden md:table-cell py-2 px-2 text-center text-dim">—</td>
                             <td
-                              className="py-2 px-1 text-center"
+                              className="py-1 sm:py-2 px-0.5 sm:px-1 text-center"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 toggleFavorite(r.symbol, r.name || r.symbol);
                               }}
                             >
                               <button
-                                className={`text-[14px] ${
+                                type="button"
+                                aria-label={isFav ? `Quitar ${r.symbol} de favoritas` : `Agregar ${r.symbol} a favoritas`}
+                                className={`min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 inline-flex items-center justify-center text-[14px] cursor-pointer ${
                                   isFav ? 'text-gold' : 'text-dim hover:text-text'
                                 }`}
                               >
@@ -820,12 +827,12 @@ export const BolsaView = () => {
         <div key="bolsa-regional" className="w-full h-full">
           <div className="bg-card border border-line rounded-[6px] p-3.5 flex flex-col w-full h-full shadow-sm">
             {/* Barra de control compartida para las 3 columnas */}
-            <div className="draggable-handle flex items-center justify-between pb-2.5 mb-3 border-b border-line gap-2 flex-wrap flex-shrink-0">
+            <div className="draggable-handle flex items-center justify-between pb-2 mb-2 border-b border-line gap-2 flex-wrap flex-shrink-0">
               <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-wider text-dim">
                 <button
                   type="button"
                   onClick={() => toggleSort('name')}
-                  className={`hover:text-text transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 hover:text-text transition-colors cursor-pointer ${
                     sort.key === 'name' || sort.key === 'symbol' ? 'text-gold font-semibold' : ''
                   }`}
                 >
@@ -834,7 +841,7 @@ export const BolsaView = () => {
                 <button
                   type="button"
                   onClick={() => toggleSort('price')}
-                  className={`hover:text-text transition-colors cursor-pointer ${
+                  className={`min-h-[40px] sm:min-h-0 hover:text-text transition-colors cursor-pointer ${
                     sort.key === 'price' ? 'text-gold font-semibold' : ''
                   }`}
                 >
@@ -883,7 +890,7 @@ export const BolsaView = () => {
                           bars: item.bars,
                         })
                       }
-                      className="flex items-center justify-between py-2 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
+                      className="flex items-center justify-between py-1.5 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
                     >
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <AssetLogo symbol={item.symbol} name={item.displayName} type="stock" size="sm" />
@@ -922,7 +929,7 @@ export const BolsaView = () => {
                   <button
                     type="button"
                     onClick={() => setExpandCommodities((prev) => !prev)}
-                    className="w-full py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="w-full min-h-[40px] sm:min-h-0 py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     {expandCommodities ? (
                       <>
@@ -963,7 +970,7 @@ export const BolsaView = () => {
                           bars: item.bars,
                         })
                       }
-                      className="flex items-center justify-between py-2 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
+                      className="flex items-center justify-between py-1.5 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
                     >
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <AssetLogo symbol={item.symbol} name={item.displayName} type="stock" size="sm" />
@@ -1007,7 +1014,7 @@ export const BolsaView = () => {
                   <button
                     type="button"
                     onClick={() => setExpandGlobal((prev) => !prev)}
-                    className="w-full py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="w-full min-h-[40px] sm:min-h-0 py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     {expandGlobal ? (
                       <>
@@ -1036,43 +1043,43 @@ export const BolsaView = () => {
 
                 {/* Header Macro en Tiempo Real: Riesgo País, Dólar MEP, Dólar CCL y Brecha % */}
                 <div className="grid grid-cols-2 gap-1 p-1.5 bg-card/70 border-b border-line text-[9.5px] font-mono">
-                  <div className="px-1.5 py-1 rounded bg-bg2 border border-line/60 flex items-center justify-between">
-                    <span className="text-dim">Riesgo País</span>
-                    <b className="text-gold tabular-nums">
+                  <div className="px-2 py-1 rounded bg-bg2 border border-line/60 flex flex-col gap-0.5">
+                    <span className="text-dim whitespace-nowrap">Riesgo País</span>
+                    <b className="text-gold tabular-nums text-[10.5px] whitespace-nowrap">
                       {argMacro.riesgoPais != null ? (
                         `${argMacro.riesgoPais.toLocaleString('es-AR')} pb`
                       ) : (
-                        <span className="inline-block h-3 w-10 animate-pulse rounded bg-white/10" />
+                        <span className="inline-block h-3 w-10 animate-pulse rounded bg-line/40" />
                       )}
                     </b>
                   </div>
-                  <div className="px-1.5 py-1 rounded bg-bg2 border border-line/60 flex items-center justify-between">
-                    <span className="text-dim">MEP</span>
-                    <b className="text-text tabular-nums">
+                  <div className="px-2 py-1 rounded bg-bg2 border border-line/60 flex flex-col gap-0.5">
+                    <span className="text-dim whitespace-nowrap">Dólar MEP</span>
+                    <b className="text-text tabular-nums text-[10.5px] whitespace-nowrap">
                       {argMacro.mep != null ? (
                         fmtPrice(argMacro.mep)
                       ) : (
-                        <span className="inline-block h-3 w-12 animate-pulse rounded bg-white/10" />
+                        <span className="inline-block h-3 w-12 animate-pulse rounded bg-line/40" />
                       )}
                     </b>
                   </div>
-                  <div className="px-1.5 py-1 rounded bg-bg2 border border-line/60 flex items-center justify-between">
-                    <span className="text-dim">CCL</span>
-                    <b className="text-text tabular-nums">
+                  <div className="px-2 py-1 rounded bg-bg2 border border-line/60 flex flex-col gap-0.5">
+                    <span className="text-dim whitespace-nowrap">Dólar CCL</span>
+                    <b className="text-text tabular-nums text-[10.5px] whitespace-nowrap">
                       {argMacro.ccl != null ? (
                         fmtPrice(argMacro.ccl)
                       ) : (
-                        <span className="inline-block h-3 w-12 animate-pulse rounded bg-white/10" />
+                        <span className="inline-block h-3 w-12 animate-pulse rounded bg-line/40" />
                       )}
                     </b>
                   </div>
-                  <div className="px-1.5 py-1 rounded bg-bg2 border border-line/60 flex items-center justify-between">
-                    <span className="text-dim">Brecha</span>
-                    <b className="text-teal tabular-nums">
+                  <div className="px-2 py-1 rounded bg-bg2 border border-line/60 flex flex-col gap-0.5">
+                    <span className="text-dim whitespace-nowrap">Brecha</span>
+                    <b className="text-teal tabular-nums text-[10.5px] whitespace-nowrap">
                       {argMacro.brechaPct != null ? (
                         fmtPct(argMacro.brechaPct)
                       ) : (
-                        <span className="inline-block h-3 w-10 animate-pulse rounded bg-white/10" />
+                        <span className="inline-block h-3 w-10 animate-pulse rounded bg-line/40" />
                       )}
                     </b>
                   </div>
@@ -1092,7 +1099,7 @@ export const BolsaView = () => {
                           bars: item.bars,
                         })
                       }
-                      className="flex items-center justify-between py-2 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
+                      className="flex items-center justify-between py-1.5 px-1.5 hover:bg-card/80 rounded transition-colors cursor-pointer group gap-1.5"
                     >
                       <div className="flex items-center gap-1.5 min-w-0 flex-1">
                         <AssetLogo symbol={item.symbol} name={item.displayName} type="stock" size="sm" />
@@ -1134,7 +1141,7 @@ export const BolsaView = () => {
                   <button
                     type="button"
                     onClick={() => setExpandArgentina((prev) => !prev)}
-                    className="w-full py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    className="w-full min-h-[40px] sm:min-h-0 py-2 px-3 bg-bg2/90 hover:bg-bg2 border-t border-line text-[11px] font-mono text-gold hover:text-text flex items-center justify-center gap-1 transition-colors cursor-pointer"
                   >
                     {expandArgentina ? (
                       <>

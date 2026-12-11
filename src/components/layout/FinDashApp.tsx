@@ -105,7 +105,7 @@ export const FinDashApp: React.FC<FinDashAppProps> = ({ initialView = 'dashboard
         <Sidebar activeView={activeView} setActiveView={setActiveView} />
         <main
           key={activeView}
-          className="flex-1 min-w-0 p-4 pb-24 sm:p-[26px_28px] sm:pb-24 md:pb-[26px] view-enter flex flex-col"
+          className="relative z-0 flex-1 min-w-0 p-4 pb-24 sm:p-[26px_28px] sm:pb-24 md:pb-[26px] view-enter flex flex-col"
         >
           <div className="flex-1">{renderView()}</div>
 

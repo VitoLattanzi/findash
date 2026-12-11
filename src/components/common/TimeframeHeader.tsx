@@ -43,7 +43,7 @@ export const TimeframeControl = ({
   return (
     <div
       ref={containerRef}
-      className={`relative inline-flex items-center gap-1 select-none ${
+      className={`relative inline-flex items-center gap-1 select-none whitespace-nowrap ${
         align === 'right' ? 'justify-end' : 'justify-start'
       }`}
     >
@@ -53,12 +53,12 @@ export const TimeframeControl = ({
           e.stopPropagation();
           setOpen((prev) => !prev);
         }}
-        className={`inline-flex items-center gap-0.5 min-h-[40px] sm:min-h-0 font-medium transition-colors hover:text-text cursor-pointer ${
+        className={`inline-flex items-center gap-0.5 min-h-[40px] sm:min-h-0 font-medium whitespace-nowrap transition-colors hover:text-text cursor-pointer ${
           open ? 'text-gold' : 'text-dim'
         }`}
         title="Cambiar período de variación porcentual"
       >
-        <span>{buttonLabel}</span>
+        <span className="whitespace-nowrap">{buttonLabel}</span>
         <ChevronDown
           size={12}
           className={`transition-transform duration-150 ${open ? 'rotate-180 text-gold' : ''}`}
