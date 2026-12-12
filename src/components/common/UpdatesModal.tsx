@@ -7,6 +7,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { PLATFORM_UPDATES } from '@/data/updatesData';
+import { useOverlayLock } from '@/hooks/useOverlayLock';
 
 interface UpdatesModalProps {
   isOpen: boolean;
@@ -14,6 +15,8 @@ interface UpdatesModalProps {
 }
 
 export const UpdatesModal = ({ isOpen, onClose }: UpdatesModalProps) => {
+  useOverlayLock(isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {

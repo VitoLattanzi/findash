@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Asset } from '@/types';
 import { useSeriesData } from '@/hooks/useSeriesData';
+import { useOverlayLock } from '@/hooks/useOverlayLock';
 import { PriceChart } from '@/components/common/PriceChart';
 import { AssetLogo } from '@/components/common/AssetLogo';
 import { fmtPrice, fmtPct, formatCompactNumber } from '@/lib/format';
@@ -48,6 +49,7 @@ const TF_DAYS: Record<string, number> = {
 };
 
 export const DetailPanel = ({ asset, isOpen, onClose }: DetailPanelProps) => {
+  useOverlayLock(isOpen);
   const [activeTab, setActiveTab] = useState<TabType>('grafico');
   const [chartType, setChartType] = useState<'area' | 'velas'>('area');
   const [timeframe, setTimeframe] = useState('3m');

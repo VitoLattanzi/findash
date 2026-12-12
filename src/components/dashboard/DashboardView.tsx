@@ -14,6 +14,7 @@ import { estimateCryptoMarketCap } from '@/data/cryptoData';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useBinanceWebSocket } from '@/hooks/useBinanceWebSocket';
 import { useQuotes } from '@/hooks/useQuotes';
+import { useOverlayLock } from '@/hooks/useOverlayLock';
 import { fmtPct, fmtPrice } from '@/lib/format';
 import { Asset } from '@/types';
 import { CATALOG, CATALOG_GROUPS, DEFAULT_PINNED, PinnedAsset } from '@/lib/catalog';
@@ -96,6 +97,7 @@ export const DashboardView = ({
     DEFAULT_ENABLED_WIDGETS
   );
   const [widgetsDrawerOpen, setWidgetsDrawerOpen] = useState(false);
+  useOverlayLock(widgetsDrawerOpen);
 
   useEffect(() => {
     if (!widgetsDrawerOpen) return;

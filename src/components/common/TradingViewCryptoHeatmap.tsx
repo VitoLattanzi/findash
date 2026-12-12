@@ -151,7 +151,7 @@ const TradingViewCryptoHeatmapComponent = () => {
         </div>
 
         {/* Contenedor del Widget de TradingView */}
-        <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+        <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-bg2/40">
           <div
             ref={containerRef}
             className="tradingview-widget-container w-full h-full"

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff, KeyRound, LogIn, Mail, UserPlus, X, ShieldCheck, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useOverlayLock } from '@/hooks/useOverlayLock';
 
 type AuthTab = 'login' | 'register' | 'reset';
 
@@ -17,6 +18,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   onClose,
   initialTab = 'login',
 }) => {
+  useOverlayLock(isOpen);
   const { signIn, signUp, resetPassword, isConfigured } = useAuth();
   const [tab, setTab] = useState<AuthTab>(initialTab);
   const [email, setEmail] = useState('');
