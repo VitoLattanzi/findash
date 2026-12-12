@@ -220,7 +220,7 @@ async function fetchNasdaqEarningsForDate(
   todayUtc: Date
 ): Promise<CalendarEvent[]> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
     const res = await fetch(
       `https://api.nasdaq.com/api/calendar/earnings?date=${encodeURIComponent(dateIso)}`,
@@ -300,7 +300,7 @@ export async function fetchNasdaqEarnings(
   rangeDays: number
 ): Promise<CalendarEvent[]> {
   const businessDates: string[] = [];
-  for (let offset = 0; offset <= rangeDays && businessDates.length < 15; offset++) {
+  for (let offset = 0; offset <= rangeDays && businessDates.length < 10; offset++) {
     const d = new Date(todayUtc.getTime() + offset * MS_PER_DAY);
     const day = d.getUTCDay();
     if (day === 0 || day === 6) continue;

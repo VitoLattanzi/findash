@@ -1,5 +1,6 @@
 'use client';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AssetList } from '@/components/dashboard/AssetList';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { PortfolioSummaryWidget } from '@/components/dashboard/PortfolioSummaryWidget';
@@ -751,91 +752,94 @@ export const DashboardView = ({
       </ModularGrid>
 
       {/* Modal / Drawer de Catálogo de Widgets */}
-      {widgetsDrawerOpen && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[85]"
-            onClick={() => setWidgetsDrawerOpen(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Catálogo de Widgets"
-            className="fixed inset-y-0 right-0 z-[86] w-full max-w-md bg-card border-l border-line shadow-2xl flex flex-col"
-          >
-            <div className="p-4 border-b border-line bg-bg2/80 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                <LayoutGrid size={16} className="text-gold flex-shrink-0" />
-                <div className="min-w-0">
-                  <h3 className="text-[15px] font-display font-semibold text-text">
-                    Catálogo de Widgets
-                  </h3>
-                  <p className="text-[11px] text-dim">
-                    Prendé o apagá módulos de tu Dashboard (estilo Robinhood / Koyfin)
-                  </p>
+      {widgetsDrawerOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <>
+            <div
+              className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[85]"
+              onClick={() => setWidgetsDrawerOpen(false)}
+            />
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Catálogo de Widgets"
+              className="fixed inset-y-0 right-0 z-[86] w-full max-w-md bg-card border-l border-line shadow-2xl flex flex-col"
+            >
+              <div className="p-4 border-b border-line bg-bg2/80 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <LayoutGrid size={16} className="text-gold flex-shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] font-display font-semibold text-text">
+                      Catálogo de Widgets
+                    </h3>
+                    <p className="text-[11px] text-dim">
+                      Prendé o apagá módulos de tu Dashboard (estilo Robinhood / Koyfin)
+                    </p>
+                  </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setWidgetsDrawerOpen(false)}
+                  aria-label="Cerrar modal"
+                  className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded bg-bg2 border border-line text-dim hover:text-text flex items-center justify-center flex-shrink-0 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setWidgetsDrawerOpen(false)}
-                aria-label="Cerrar modal"
-                className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 rounded bg-bg2 border border-line text-dim hover:text-text flex items-center justify-center flex-shrink-0 cursor-pointer"
-              >
-                <X size={16} />
-              </button>
-            </div>
 
-            <div className="flex-1 overflow-y-auto p-4 space-y-2">
-              {WIDGET_CATALOG.map((w) => {
-                const active = enabledSet.has(w.id);
-                return (
-                  <button
-                    key={w.id}
-                    type="button"
-                    onClick={() => toggleWidget(w.id)}
-                    className={`w-full p-3 rounded-lg border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
-                      active
-                        ? 'bg-bg2 border-gold/50 text-text'
-                        : 'bg-bg2/40 border-line text-dim hover:border-dim'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-[13px] font-semibold text-text">{w.title}</div>
-                      <div className="text-[11px] text-dim mt-0.5">{w.description}</div>
-                    </div>
-                    <span
-                      className={`w-6 h-6 rounded-md border flex items-center justify-center flex-shrink-0 ${
+              <div className="flex-1 overflow-y-auto p-4 space-y-2">
+                {WIDGET_CATALOG.map((w) => {
+                  const active = enabledSet.has(w.id);
+                  return (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => toggleWidget(w.id)}
+                      className={`w-full p-3 rounded-lg border text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         active
-                          ? 'bg-gold border-gold text-bg'
-                          : 'bg-card border-line text-transparent'
+                          ? 'bg-bg2 border-gold/50 text-text'
+                          : 'bg-bg2/40 border-line text-dim hover:border-dim'
                       }`}
                     >
-                      <Check size={13} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <div>
+                        <div className="text-[13px] font-semibold text-text">{w.title}</div>
+                        <div className="text-[11px] text-dim mt-0.5">{w.description}</div>
+                      </div>
+                      <span
+                        className={`w-6 h-6 rounded-md border flex items-center justify-center flex-shrink-0 ${
+                          active
+                            ? 'bg-gold border-gold text-bg'
+                            : 'bg-card border-line text-transparent'
+                        }`}
+                      >
+                        <Check size={13} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="p-4 border-t border-line bg-bg2/60 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setEnabledWidgets(DEFAULT_ENABLED_WIDGETS)}
-                className="min-h-[40px] sm:min-h-0 px-2 py-1 text-[11.5px] font-mono text-dim hover:text-gold cursor-pointer"
-              >
-                Restaurar widgets base
-              </button>
-              <button
-                type="button"
-                onClick={() => setWidgetsDrawerOpen(false)}
-                className="min-h-[40px] sm:min-h-0 px-4 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] cursor-pointer"
-              >
-                Listo
-              </button>
+              <div className="p-4 border-t border-line bg-bg2/60 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEnabledWidgets(DEFAULT_ENABLED_WIDGETS)}
+                  className="min-h-[40px] sm:min-h-0 px-2 py-1 text-[11.5px] font-mono text-dim hover:text-gold cursor-pointer"
+                >
+                  Restaurar widgets base
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWidgetsDrawerOpen(false)}
+                  className="min-h-[40px] sm:min-h-0 px-4 py-1.5 rounded bg-gold text-bg font-semibold text-[12px] cursor-pointer"
+                >
+                  Listo
+                </button>
+              </div>
             </div>
-          </div>
-        </>
-      )}
+          </>,
+          document.body
+        )}
 
       <DetailPanel asset={selectedAsset} isOpen={!!selectedAsset} onClose={() => setSelectedAsset(null)} />
     </>

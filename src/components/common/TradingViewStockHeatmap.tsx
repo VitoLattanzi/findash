@@ -2,9 +2,11 @@
 import React, { useEffect, useRef, useState, memo } from 'react';
 import { Maximize2, Minimize2, X, Grid } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useIsOverlayOpen } from '@/hooks/useOverlayLock';
 
 const TradingViewStockHeatmapComponent = () => {
   const { config } = useTheme();
+  const isOverlayOpen = useIsOverlayOpen();
   const tvTheme = config.theme === 'light' ? 'light' : 'dark';
   const containerRef = useRef<HTMLDivElement>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -156,8 +158,8 @@ const TradingViewStockHeatmapComponent = () => {
         <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-bg2/40">
           <div
             ref={containerRef}
-            className="tradingview-widget-container w-full h-full"
-            style={{ width: '100%', height: '100%' }}
+            className={`tradingview-widget-container w-full h-full ${isOverlayOpen ? 'hidden' : ''}`}
+            style={isOverlayOpen ? { display: 'none' } : { width: '100%', height: '100%' }}
           />
         </div>
       </div>
