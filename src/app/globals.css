@@ -348,3 +348,12 @@ html[data-theme='light'] .news-masthead-rule {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Evita que iframes cross-origin (OOPIF) de TradingView se pinten encima de DetailPanel o modales en Chromium */
+html[data-overlay-open='true'] .tradingview-widget-container,
+html[data-overlay-open='true'] .tradingview-widget-container iframe,
+html[data-overlay-open='true'] iframe[src*='tradingview'] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

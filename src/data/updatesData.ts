@@ -15,10 +15,38 @@ export interface ReleaseUpdate {
 
 export const PLATFORM_UPDATES: ReleaseUpdate[] = [
   {
+    version: 'v1.9.5',
+    date: 'Diciembre 2026',
+    title: 'Widgets Modulares, Calendario Dinámico en Vivo, Preview Social OG & Fix TradingView',
+    isLatest: true,
+    highlight:
+      'Calendario auto-actualizable /api/calendar (Nasdaq Earnings + fallback Yahoo Finance + hitos macro FOMC/IPC/OpEx), nuevo widget modular CalendarWidget en el Dashboard, tarjetas Open Graph/Twitter 1200×630 con metadata social y solución definitiva OOPIF de iframes TradingView sobre DetailPanel y modales.',
+    items: [
+      {
+        type: 'nuevo',
+        title: 'Endpoint /api/calendar & Widget Modular CalendarWidget',
+        description:
+          'Balances reales próximos de Wall Street y ADRs argentinos (Nasdaq Earnings API + respaldo Yahoo Finance) combinados con hitos macro dinámicos (FOMC, IPC EE.UU./INDEC, NFP, OpEx/Triple Witching, PCE) y radar tech, conectados al Dashboard y a BolsaNewsCard.',
+      },
+      {
+        type: 'nuevo',
+        title: 'Tarjeta Social Open Graph (1200×630) & Twitter Card',
+        description:
+          'Generación nativa vía next/og en src/app/opengraph-image.tsx y twitter-image.tsx con estética terminal oscura, pills de mercados y sparkline SVG, integrada a metadataBase en layout.tsx.',
+      },
+      {
+        type: 'fix',
+        title: 'Fix OOPIF TradingView sobre DetailPanel & Portal de Catálogo de Widgets',
+        description:
+          'Hook useOverlayLock / useIsOverlayOpen + regla display:none para evitar que iframes de TradingView tapen DetailPanel y modales sin recargar los mapas, y renderizado en Portal del drawer de widgets en mobile.',
+      },
+    ],
+  },
+  {
     version: 'v1.9.4',
     date: 'Diciembre 2026',
     title: 'Diario Financiero FinDash, Ranking Multi-Medio & Suplemento Bancos, Fondos & M&A',
-    isLatest: true,
+    isLatest: false,
     highlight:
       'Rediseño completo de Noticias en formato Diario Financiero con tipografía editorial Newsreader, Primera Plana asimétrica gobernada por importancia y consenso multi-medio, suplemento dedicado de Grandes Movimientos (Bancos, Fondos, ETFs & M&A) y enriquecimiento de fotos og:image con clic directo.',
     items: [

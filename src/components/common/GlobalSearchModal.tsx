@@ -4,6 +4,7 @@ import { Search, X, Loader2, ArrowRight } from 'lucide-react';
 import { SearchResultItem } from '@/app/api/search/route';
 import { AssetLogo } from '@/components/common/AssetLogo';
 import { formatPercent, formatPrice } from '@/lib/format';
+import { useOverlayLock } from '@/hooks/useOverlayLock';
 import { Asset } from '@/types';
 
 interface GlobalSearchModalProps {
@@ -24,6 +25,7 @@ const POPULAR_SUGGESTIONS = [
 ];
 
 export const GlobalSearchModal = ({ isOpen, onClose, onSelectAsset }: GlobalSearchModalProps) => {
+  useOverlayLock(isOpen);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResultItem[]>([]);
   const [loading, setLoading] = useState(false);

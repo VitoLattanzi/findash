@@ -25,12 +25,12 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   title: "FinDash — Terminal Financiera en Tiempo Real | Wall St, Cripto & BYMA",
   description:
-    "Terminal financiera web con mapas de calor S&P 500 y Cripto, cotizaciones de acciones, ADRs argentinos, CEDEARs, Dólar MEP/CCL, Riesgo País y calendario de balances.",
+    "Terminal financiera web con mapas de calor S&P 500 y Cripto, cotizaciones en vivo, ADRs argentinos, CEDEARs, Dólar MEP/CCL, Diario Financiero, Mi Cartera y calendario de balances.",
   metadataBase: new URL("https://findash-ecru-one.vercel.app"),
   openGraph: {
     title: "FinDash — Terminal Financiera en Tiempo Real",
     description:
-      "Monitoreo en vivo de Wall Street (S&P 500), Criptomercado 24/7, Materias Primas, ADRs Argentinos, CEDEARs, Dólar MEP/CCL y Calendario de Balances.",
+      "Wall Street, Argentina & CEDEARs, Cripto 24/7, Diario Financiero, Mi Cartera y calendario dinámico de balances y macro en una sola pantalla.",
     url: "https://findash-ecru-one.vercel.app",
     siteName: "FinDash",
     locale: "es_AR",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "FinDash — Terminal Financiera en Tiempo Real",
     description:
-      "Wall Street, Cripto 24/7, ADRs Argentinos, CEDEARs, Dólar MEP/CCL y Calendario de Balances en una sola pantalla.",
+      "Wall Street, Argentina & CEDEARs, Cripto 24/7, Diario Financiero, Mi Cartera y calendario dinámico de balances.",
   },
 };
 
