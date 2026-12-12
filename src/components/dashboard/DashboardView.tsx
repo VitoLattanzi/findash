@@ -4,6 +4,7 @@ import { AssetList } from '@/components/dashboard/AssetList';
 import { DetailPanel } from '@/components/dashboard/DetailPanel';
 import { PortfolioSummaryWidget } from '@/components/dashboard/PortfolioSummaryWidget';
 import { MacroPulseWidget } from '@/components/dashboard/MacroPulseWidget';
+import { CalendarWidget } from '@/components/dashboard/CalendarWidget';
 import { BolsaNewsCard } from '@/components/dashboard/BolsaNewsCard';
 import { WhaleTracker } from '@/components/dashboard/WhaleTracker';
 import { MarketHeatmap, HeatmapItem } from '@/components/common/MarketHeatmap';
@@ -57,6 +58,7 @@ const DASHBOARD_ALL_LAYOUT: ModularLayoutItem[] = [
   { i: 'macro-pulse', x: 4, y: 19, w: 4, h: 11, minW: 3, minH: 7 },
   { i: 'quartr-calendar', x: 8, y: 19, w: 4, h: 11, minW: 4, minH: 7 },
   { i: 'whale-pulse', x: 0, y: 30, w: 6, h: 11, minW: 4, minH: 7 },
+  { i: 'calendar-widget', x: 4, y: 30, w: 4, h: 10, minW: 3, minH: 6 },
 ];
 
 const DEFAULT_ENABLED_WIDGETS = [
@@ -75,6 +77,7 @@ const WIDGET_CATALOG: Array<{ id: string; title: string; description: string }> 
   { id: 'arg-indicators', title: 'Indicadores Argentina', description: 'Dólar Oficial, Blue, MEP, CCL, Brecha e Inflación' },
   { id: 'portfolio-summary', title: 'Resumen Mi Cartera', description: 'Valuación total, P&L y principales tenencias' },
   { id: 'macro-pulse', title: 'Panel Macro Koyfin', description: 'Índices Wall St/BYMA, US10Y, Oro, Petróleo y VIX' },
+  { id: 'calendar-widget', title: 'Calendario de Balances & Macro', description: 'Próximos balances Wall St/ADRs, FOMC, IPC y OpEx en vivo' },
   { id: 'quartr-calendar', title: 'Calendario Balances & Voces', description: 'Upcoming/Latest Earnings estilo Quartr y Fed' },
   { id: 'whale-pulse', title: 'Radar de Ballenas & Pulso Cripto', description: 'Órdenes >= $50k en vivo y Long/Short Futures' },
   { id: 'fear-greed', title: 'Miedo y Codicia', description: 'Termómetro de sentimiento del mercado cripto' },
@@ -730,6 +733,17 @@ export const DashboardView = ({
         {enabledSet.has('whale-pulse') && (
           <div key="whale-pulse" className="w-full h-full">
             <WhaleTracker />
+          </div>
+        )}
+
+        {/* 11. Calendario de Balances & Macro */}
+        {enabledSet.has('calendar-widget') && (
+          <div key="calendar-widget" className="w-full h-full">
+            <CalendarWidget
+              onSelectTicker={(symbol, name) =>
+                setSelectedAsset({ symbol, name, type: 'stock', price: null, change: null, bars: [] })
+              }
+            />
           </div>
         )}
       </ModularGrid>

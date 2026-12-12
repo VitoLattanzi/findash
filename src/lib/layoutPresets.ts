@@ -66,6 +66,7 @@ export const DASHBOARD_SYSTEM_PRESETS: GridPreset[] = [
       { i: 'portfolio-summary', x: 0, y: 11, w: 4, h: 8, minW: 3, minH: 5 },
       { i: 'quartr-calendar', x: 4, y: 11, w: 4, h: 10, minW: 4, minH: 7 },
       { i: 'heatmap', x: 8, y: 11, w: 4, h: 10, minW: 4, minH: 7 },
+      { i: 'calendar-widget', x: 0, y: 21, w: 4, h: 10, minW: 3, minH: 6 },
     ],
   },
   {

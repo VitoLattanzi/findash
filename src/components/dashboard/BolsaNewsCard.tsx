@@ -10,12 +10,11 @@ import {
   Sparkles,
   Calendar,
   Clock,
-  CheckCircle2,
-  AlertCircle,
+  TrendingUp,
 } from 'lucide-react';
 import { SentimentChip, classifyFinancialSentiment } from '@/components/common/SentimentChip';
 import { AssetLogo } from '@/components/common/AssetLogo';
-import { fmtPct, fmtPrice } from '@/lib/format';
+import { useCalendarEvents } from '@/hooks/useCalendarEvents';
 
 interface RawNewsItem {
   title: string;
@@ -33,143 +32,27 @@ interface EnrichedNewsItem extends RawNewsItem {
   cleanSource: string;
 }
 
-export interface UpcomingEarningsEvent {
-  symbol: string;
-  name: string;
-  quarter: string;
-  dateLabel: string;
-  timing: 'Premarket' | 'After-hours';
-  epsEst: string;
-  revEst: string;
+function formatCalendarShortDate(dateIso: string): string {
+  const ts = Date.parse(`${dateIso}T12:00:00Z`);
+  if (!Number.isFinite(ts)) return dateIso;
+  try {
+    return new Intl.DateTimeFormat('es-AR', {
+      day: '2-digit',
+      month: 'short',
+      timeZone: 'UTC',
+    })
+      .format(new Date(ts))
+      .replace('.', '');
+  } catch {
+    return dateIso;
+  }
 }
 
-export interface LatestEarningsEvent {
-  symbol: string;
-  name: string;
-  quarter: string;
-  dateLabel: string;
-  epsActual: number;
-  epsEst: number;
-  beat: boolean;
-  guidanceSummary: string;
+function formatCalendarCountdown(daysUntil: number): string {
+  if (daysUntil <= 0) return 'Hoy';
+  if (daysUntil === 1) return 'Mañana';
+  return `En ${daysUntil}d`;
 }
-
-// Calendario de Próximos Balances & Eventos (Inspiración Quartr)
-const UPCOMING_EARNINGS: UpcomingEarningsEvent[] = [
-  {
-    symbol: 'ADBE',
-    name: 'Adobe Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '11 Dic · 16:05 ET',
-    timing: 'After-hours',
-    epsEst: '$4,66',
-    revEst: '$5,54B',
-  },
-  {
-    symbol: 'COST',
-    name: 'Costco Wholesale',
-    quarter: 'Q4 2026',
-    dateLabel: '12 Dic · 16:15 ET',
-    timing: 'After-hours',
-    epsEst: '$3,79',
-    revEst: '$62,1B',
-  },
-  {
-    symbol: 'CRM',
-    name: 'Salesforce Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '17 Dic · 16:05 ET',
-    timing: 'After-hours',
-    epsEst: '$2,44',
-    revEst: '$9,35B',
-  },
-  {
-    symbol: 'ORCL',
-    name: 'Oracle Corp.',
-    quarter: 'Q4 2026',
-    dateLabel: '18 Dic · 16:05 ET',
-    timing: 'After-hours',
-    epsEst: '$1,48',
-    revEst: '$14,1B',
-  },
-  {
-    symbol: 'NKE',
-    name: 'NIKE Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '19 Dic · 16:15 ET',
-    timing: 'After-hours',
-    epsEst: '$0,63',
-    revEst: '$12,1B',
-  },
-  {
-    symbol: 'AVGO',
-    name: 'Broadcom Inc.',
-    quarter: 'Q4 2026',
-    dateLabel: '22 Dic · 16:15 ET',
-    timing: 'After-hours',
-    epsEst: '$1,39',
-    revEst: '$14,0B',
-  },
-];
-
-// Resultados Recién Publicados (EPS Real vs Estimado + Guidance 1 línea)
-const LATEST_EARNINGS: LatestEarningsEvent[] = [
-  {
-    symbol: 'PLTR',
-    name: 'Palantir Technologies',
-    quarter: 'Q3 2026',
-    dateLabel: 'Reciente',
-    epsActual: 0.1,
-    epsEst: 0.09,
-    beat: true,
-    guidanceSummary:
-      'Eleva guía anual de ingresos a $2,81B impulsado por adopción acelerada de AIP en EE.UU.',
-  },
-  {
-    symbol: 'AMZN',
-    name: 'Amazon.com Inc.',
-    quarter: 'Q3 2026',
-    dateLabel: 'Reciente',
-    epsActual: 1.43,
-    epsEst: 1.14,
-    beat: true,
-    guidanceSummary:
-      'Margen operativo récord en AWS (+19% YoY) y proyección sólida para temporada festiva Q4.',
-  },
-  {
-    symbol: 'META',
-    name: 'Meta Platforms',
-    quarter: 'Q3 2026',
-    dateLabel: 'Reciente',
-    epsActual: 6.03,
-    epsEst: 5.25,
-    beat: true,
-    guidanceSummary:
-      'Ingresos publicitarios superan consenso; anuncia aumento en CAPEX de infraestructura IA para 2026.',
-  },
-  {
-    symbol: 'AAPL',
-    name: 'Apple Inc.',
-    quarter: 'Q4 FY26',
-    dateLabel: 'Reciente',
-    epsActual: 1.64,
-    epsEst: 1.6,
-    beat: true,
-    guidanceSummary:
-      'Récord histórico de ingresos en Servicios ($25B) y crecimiento de un dígito medio proyectado.',
-  },
-  {
-    symbol: 'MELI',
-    name: 'MercadoLibre Inc.',
-    quarter: 'Q3 2026',
-    dateLabel: 'Reciente',
-    epsActual: 7.83,
-    epsEst: 9.85,
-    beat: false,
-    guidanceSummary:
-      'Fuerte expansión de cartera de crédito en Brasil y Argentina comprime margen operativo de corto plazo.',
-  },
-];
 
 const SPEAKER_KEYWORDS: Array<{ match: string[]; label: string }> = [
   { match: ['powell', 'reserva federal', 'fed ', 'fomc'], label: '🎙️ Habló Powell / Fed' },
@@ -265,6 +148,12 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
   const [lastFetchedAt, setLastFetchedAt] = useState<number | null>(null);
   const [nowTick, setNowTick] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const {
+    events: calendarEvents,
+    loading: loadingCalendar,
+    error: calendarError,
+    refresh: refreshCalendar,
+  } = useCalendarEvents(21);
 
   const fetchBolsaNews = useCallback(async () => {
     abortRef.current?.abort();
@@ -325,14 +214,24 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
     return enriched.filter((item) => item.eventType === filter);
   }, [enriched, filter]);
 
-  const calendarCount = UPCOMING_EARNINGS.length + LATEST_EARNINGS.length;
+  const upcomingEarnings = useMemo(
+    () => calendarEvents.filter((ev) => ev.type === 'earnings'),
+    [calendarEvents]
+  );
+
+  const macroAndLaunches = useMemo(
+    () => calendarEvents.filter((ev) => ev.type !== 'earnings'),
+    [calendarEvents]
+  );
+
+  const calendarCount = calendarEvents.length;
 
   const counts = useMemo(() => {
     const liveBalances = enriched.filter((i) => i.eventType === 'balances').length;
     return {
       todo: enriched.length,
       hablo: enriched.filter((i) => i.eventType === 'hablo').length,
-      balances: calendarCount + liveBalances, // Prohibido dejar en 0: suma Calendario Quartr + notas de balances
+      balances: calendarCount + liveBalances,
       mercados: enriched.filter((i) => i.eventType === 'mercados').length,
     };
   }, [enriched, calendarCount]);
@@ -380,7 +279,10 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
         <button
           type="button"
-          onClick={() => void fetchBolsaNews()}
+          onClick={() => {
+            void fetchBolsaNews();
+            void refreshCalendar();
+          }}
           disabled={loading}
           aria-label="Actualizar noticias bursátiles"
           className="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-bg2 hover:bg-line border border-line text-dim hover:text-text transition-colors flex-shrink-0 cursor-pointer"
@@ -427,127 +329,154 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 mt-2">
         {filter === 'balances' ? (
           /* =================================================================
-             VISTA ESTILO QUARTR: CALENDARIO DE EVENTOS & BALANCES
+             CALENDARIO DINÁMICO EN VIVO: PRÓXIMOS BALANCES + HITOS MACRO
           ================================================================= */
           <div className="space-y-4 pb-2">
-            {/* Sección 1: Próximos Eventos (Upcoming Events) */}
+            {/* Sección 1: Próximos Balances (Wall St & ADRs) */}
             <div>
               <div className="flex items-center justify-between mb-2 px-1">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-gold font-semibold flex items-center gap-1.5">
                   <Calendar size={12} />
-                  Próximos Eventos (Upcoming Earnings)
+                  Próximos Balances (Wall St &amp; ADRs)
                 </span>
-                <span className="text-[10px] font-mono text-dim">BPA / Ingresos Est.</span>
+                <span className="text-[10px] font-mono text-dim tabular-nums">
+                  Próximos 21 días
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {UPCOMING_EARNINGS.map((ev) => (
+              {loadingCalendar ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div key={idx} className="h-20 rounded-[6px] bg-bg2/60 border border-line/40 animate-pulse" />
+                  ))}
+                </div>
+              ) : calendarError && upcomingEarnings.length === 0 ? (
+                <div className="p-4 rounded-[6px] bg-bg2/60 border border-line text-center space-y-2">
+                  <p className="text-[11.5px] text-red font-mono">{calendarError}</p>
                   <button
-                    key={ev.symbol}
                     type="button"
-                    onClick={() => onSelectTicker?.(ev.symbol, ev.name)}
-                    className="w-full text-left p-2.5 rounded-[6px] bg-bg2/80 border border-line hover:border-gold/50 transition-all cursor-pointer group"
+                    onClick={() => void refreshCalendar()}
+                    className="min-h-[40px] sm:min-h-0 px-3 py-1 rounded bg-card border border-line text-[11px] font-mono text-gold hover:text-text cursor-pointer"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
-                              {ev.symbol}
-                            </span>
-                            <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-gold whitespace-nowrap shrink-0">
-                              {ev.quarter}
-                            </span>
-                          </div>
-                          <span className="text-[10.5px] text-dim block truncate">{ev.name}</span>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border flex-shrink-0 whitespace-nowrap ${
-                          ev.timing === 'After-hours'
-                            ? 'bg-gold/10 text-gold border-gold/25'
-                            : 'bg-teal/10 text-teal border-teal/25'
-                        }`}
-                      >
-                        {ev.timing}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 flex-wrap mt-2 pt-1.5 border-t border-line/50 text-[10.5px] font-mono tabular-nums">
-                      <span className="text-dim whitespace-nowrap">{ev.dateLabel}</span>
-                      <span className="text-text whitespace-nowrap">
-                        BPA Est: <b className="text-gold">{ev.epsEst}</b> · <span className="text-dim">{ev.revEst}</span>
-                      </span>
-                    </div>
+                    Reintentar calendario
                   </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Sección 2: Eventos Recientes (Latest Events - Beat / Miss + Guidance) */}
-            <div>
-              <div className="flex items-center justify-between mb-2 px-1 pt-1 border-t border-line/60">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-teal font-semibold flex items-center gap-1.5">
-                  <BarChart3 size={12} />
-                  Eventos Recientes (EPS Real vs. Estimado)
-                </span>
-                <span className="text-[10px] font-mono text-dim">Surprise &amp; Guidance</span>
-              </div>
-
-              <div className="space-y-2">
-                {LATEST_EARNINGS.map((ev) => {
-                  const surprisePct = ((ev.epsActual - ev.epsEst) / Math.abs(ev.epsEst)) * 100;
-
-                  return (
-                    <button
-                      key={ev.symbol}
-                      type="button"
-                      onClick={() => onSelectTicker?.(ev.symbol, ev.name)}
-                      className="w-full text-left p-2.5 rounded-[6px] bg-bg2/60 border border-line hover:border-gold/40 transition-all cursor-pointer group"
-                    >
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <AssetLogo symbol={ev.symbol} name={ev.name} type="stock" size="sm" />
-                          <div>
-                            <div className="flex items-center gap-1.5">
-                              <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
-                                {ev.symbol}
-                              </span>
-                              <span className="text-[11px] text-dim">{ev.name}</span>
-                              <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-dim whitespace-nowrap shrink-0">
-                                {ev.quarter}
+                </div>
+              ) : upcomingEarnings.length === 0 ? (
+                <p className="text-[11.5px] text-dim font-mono px-1 py-2">
+                  Sin balances confirmados de megacaps/ADRs en los próximos 21 días.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {upcomingEarnings.slice(0, 12).map((ev) => {
+                    const sym = ev.symbol || 'MKT';
+                    const isPre = ev.timeLabel.toLowerCase().includes('pre');
+                    const isAfter = ev.timeLabel.toLowerCase().includes('after');
+                    return (
+                      <button
+                        key={ev.id}
+                        type="button"
+                        onClick={() => onSelectTicker?.(sym, ev.title)}
+                        className="w-full text-left p-2.5 rounded-[6px] bg-bg2/80 border border-line hover:border-gold/50 transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <AssetLogo symbol={sym} name={ev.title} type="stock" size="sm" />
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-bold text-[12px] text-text group-hover:text-gold transition-colors">
+                                  {sym}
+                                </span>
+                                {ev.fiscalQuarter && (
+                                  <span className="text-[9.5px] font-mono px-1.5 py-0.2 rounded bg-card border border-line text-gold whitespace-nowrap shrink-0">
+                                    {ev.fiscalQuarter}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[10.5px] text-dim block truncate">
+                                {ev.title}
                               </span>
                             </div>
                           </div>
-                        </div>
 
-                        <div className="flex items-center gap-2 font-mono tabular-nums text-[10.5px]">
-                          <span className="text-dim">
-                            BPA: <b className="text-text">{fmtPrice(ev.epsActual)}</b> vs {fmtPrice(ev.epsEst)}
-                          </span>
                           <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold border whitespace-nowrap ${
-                              ev.beat
-                                ? 'bg-teal/15 text-teal border-teal/30'
-                                : 'bg-red/15 text-red border-red/30'
+                            className={`text-[9.5px] font-mono px-1.5 py-0.5 rounded border flex-shrink-0 whitespace-nowrap ${
+                              isAfter
+                                ? 'bg-gold/10 text-gold border-gold/25'
+                                : isPre
+                                  ? 'bg-teal/10 text-teal border-teal/25'
+                                  : 'bg-card text-dim border-line'
                             }`}
                           >
-                            {ev.beat ? <CheckCircle2 size={10} /> : <AlertCircle size={10} />}
-                            {ev.beat ? 'BEAT' : 'MISS'} ({fmtPct(surprisePct)})
+                            {ev.timeLabel}
                           </span>
                         </div>
-                      </div>
 
-                      <p className="text-[11.5px] text-dim mt-1.5 leading-snug pl-0.5">
-                        {ev.guidanceSummary}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+                        <div className="flex items-center justify-between gap-2 flex-wrap mt-2 pt-1.5 border-t border-line/50 text-[10.5px] font-mono tabular-nums">
+                          <span className="text-dim whitespace-nowrap">
+                            {formatCalendarShortDate(ev.date)} · {formatCalendarCountdown(ev.daysUntil)}
+                          </span>
+                          <span className="text-text whitespace-nowrap">
+                            {ev.epsEstimate ? (
+                              <>
+                                BPA Est: <b className="text-gold">{ev.epsEstimate}</b>
+                              </>
+                            ) : (
+                              <span className="text-dim">{ev.source}</span>
+                            )}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
+
+            {/* Sección 2: Hitos Macro & Lanzamientos */}
+            {macroAndLaunches.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-2 px-1 pt-1 border-t border-line/60">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-teal font-semibold flex items-center gap-1.5">
+                    <TrendingUp size={12} />
+                    Hitos Macro &amp; Lanzamientos
+                  </span>
+                  <span className="text-[10px] font-mono text-dim">FOMC · IPC · OpEx · Tech</span>
+                </div>
+
+                <div className="space-y-2">
+                  {macroAndLaunches.slice(0, 8).map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="w-full p-2.5 rounded-[6px] bg-bg2/60 border border-line"
+                    >
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span
+                            className={`text-[9.5px] font-mono font-semibold px-1.5 py-0.5 rounded border uppercase ${
+                              ev.type === 'macro'
+                                ? 'bg-gold/15 text-gold border-gold/30'
+                                : 'bg-teal/15 text-teal border-teal/30'
+                            }`}
+                          >
+                            {ev.type === 'macro' ? 'MACRO' : 'LANZAMIENTO'}
+                          </span>
+                          <span className="text-[12px] font-semibold text-text truncate">
+                            {ev.title}
+                          </span>
+                        </div>
+
+                        <span className="text-[10px] font-mono tabular-nums text-teal font-semibold">
+                          {formatCalendarShortDate(ev.date)} · {formatCalendarCountdown(ev.daysUntil)} · {ev.timeLabel}
+                        </span>
+                      </div>
+                      {ev.subtitle && (
+                        <p className="text-[11px] text-dim mt-1 leading-snug">{ev.subtitle}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Si además hay cables de prensa sobre balances en el feed RSS, los mostramos abajo */}
             {filteredNews.length > 0 && (
@@ -679,9 +608,9 @@ export const BolsaNewsCard = ({ onSelectTicker }: BolsaNewsCardProps) => {
 
       {/* Footer */}
       <div className="pt-2.5 mt-auto border-t border-line text-[10.5px] text-dim flex items-center justify-between">
-        <span className="font-mono">Fuentes: Wall St · Fed · Quartr Calendar · Ámbito</span>
+        <span className="font-mono">Fuentes: Wall St · Fed · Nasdaq · Ámbito</span>
         <span className="font-mono text-gold">
-          {filter === 'balances' ? `${counts.balances} balances` : `${counts.todo} notas filtradas`}
+          {filter === 'balances' ? `${counts.balances} eventos y balances` : `${counts.todo} notas filtradas`}
         </span>
       </div>
     </div>
